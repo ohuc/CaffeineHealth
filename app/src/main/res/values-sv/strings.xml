@@ -426,7 +426,6 @@
     <string name="appearance_color_palette_sakura">Sakura</string>
     <string name="home_circular_view_cd">Förloppsindikator för koffein</string>
     <string name="home_circular_mg_unit">mg</string>
-    <string name="home_circular_threshold_format">av %1$d mg</string>
     <string name="home_view_toggle_to_circular_cd">Byt till cirkulär vy</string>
     <string name="home_view_toggle_to_graph_cd">Byt till diagramvy</string>
     <string name="home_trend_rising">Stiger</string>

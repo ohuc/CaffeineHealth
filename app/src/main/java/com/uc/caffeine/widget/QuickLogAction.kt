@@ -50,7 +50,7 @@ class QuickLogAction : ActionCallback {
     ) {
         context.distributionServices.featureAccess.awaitReady()
         if (!canRenderWidget("combined", context.distributionServices.featureAccess) &&
-            androidx.glance.appwidget.GlanceAppWidgetManager(context).getGlanceIds(CombinedWidget::class.java).contains(glanceId)) return
+            CaffeineWidgetUpdater.isPlacedBy<CombinedWidgetReceiver>(context, glanceId)) return
         val drinkKey = parameters[KEY_DRINK_KEY]
         // A second tap while the tile still shows "Logged" is almost always a double tap.
         if (drinkKey != null && isConfirming(context, glanceId, drinkKey)) return

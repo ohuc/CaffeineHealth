@@ -441,7 +441,6 @@
     <string name="appearance_color_palette_sakura">Sakura</string>
     <string name="home_circular_view_cd">Indicateur de caféine</string>
     <string name="home_circular_mg_unit">mg</string>
-    <string name="home_circular_threshold_format">de %1$d mg</string>
     <string name="home_view_toggle_to_circular_cd">Passer à la vue circulaire</string>
     <string name="home_view_toggle_to_graph_cd">Passer au graphique</string>
     <string name="onboarding_medical_title">Garder l\'estimation juste</string>

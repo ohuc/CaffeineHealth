@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -175,8 +176,10 @@ fun CaffeineCircularView(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Named, not "of 55 mg": a bare "of" read as a share of the day's total (#64).
             Text(
-                text = stringResource(R.string.home_circular_threshold_format, maxMg.toInt()),
+                text = stringResource(R.string.analytics_bedtime_threshold_label, maxMg.toInt()),
+                textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),

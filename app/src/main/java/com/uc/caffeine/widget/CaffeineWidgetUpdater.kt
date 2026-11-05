@@ -1,9 +1,14 @@
 package com.uc.caffeine.widget
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.glance.GlanceId
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.setWidgetPreviews
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -25,21 +30,43 @@ object CaffeineWidgetUpdater {
      */
     suspend fun update(context: Context) {
         val manager = GlanceAppWidgetManager(context)
+        val appWidgetManager = AppWidgetManager.getInstance(context)
         val token = System.currentTimeMillis()
-        for (widget in listOf(CaffeineNowWidget(), QuickAddWidget(), CombinedWidget(), CaffeineRingWidget())) {
-            for (id in manager.getGlanceIds(widget.javaClass)) {
+        for ((receiver, widget) in widgets()) {
+            // IDs come from the manifest receiver, not GlanceAppWidgetManager.getGlanceIds(): that
+            // looks widgets up by GlanceAppWidget class name, which is only as reliable as the
+            // shrinker keeping those classes distinct (#63).
+            val appWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, receiver))
+            for (appWidgetId in appWidgetIds) {
                 // One broken instance must not keep the others from refreshing.
                 try {
+                    val id = manager.getGlanceIdBy(appWidgetId)
                     updateAppWidgetState(context, id) { it[WidgetStateKeys.RefreshToken] = token }
                     widget.update(context, id)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "Widget update failed for $id", e)
+                    Log.w(TAG, "Widget update failed for $appWidgetId", e)
                 }
             }
         }
     }
+
+    /** Whether [glanceId] is an instance placed through receiver [R] (see [update] for why not getGlanceIds). */
+    internal inline fun <reified R : GlanceAppWidgetReceiver> isPlacedBy(context: Context, glanceId: GlanceId): Boolean {
+        val appWidgetId = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(glanceId) }.getOrNull()
+            ?: return false
+        return appWidgetId in AppWidgetManager.getInstance(context)
+            .getAppWidgetIds(ComponentName(context, R::class.java))
+    }
+
+    /** Each manifest receiver with the widget it hosts; a widget is only ever drawn into its own IDs. */
+    private fun widgets(): List<Pair<Class<out GlanceAppWidgetReceiver>, GlanceAppWidget>> = listOf(
+        CaffeineNowWidgetReceiver::class.java to CaffeineNowWidget(),
+        QuickAddWidgetReceiver::class.java to QuickAddWidget(),
+        CombinedWidgetReceiver::class.java to CombinedWidget(),
+        CaffeineRingWidgetReceiver::class.java to CaffeineRingWidget(),
+    )
 
     fun schedulePeriodicRefresh(context: Context) {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(

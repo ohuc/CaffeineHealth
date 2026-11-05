@@ -211,7 +211,6 @@
     <string name="onboarding_medical_disabled_hint">اختر حالة الكبد وأي أدوية ذات صلة.</string>
     <string name="analytics_headline_last_90">آخر 90 يوماً</string>
     <string name="onboarding_intro_line_2">للكافيين.</string>
-    <string name="home_circular_threshold_format">من %1$d ملجم</string>
     <string name="analytics_view_category">الفئة</string>
     <string name="profile_high_caffeine_description">الاستهلاك العالي والمتكرر قد يزيد من مستوى التحمل.</string>
     <string name="home_no_consumptions">لم يتم تسجيل أي استهلاك بعد</string>

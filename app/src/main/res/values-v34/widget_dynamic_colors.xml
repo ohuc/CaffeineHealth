@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dynamic widget palette (#65): the system's own Material You tokens (light), resolved by the launcher, so widgets match the device palette and follow wallpaper/theme changes without the app running. Read only on API 34+ (WidgetTheme.kt). -->
+<resources>
+    <color name="widget_dynamic_background">@android:color/system_surface_container_light</color>
+    <color name="widget_dynamic_tile">@android:color/system_surface_container_highest_light</color>
+    <color name="widget_dynamic_icon_container">@android:color/system_primary_container_light</color>
+    <color name="widget_dynamic_on_icon_container">@android:color/system_on_primary_container_light</color>
+    <color name="widget_dynamic_accent">@android:color/system_primary_light</color>
+    <color name="widget_dynamic_on_accent">@android:color/system_on_primary_light</color>
+    <color name="widget_dynamic_text">@android:color/system_on_surface_light</color>
+    <color name="widget_dynamic_text_muted">@android:color/system_on_surface_variant_light</color>
+    <color name="widget_dynamic_divider">@android:color/system_outline_variant_light</color>
+    <color name="widget_dynamic_ring_track">@android:color/system_surface_variant_light</color>
+    <color name="widget_dynamic_warning">@android:color/system_tertiary_light</color>
+    <color name="widget_dynamic_danger">@android:color/system_error_light</color>
+</resources>

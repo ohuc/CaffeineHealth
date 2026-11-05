@@ -449,7 +449,6 @@
     <string name="appearance_color_palette_sakura">Kirschblütenrosa</string>
     <string name="home_circular_view_cd">Koffein-Fortschrittsanzeige</string>
     <string name="home_circular_mg_unit">mg</string>
-    <string name="home_circular_threshold_format">von %1$d mg</string>
     <string name="home_view_toggle_to_circular_cd">Wechsle zur Kreisansicht</string>
     <string name="home_view_toggle_to_graph_cd">Wechsle zur Graphansicht</string>
     <string name="settings_automation_title">Automatisierung</string>

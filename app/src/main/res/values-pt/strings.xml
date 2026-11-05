@@ -447,7 +447,6 @@
     <!-- Circular caffeine view -->
     <string name="home_circular_view_cd">Indicador de progresso de cafeína</string>
     <string name="home_circular_mg_unit">mg</string>
-    <string name="home_circular_threshold_format">de %1$d mg</string>
     <string name="home_view_toggle_to_circular_cd">Mudar para a visualização circular</string>
     <string name="home_view_toggle_to_graph_cd">Mudar para a visualização em gráfico</string>
     <!-- Caffeine Coach (HomeScreen card) -->

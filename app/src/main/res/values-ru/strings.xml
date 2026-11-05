@@ -432,7 +432,6 @@
     <string name="appearance_color_palette_sakura">Сакура</string>
     <string name="home_circular_view_cd">Индикатор уровня кофеина</string>
     <string name="home_circular_mg_unit">мг</string>
-    <string name="home_circular_threshold_format">из %1$d мг</string>
     <string name="home_view_toggle_to_circular_cd">Переключить на круговой вид</string>
     <string name="home_view_toggle_to_graph_cd">Переключить на график</string>
     <string name="health_connect_bedtime_reading">Запись о сне: %1$s</string>

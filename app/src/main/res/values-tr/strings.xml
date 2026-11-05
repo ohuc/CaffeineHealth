@@ -433,7 +433,6 @@
     <string name="appearance_color_palette_sakura">Sakura</string>
     <string name="home_circular_view_cd">Kafein ilerleme göstergesi</string>
     <string name="home_circular_mg_unit">mg</string>
-    <string name="home_circular_threshold_format">%1$d mg üzerinden</string>
     <string name="home_view_toggle_to_circular_cd">Dairesel görünüme geç</string>
     <string name="home_view_toggle_to_graph_cd">Grafik görünümüne geç</string>
     <string name="widget_caffeine_ring_label">Kafein Dairesi</string>

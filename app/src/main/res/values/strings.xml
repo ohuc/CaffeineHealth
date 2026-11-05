@@ -755,7 +755,6 @@
     <!-- Circular caffeine view -->
     <string name="home_circular_view_cd">Caffeine progress indicator</string>
     <string name="home_circular_mg_unit">mg</string>
-    <string name="home_circular_threshold_format">of %1$d mg</string>
     <string name="home_view_toggle_to_circular_cd">Switch to circular view</string>
     <string name="home_view_toggle_to_graph_cd">Switch to graph view</string>
 

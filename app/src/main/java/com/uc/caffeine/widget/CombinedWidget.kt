@@ -89,7 +89,7 @@ private fun StackedDashboard(data: WidgetData, confirmedKey: String?, isPreview:
     val size = LocalSize.current
     val stripHeight = if (size.height >= 200.dp) 64.dp else 56.dp
     val innerWidth = size.width - TileGap * 2
-    val count = tilesThatFit(innerWidth, minTile = 96.dp, max = minOf(data.recentDrinks.size, 3))
+    val count = stripTileCount(innerWidth, max = minOf(data.recentDrinks.size, 3))
     val tileWidth = if (count == 0) innerWidth else (innerWidth - TileGap * (count - 1)) / count
     val panelHeight = if (count == 0) size.height else size.height - stripHeight - TileGap
 
@@ -121,6 +121,16 @@ private fun StackedDashboard(data: WidgetData, confirmedKey: String?, isPreview:
             }
         }
     }
+}
+
+/**
+ * Tiles in the stacked dashboard's strip. Fewer tiles that keep the drink name beat more tiles that
+ * only show an icon and mg (#62: three ~100dp tiles at 4 cells wide dropped the names and clipped).
+ * Only when not even one named tile fits does the strip fall back to icon-only tiles.
+ */
+internal fun stripTileCount(innerWidth: Dp, max: Int): Int {
+    val named = tilesThatFit(innerWidth, minTile = InlineTileMinWidth, max = max)
+    return if (named > 0) named else tilesThatFit(innerWidth, minTile = CompactTileMinWidth, max = max)
 }
 
 /** Header, readout and bedtime outlook over the decay curve. [width]/[height] size the chart. */

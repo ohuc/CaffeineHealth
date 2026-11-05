@@ -52,6 +52,13 @@
     public <init>();
 }
 
+# Glance maps each receiver to its GlanceAppWidget by class name and finds placed widgets that way.
+# R8 horizontal class merging folded the Now, Quick Add and Ring widgets into CombinedWidget, so
+# they all shared one name: every widget ID came back for every widget class and the refresh loop
+# redrew all placed widgets with the Now layout once their Glance sessions had closed (#63).
+# Pinning the classes stops the merge; the names are already stable because of -dontobfuscate.
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget
+
 # Preserve source file names and line numbers for readable crash stack traces
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile

@@ -21,8 +21,10 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.size
+import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.uc.caffeine.R
 import kotlin.math.roundToInt
@@ -74,7 +76,11 @@ class CaffeineRingWidget : CaffeineGlanceWidget() {
                             colorFilter = ColorFilter.tint(palette.accent),
                         )
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Inset so a wrapped threshold label stays inside the stroke.
+                    Column(
+                        modifier = GlanceModifier.padding(horizontal = ring * 0.14f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         ReadoutText(
                             value = value,
                             suffix = null,
@@ -92,13 +98,19 @@ class CaffeineRingWidget : CaffeineGlanceWidget() {
                             maxLines = 1,
                         )
                         if (showThreshold) {
+                            // Named, not "of 55 mg", which read as a share of the day (#64). Two
+                            // lines so longer translations wrap instead of truncating.
                             Text(
                                 text = context.getString(
-                                    R.string.home_circular_threshold_format,
+                                    R.string.analytics_bedtime_threshold_label,
                                     data.settings.sleepThresholdMg,
                                 ),
-                                style = TextStyle(color = palette.textMuted, fontSize = 11.sp),
-                                maxLines = 1,
+                                style = TextStyle(
+                                    color = palette.textMuted,
+                                    fontSize = 11.sp,
+                                    textAlign = TextAlign.Center,
+                                ),
+                                maxLines = 2,
                             )
                         }
                     }

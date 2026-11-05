@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholders only: WidgetTheme reads widget_dynamic_* on API 34+, where values-v34 / values-night-v34 map them to system tokens. -->
+<resources>
+    <color name="widget_dynamic_background">#FF808080</color>
+    <color name="widget_dynamic_tile">#FF808080</color>
+    <color name="widget_dynamic_icon_container">#FF808080</color>
+    <color name="widget_dynamic_on_icon_container">#FF808080</color>
+    <color name="widget_dynamic_accent">#FF808080</color>
+    <color name="widget_dynamic_on_accent">#FF808080</color>
+    <color name="widget_dynamic_text">#FF808080</color>
+    <color name="widget_dynamic_text_muted">#FF808080</color>
+    <color name="widget_dynamic_divider">#FF808080</color>
+    <color name="widget_dynamic_ring_track">#FF808080</color>
+    <color name="widget_dynamic_warning">#FF808080</color>
+    <color name="widget_dynamic_danger">#FF808080</color>
+</resources>

@@ -225,9 +225,15 @@ internal enum class TileStyle {
 internal fun tileStyleFor(width: Dp, height: Dp): TileStyle = when {
     width >= 180.dp && height >= 44.dp && height < 96.dp -> TileStyle.Pill
     height >= 84.dp && width >= 84.dp -> TileStyle.Stacked
-    width >= 116.dp && height >= 40.dp -> TileStyle.Inline
+    width >= InlineTileMinWidth && height >= 40.dp -> TileStyle.Inline
     else -> TileStyle.Compact
 }
+
+/** The narrowest short tile that still shows the drink name ([TileStyle.Inline]). */
+internal val InlineTileMinWidth = 116.dp
+
+/** The narrowest tile worth showing at all: icon over mg ([TileStyle.Compact]). */
+internal val CompactTileMinWidth = 72.dp
 
 /** How many tiles of at least [minTile] fit in [available], capped to [max]. */
 internal fun tilesThatFit(available: Dp, minTile: Dp, max: Int): Int {
@@ -291,13 +297,15 @@ internal fun DrinkTile(
             TileText(mg, 11.sp, secondaryText, FontWeight.Normal)
         }
 
+        // Sized for the dashboard's 56dp strip: 2 × 4dp padding + 26dp icon + 2dp + one 11sp line
+        // leaves room for larger font scales. The old 30dp icon and 6dp padding clipped the mg (#62).
         TileStyle.Compact -> Column(
-            modifier = tileModifier.padding(6.dp),
+            modifier = tileModifier.padding(horizontal = 6.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DrinkIcon(drink, size = 30.dp, confirmed = confirmed)
-            Spacer(GlanceModifier.height(4.dp))
+            DrinkIcon(drink, size = 26.dp, confirmed = confirmed)
+            Spacer(GlanceModifier.height(2.dp))
             TileText(if (confirmed) name else mg, 11.sp, primaryText, FontWeight.Medium)
         }
 

@@ -433,7 +433,6 @@
     <string name="appearance_color_palette_sakura">Sakura</string>
     <string name="home_circular_view_cd">Kruhový ukazatel hladiny kofeinu</string>
     <string name="home_circular_mg_unit">mg</string>
-    <string name="home_circular_threshold_format">z %1$d mg</string>
     <string name="home_view_toggle_to_circular_cd">Přepnout na kruhové zobrazení</string>
     <string name="home_view_toggle_to_graph_cd">Přepnout na graf</string>
     <string name="settings_automation_title">Automatizace</string>
