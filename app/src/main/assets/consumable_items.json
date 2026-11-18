@@ -8,7 +8,7 @@
         "id": "moka",
         "image_src": "",
         "name": "Moka Pot Coffee",
-        "relevance": 60,
+            "relevance": 60,
         "units": [
             {
                 "caffeine_content": 100,
@@ -1318,6 +1318,12 @@
                 "grams": 1.8,
                 "milliliters": null,
                 "unit_text_key": "teaspoon"
+            },
+            {
+                "caffeine_content": 1.33,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -2001,6 +2007,12 @@
                 "grams": null,
                 "milliliters": 240,
                 "unit_text_key": "cup"
+            },
+            {
+                "caffeine_content": 38.46,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -2138,6 +2150,12 @@
                 "grams": null,
                 "milliliters": 240,
                 "unit_text_key": "cup"
+            },
+            {
+                "caffeine_content": 11.36,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -2200,6 +2218,12 @@
                 "grams": 3,
                 "milliliters": null,
                 "unit_text_key": "teabag"
+            },
+            {
+                "caffeine_content": 13.33,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -2312,6 +2336,12 @@
                 "grams": 1.8,
                 "milliliters": null,
                 "unit_text_key": "teaspoon"
+            },
+            {
+                "caffeine_content": 31.67,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -2555,6 +2585,12 @@
                 "grams": null,
                 "milliliters": 250,
                 "unit_text_key": "cup"
+            },
+            {
+                "caffeine_content": 32,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -3591,6 +3627,12 @@
                 "grams": 2,
                 "milliliters": null,
                 "unit_text_key": "teaspoon"
+            },
+            {
+                "caffeine_content": 37.5,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -3800,6 +3842,12 @@
                 "grams": 5,
                 "milliliters": null,
                 "unit_text_key": "teaspoon"
+            },
+            {
+                "caffeine_content": 8.8,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -4999,6 +5047,12 @@
                 "grams": 2,
                 "milliliters": null,
                 "unit_text_key": "teabag"
+            },
+            {
+                "caffeine_content": 24,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -5024,6 +5078,12 @@
                 "grams": 2,
                 "milliliters": null,
                 "unit_text_key": "teabag"
+            },
+            {
+                "caffeine_content": 18,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -5049,6 +5109,12 @@
                 "grams": 2,
                 "milliliters": null,
                 "unit_text_key": "teabag"
+            },
+            {
+                "caffeine_content": 0,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -5074,6 +5140,12 @@
                 "grams": null,
                 "milliliters": 248,
                 "unit_text_key": "cup"
+            },
+            {
+                "caffeine_content": 12.5,
+                "grams": 1,
+                "milliliters": null,
+                "unit_text_key": "g"
             }
         ]
     },
@@ -5640,6 +5712,12 @@
                 "caffeine_content": 95,
                 "grams": 5,
                 "milliliters": null
+            },
+            {
+                "unit_text_key": "g",
+                "caffeine_content": 19,
+                "grams": 1,
+                "milliliters": null
             }
         ],
         "default_unit": "cup",
@@ -5670,6 +5748,12 @@
                 "unit_text_key": "teaspoon",
                 "caffeine_content": 95,
                 "grams": 5,
+                "milliliters": null
+            },
+            {
+                "unit_text_key": "g",
+                "caffeine_content": 19,
+                "grams": 1,
                 "milliliters": null
             }
         ],
@@ -5702,6 +5786,12 @@
                 "caffeine_content": 0.4,
                 "grams": null,
                 "milliliters": 1
+            },
+            {
+                "unit_text_key": "g",
+                "caffeine_content": 19,
+                "grams": 1,
+                "milliliters": null
             }
         ],
         "default_unit": "cup",
@@ -5876,6 +5966,12 @@
                 "unit_text_key": "teabag",
                 "caffeine_content": 50,
                 "grams": 2,
+                "milliliters": null
+            },
+            {
+                "unit_text_key": "g",
+                "caffeine_content": 25,
+                "grams": 1,
                 "milliliters": null
             }
         ],
@@ -6075,6 +6171,12 @@
                 "unit_text_key": "teaspoon",
                 "caffeine_content": 50.7,
                 "grams": 5,
+                "milliliters": null
+            },
+            {
+                "unit_text_key": "g",
+                "caffeine_content": 10.14,
+                "grams": 1,
                 "milliliters": null
             }
         ],

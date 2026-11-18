@@ -31,6 +31,7 @@ import java.time.LocalDate
 
 private enum class AnalyticsDestination : NavKey {
     Main,
+    Trends,
     Sources,
     Bedtime,
     TimeOfDay,
@@ -88,9 +89,17 @@ internal fun AnalyticsRoot(
                         uiState = uiState,
                         expressiveBlur = userSettings.expressiveBlur,
                         onRangeSelected = viewModel::setAnalyticsRange,
+                        onTrendsClick = { nestedBackStack.openPane(AnalyticsDestination.Trends) },
                         onSourcesClick = { nestedBackStack.openPane(AnalyticsDestination.Sources) },
                         onBedtimeClick = { nestedBackStack.openPane(AnalyticsDestination.Bedtime) },
                         onTimeOfDayClick = { nestedBackStack.openPane(AnalyticsDestination.TimeOfDay) },
+                    )
+
+                    AnalyticsDestination.Trends -> AnalyticsTrendsPage(
+                        uiState = uiState,
+                        onRangeSelected = viewModel::setAnalyticsRange,
+                        onCustomRange = viewModel::setCustomRange,
+                        onBack = { nestedBackStack.removeLastOrNull() },
                     )
 
                     AnalyticsDestination.Sources -> AnalyticsBySourcePage(

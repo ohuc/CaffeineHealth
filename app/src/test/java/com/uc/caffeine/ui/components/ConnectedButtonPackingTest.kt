@@ -50,6 +50,36 @@ class ConnectedButtonPackingTest {
     }
 
     @Test
+    fun `five analytics ranges split evenly instead of stranding the last one`() {
+        // Pixel-width window: greedy would give 4 + 1.
+        assertEquals(listOf(0..2, 3..4), packConnectedButtonRows(listOf(72, 96, 84, 84, 84), 380, 2))
+        // Samsung-width window: same 3 + 2.
+        assertEquals(listOf(0..2, 3..4), packConnectedButtonRows(listOf(72, 96, 84, 84, 84), 352, 2))
+    }
+
+    @Test
+    fun `balancing never adds rows`() {
+        val widths = listOf(60, 130, 160, 70, 90, 410, 100, 50, 55)
+        for (availableWidth in listOf(0, 160, 216, 320, 352, 380, 600, 840)) {
+            val balanced = packConnectedButtonRows(widths, availableWidth, 2)
+            var greedyRows = 0
+            var start = 0
+            while (start < widths.size) {
+                var end = start
+                while (end + 1 < widths.size) {
+                    val count = end - start + 2
+                    val widest = (start..end + 1).maxOf { widths[it] }
+                    if (widest.toLong() * count + 2L * (count - 1) > availableWidth) break
+                    end++
+                }
+                greedyRows++
+                start = end + 1
+            }
+            assertEquals("width $availableWidth", greedyRows, balanced.size)
+        }
+    }
+
+    @Test
     fun `no options need no rows`() {
         assertTrue(packConnectedButtonRows(emptyList(), 320, 2).isEmpty())
     }

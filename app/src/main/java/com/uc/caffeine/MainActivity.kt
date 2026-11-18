@@ -127,7 +127,6 @@ import com.uc.caffeine.ui.screens.AnalyticsScreen
 import com.uc.caffeine.ui.screens.HomeScreen
 import com.uc.caffeine.ui.screens.settings.SettingsScreen
 import com.uc.caffeine.ui.theme.CaffeineTheme
-import com.uc.caffeine.ui.theme.MontserratFamily
 import com.uc.caffeine.ui.viewmodel.CaffeineViewModel
 import com.uc.caffeine.widget.CaffeineWidgetUpdater
 import dev.chrisbanes.haze.HazeState
@@ -225,6 +224,7 @@ fun CaffeineApp(
     CaffeineTheme(
         darkTheme = darkTheme,
         colorPalette = userSettings.colorPalette,
+        appFont = userSettings.appFont,
     ) {
         // Backdrop for the startup transition: the Onboarding→Main scaleIn from 0.92 leaves a
         // margin around the incoming shell, which would otherwise expose the windowBackground.
@@ -777,10 +777,7 @@ private fun AddConsumptionButton(
             )
             Text(
                 text = stringResource(R.string.main_add_consumption),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontFamily = MontserratFamily,
-                    fontWeight = FontWeight.Bold,
-                ),
+                style = MaterialTheme.typography.titleMediumEmphasized,
             )
         }
     }

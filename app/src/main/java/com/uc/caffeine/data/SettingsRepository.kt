@@ -54,6 +54,7 @@ object SettingsKeys {
     val HOME_VIEW_MODE = stringPreferencesKey("home_view_mode")
     val STICKY_HOME_CHART = booleanPreferencesKey("sticky_home_chart")
     val COLOR_PALETTE = stringPreferencesKey("color_palette")
+    val APP_FONT = stringPreferencesKey("app_font")
     val WEEKLY_SLEEP_ROTA_ENABLED = booleanPreferencesKey("weekly_sleep_rota_enabled")
     val WEEKLY_SLEEP_ROTA = stringSetPreferencesKey("weekly_sleep_rota")
     val CAFFEINE_COACH_ENABLED = booleanPreferencesKey("caffeine_coach_enabled")
@@ -176,6 +177,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun updateColorPalette(palette: AppColorPalette) {
         context.dataStore.edit { prefs ->
             prefs[SettingsKeys.COLOR_PALETTE] = palette.name
+        }
+    }
+
+    suspend fun updateAppFont(font: AppFont) {
+        context.dataStore.edit { prefs ->
+            prefs[SettingsKeys.APP_FONT] = font.name
         }
     }
 
@@ -402,6 +409,7 @@ class SettingsRepository(private val context: Context) {
             prefs[SettingsKeys.HOME_VIEW_MODE] = settings.homeViewMode.name
             prefs[SettingsKeys.STICKY_HOME_CHART] = settings.stickyHomeChart
             prefs[SettingsKeys.COLOR_PALETTE] = settings.colorPalette.name
+            prefs[SettingsKeys.APP_FONT] = settings.appFont.name
             prefs[SettingsKeys.USE_DYNAMIC_COLOR] = settings.useDynamicColor
             prefs[SettingsKeys.EXPRESSIVE_BLUR] = settings.expressiveBlur
             prefs[SettingsKeys.USE_24_HOUR_CLOCK] = settings.use24HourClock
@@ -479,6 +487,7 @@ internal fun Preferences.toUserSettings(defaultSettings: UserSettings): UserSett
         colorPalette = this[SettingsKeys.COLOR_PALETTE]?.let { AppColorPalette.fromStorage(it) }
             ?: if (this[SettingsKeys.USE_DYNAMIC_COLOR] != false) AppColorPalette.DYNAMIC
                else AppColorPalette.ESPRESSO,
+        appFont = AppFont.fromStorage(this[SettingsKeys.APP_FONT]),
         weeklySleepRotaEnabled = this[SettingsKeys.WEEKLY_SLEEP_ROTA_ENABLED] ?: false,
         weeklySleepRota = decodeWeeklySleepRota(this[SettingsKeys.WEEKLY_SLEEP_ROTA]),
         caffeineCoachEnabled = this[SettingsKeys.CAFFEINE_COACH_ENABLED] ?: defaultSettings.caffeineCoachEnabled,

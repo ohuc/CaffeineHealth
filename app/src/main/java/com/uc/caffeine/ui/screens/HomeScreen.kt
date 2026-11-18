@@ -5,7 +5,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.FlowRow
+import com.uc.caffeine.ui.components.TitleWithTrailing
 import com.uc.caffeine.ui.components.DrinkListItem
 import com.uc.caffeine.ui.components.SwipeRevealAction
 import com.uc.caffeine.ui.components.SwipeRevealActions
@@ -270,7 +270,14 @@ fun HomeScreen(
         }
     }
 
-    val chartHeight = 300.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+    // 300 dp on a Pixel-height window (~900 dp+); shorter windows, such as many Samsungs at their
+    // default display size (~830 dp), get a proportionally shorter chart so the history is not
+    // pushed below the fold. Larger fonts still grow it so the axis labels fit.
+    val homeDensity = androidx.compose.ui.platform.LocalDensity.current
+    val windowHeight = with(homeDensity) {
+        androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp()
+    }
+    val chartHeight = homeChartHeight(windowHeight) * homeDensity.fontScale.coerceAtLeast(1f)
     // The chart card's height comes from the caller: fixed in the phone list, filling the pane
     // in a side-by-side or tabletop layout.
     val chartCard: @Composable (Modifier) -> Unit = { cardModifier ->
@@ -328,8 +335,8 @@ fun HomeScreen(
         }
     }
 
-    // The Coach's slot beside the "My Consumptions" title.
-    val coachSlot: @Composable (Modifier) -> Unit = { slotModifier ->
+    // The Coach's slot beside the "My Consumptions" title; `compact` is its short form.
+    val coachSlot: @Composable (Modifier, Boolean) -> Unit = { slotModifier, compact ->
         val coachPill = coachRecommendation?.takeIf { coachAllowed }
         if (!coachAllowed) {
             // Free users see the Coach's place, locked; tapping explains Plus. Where Plus is not on
@@ -358,6 +365,7 @@ fun HomeScreen(
                         haptics.navigation()
                         showCoachSheet = true
                     },
+                    compact = compact,
                 )
             }
         }
@@ -393,26 +401,25 @@ fun HomeScreen(
         item(key = "home-history-title", contentType = "home-history-title") {
             Column {
                 Spacer(modifier = Modifier.height(topSpacing))
-                // The Coach rides beside the title as a compact pill; FlowRow wraps it under
-                // the title when a long translation or large font leaves no room.
-                FlowRow(
+                // The Coach rides at the end of the title's line. On narrower windows (Samsung's
+                // default display size, larger text) it switches to its short form to stay there,
+                // and only drops under the title when even that would not fit.
+                TitleWithTrailing(
                     modifier = Modifier
                         .fillMaxWidth()
                         // Pane header: as tall as the page header in the other pane, so they align.
                         .then(if (topSpacing == 0.dp) Modifier.heightIn(min = ScreenHeaderMinHeight) else Modifier),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.home_my_consumptions),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .align(Alignment.CenterVertically)
-                            .padding(end = 12.dp),
-                    )
-                    coachSlot(Modifier.align(Alignment.CenterVertically))
-                }
+                    // The locked pill has a single form; only the live Coach has a short one.
+                    hasCompactForm = coachAllowed,
+                    title = {
+                        Text(
+                            text = stringResource(R.string.home_my_consumptions),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
+                    trailing = { compact -> coachSlot(Modifier, compact) },
+                )
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
@@ -1510,3 +1517,8 @@ private fun formatLoggedServing(entry: ConsumptionEntry): String {
 private fun formatPreciseMg(value: Double): String {
     return String.format(Locale.getDefault(), "%.1f mg", value)
 }
+
+/** Phone-list chart height before font scaling: 300 dp from 880 dp tall, down to 260 dp. */
+internal fun homeChartHeight(windowHeight: Dp): Dp =
+    if (windowHeight <= 0.dp) 300.dp
+    else (300.dp * (windowHeight / 880.dp)).coerceIn(260.dp, 300.dp)

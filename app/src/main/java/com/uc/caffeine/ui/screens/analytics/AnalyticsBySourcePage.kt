@@ -306,7 +306,7 @@ private val SourceColors = mapOf(
 )
 
 @Composable
-private fun sourceColor(key: String): Color {
+internal fun sourceColor(key: String): Color {
     val (light, dark) = SourceColors[key] ?: SourceColors.getValue(OtherCategoryKey)
     return if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) dark else light
 }

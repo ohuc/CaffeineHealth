@@ -1,6 +1,7 @@
 package com.uc.caffeine.monetization
 
 import com.uc.caffeine.data.AppColorPalette
+import com.uc.caffeine.data.AppFont
 import com.uc.caffeine.data.UserSettings
 import com.uc.caffeine.util.AnalyticsRange
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,11 @@ class FeatureOperationsTest {
         assertEquals(420, effective.halfLifeMinutes)
         assertEquals(AppColorPalette.MATCHA, saved.colorPalette)
         assertTrue(saved.hcSleepEnabled)
+    }
+    @Test fun `free users get the default font while their saved choice is kept`() {
+        val saved = UserSettings(appFont = AppFont.CLASSIC)
+        assertEquals(AppFont.DEFAULT, saved.withEffectiveAccess(denied).appFont)
+        assertEquals(AppFont.CLASSIC, saved.appFont)
     }
     @Test fun `free analytics clamps extended aggregation to seven days`() {
         assertEquals(AnalyticsRange.LAST_7_DAYS, effectiveAnalyticsRange(AnalyticsRange.LAST_90_DAYS, denied))

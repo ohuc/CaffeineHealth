@@ -142,7 +142,6 @@ import com.uc.caffeine.data.UserSettings
 import com.uc.caffeine.ui.components.RollingNumberText
 import com.uc.caffeine.ui.components.AdaptiveConnectedButtonGroup
 import com.uc.caffeine.ui.components.rememberAppHaptics
-import com.uc.caffeine.ui.theme.MontserratFamily
 import com.uc.caffeine.util.formatTimeOfDay
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
@@ -854,7 +853,6 @@ internal fun OnboardingMarquee(
         )
     }
     val tickerStyle = MaterialTheme.typography.labelMedium.copy(
-        fontFamily = MontserratFamily,
         fontWeight = FontWeight.Medium,
         letterSpacing = 0.9.sp,
     )

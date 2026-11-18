@@ -65,6 +65,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.uc.caffeine.R
 import com.uc.caffeine.data.AppColorPalette
+import com.uc.caffeine.data.AppFont
+import com.uc.caffeine.ui.theme.fontRolesFor
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import com.uc.caffeine.data.HomeViewMode
 import com.uc.caffeine.data.MAX_RECENT_SERVINGS
 import com.uc.caffeine.data.ThemeMode
@@ -90,6 +98,7 @@ internal fun AppearanceSettingsScreen(
     onExpressiveBlurChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onStickyHomeChartChange: (Boolean) -> Unit = {},
+    onAppFontChange: (AppFont) -> Unit = {},
 ) {
     val haptics = rememberAppHaptics()
     val themeModes = listOf(
@@ -273,6 +282,11 @@ internal fun AppearanceSettingsScreen(
                 dark = isDark,
                 onSelect = onColorPaletteChange,
             )
+            FontChoices(
+                fonts = if (appearanceLocked) listOf(AppFont.DEFAULT) else AppFont.entries,
+                selectedFont = userSettings.appFont,
+                onSelect = onAppFontChange,
+            )
             homeContent()
             SettingsSwitchRow(
                 title = stringResource(R.string.appearance_sticky_chart_label),
@@ -293,6 +307,13 @@ internal fun AppearanceSettingsScreen(
                     selectedPalette = userSettings.colorPalette,
                     dark = isDark,
                     onSelect = onColorPaletteChange,
+                    locked = true,
+                    onLocked = onLocked,
+                )
+                FontChoices(
+                    fonts = AppFont.entries.filter { it != AppFont.DEFAULT },
+                    selectedFont = userSettings.appFont,
+                    onSelect = onAppFontChange,
                     locked = true,
                     onLocked = onLocked,
                 )
@@ -373,6 +394,132 @@ private fun PaletteChoices(
             ),
         )
     }
+}
+
+/** Font picker: a scrollable row of "Aa" samples, each drawn in the font it selects. */
+@Composable
+private fun FontChoices(
+    fonts: List<AppFont>,
+    selectedFont: AppFont,
+    onSelect: (AppFont) -> Unit,
+    locked: Boolean = false,
+    onLocked: () -> Unit = {},
+) {
+    val haptics = rememberAppHaptics()
+    ListItem(
+        headlineContent = {
+            Text(
+                text = stringResource(if (locked) R.string.appearance_more_fonts else R.string.appearance_font_label),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.plusLockedContent(locked),
+            )
+        },
+        modifier = Modifier.clip(MaterialTheme.shapes.large)
+            .plusLockedSemantics(locked)
+            .then(if (locked) Modifier.clickable { haptics.toggle(); onLocked() } else Modifier),
+        leadingContent = {
+            Icon(
+                imageVector = Icons.Rounded.FontDownload,
+                contentDescription = null,
+                modifier = Modifier.plusLockedContent(locked),
+            )
+        },
+        supportingContent = {
+            // Plain scrollable Row for the same intrinsics reason as PaletteChoices.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(top = 8.dp, bottom = 4.dp)
+                    .plusLockedContent(locked),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                fonts.forEach { font ->
+                    FontItem(
+                        font = font,
+                        isSelected = selectedFont == font,
+                        locked = locked,
+                        onClick = {
+                            haptics.toggle()
+                            if (locked) onLocked() else if (selectedFont != font) onSelect(font)
+                        },
+                    )
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(
+            containerColor = CaffeineSurfaceDefaults.groupedListContainerColor,
+        ),
+    )
+}
+
+@Composable
+private fun FontItem(
+    font: AppFont,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    locked: Boolean = false,
+) {
+    val transition = updateTransition(targetState = isSelected, label = "font_selection")
+    val corner by transition.animateDp(label = "corner") { if (it) 28.dp else 12.dp }
+    val backgroundColor by transition.animateColor(label = "bg") {
+        if (it) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor by transition.animateColor(label = "text") {
+        if (it) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurface
+    }
+    // The sample itself is drawn in the font it stands for: the heading family large, the
+    // reading family underneath, so Mixed and Montserrat look different at a glance.
+    val roles = remember(font) { fontRolesFor(font) }
+    val headingWeight = roles.headingWeight ?: FontWeight.SemiBold
+    val name = stringResource(font.labelRes())
+
+    Column(
+        modifier = Modifier
+            .width(96.dp)
+            .clip(RoundedCornerShape(corner))
+            .drawBehind { drawRect(backgroundColor) }
+            .plusLockedSemantics(locked)
+            .semantics { selected = isSelected }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "Aa",
+            color = contentColor,
+            style = TextStyle(fontFamily = roles.headline, fontWeight = headingWeight, fontSize = 30.sp, lineHeight = 36.sp),
+            maxLines = 1,
+        )
+        Text(
+            text = "Abc 123",
+            color = contentColor.copy(alpha = 0.8f),
+            style = TextStyle(fontFamily = roles.body, fontSize = 12.sp, lineHeight = 16.sp),
+            maxLines = 1,
+        )
+        Text(
+            modifier = Modifier.padding(top = 6.dp),
+            text = name,
+            color = contentColor,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 2,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@StringRes
+private fun AppFont.labelRes(): Int = when (this) {
+    AppFont.MIXED -> R.string.appearance_font_mixed
+    AppFont.MONTSERRAT -> R.string.appearance_font_montserrat
+    AppFont.INTER -> R.string.appearance_font_inter
+    AppFont.SANS_FLEX -> R.string.appearance_font_sans_flex
+    AppFont.ROBOTO_FLEX -> R.string.appearance_font_roboto_flex
+    AppFont.CLASSIC -> R.string.appearance_font_classic
+    AppFont.SPACE_GROTESK -> R.string.appearance_font_space_grotesk
+    AppFont.SYSTEM -> R.string.appearance_font_system
 }
 
 @Composable

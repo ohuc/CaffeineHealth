@@ -53,11 +53,13 @@ fun ServingQuantityStepper(
     unitKey: String,
     onQuantityChange: (Double) -> Unit,
     modifier: Modifier = Modifier,
+    /** Caffeine in one [unitKey]; grams step finer for powders than for chocolate. */
+    unitCaffeineMg: Double = 0.0,
 ) {
     val haptics = rememberAppHaptics()
     var showInput by rememberSaveable { mutableStateOf(false) }
-    val step = quantityStepFor(unitKey)
-    val quickPicks = remember(unitKey) { quickPickQuantitiesFor(unitKey) }
+    val step = quantityStepFor(unitKey, unitCaffeineMg)
+    val quickPicks = remember(unitKey, unitCaffeineMg) { quickPickQuantitiesFor(unitKey, unitCaffeineMg) }
 
     Column(
         modifier = modifier.fillMaxWidth(),

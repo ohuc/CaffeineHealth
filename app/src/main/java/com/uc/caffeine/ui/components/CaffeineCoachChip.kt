@@ -60,6 +60,9 @@ private const val COACH_SLEEP_DEBT_NOTE_MINUTES = 60
  * tertiary while winding down for bedtime, secondary when no caffeine is needed. The
  * spoken label is the full one-line summary. Tapping opens [CaffeineCoachSheet], which
  * explains what the Coach recommends and why.
+ *
+ * [compact] drops the "Coach:" prefix (`{icon} ~x mg`) so the pill can stay on the title's line
+ * on narrower screens; the icon, tone and spoken label are unchanged.
  */
 @Composable
 fun CaffeineCoachChip(
@@ -67,6 +70,7 @@ fun CaffeineCoachChip(
     userSettings: UserSettings,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
@@ -81,7 +85,10 @@ fun CaffeineCoachChip(
             container = colorScheme.primaryContainer
             content = colorScheme.onPrimaryContainer
             icon = Icons.Filled.Bolt
-            label = stringResource(R.string.coach_pill_dose, recommendation.doseMg)
+            label = stringResource(
+                if (compact) R.string.coach_pill_dose_short else R.string.coach_pill_dose,
+                recommendation.doseMg,
+            )
             spokenLabel = if (recommendation.isNow) {
                 stringResource(R.string.coach_chip_recommend_now, recommendation.doseMg)
             } else {
@@ -96,13 +103,17 @@ fun CaffeineCoachChip(
             container = colorScheme.tertiaryContainer
             content = colorScheme.onTertiaryContainer
             icon = Icons.Filled.Bedtime
-            label = stringResource(R.string.coach_pill_hold_bedtime)
+            label = stringResource(
+                if (compact) R.string.coach_pill_hold_bedtime_short else R.string.coach_pill_hold_bedtime,
+            )
             spokenLabel = stringResource(R.string.coach_chip_hold_bedtime, formatBedtime(userSettings))
         } else {
             container = colorScheme.secondaryContainer
             content = colorScheme.onSecondaryContainer
             icon = Icons.Filled.CheckCircle
-            label = stringResource(R.string.coach_pill_hold_alert)
+            label = stringResource(
+                if (compact) R.string.coach_pill_hold_alert_short else R.string.coach_pill_hold_alert,
+            )
             spokenLabel = stringResource(R.string.coach_chip_hold_alert)
         }
     }

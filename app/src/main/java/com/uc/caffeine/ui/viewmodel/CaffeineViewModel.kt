@@ -995,6 +995,13 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun updateAppFont(font: com.uc.caffeine.data.AppFont) {
+        if (font != com.uc.caffeine.data.AppFont.DEFAULT && !distributionServices.featureAccess.canUse(ProFeature.AdvancedAppearance)) { requestFeature(ProFeature.AdvancedAppearance); return }
+        viewModelScope.launch {
+            settingsRepo.updateAppFont(font)
+        }
+    }
+
     fun updateUse24HourClock(enabled: Boolean) {
         viewModelScope.launch {
             settingsRepo.updateUse24HourClock(enabled)

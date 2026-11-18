@@ -193,6 +193,8 @@ data class UserSettings(
      */
     val stickyHomeChart: Boolean = false,
     val colorPalette: AppColorPalette = AppColorPalette.DYNAMIC,
+    /** App font (Look & feel). Anything but [AppFont.DEFAULT] needs Plus; see [AppFont]. */
+    val appFont: AppFont = AppFont.DEFAULT,
     val weeklySleepRotaEnabled: Boolean = false,
     val weeklySleepRota: Map<DayOfWeek, LocalTime> = emptyMap(),
 

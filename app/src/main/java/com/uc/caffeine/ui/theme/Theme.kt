@@ -5,6 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -295,6 +296,7 @@ internal fun colorSchemeForPalette(palette: AppColorPalette, darkTheme: Boolean)
 fun CaffeineTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     colorPalette: AppColorPalette = AppColorPalette.DYNAMIC,
+    appFont: com.uc.caffeine.data.AppFont = com.uc.caffeine.data.AppFont.DEFAULT,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (colorPalette == AppColorPalette.DYNAMIC) {
@@ -314,12 +316,21 @@ fun CaffeineTheme(
                 else androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
     }
+    // Narrow windows (default display size on many Samsungs) get a one-notch smaller type scale.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val containerWidth = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    val windowWidth = if (containerWidth > 0) {
+        with(density) { containerWidth.toDp() }
+    } else {
+        // Not measured yet: fall back to the configuration so the first frame does not flip.
+        androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+    }
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = typographyFor(appFont, compact = isCompactTypographyWidth(windowWidth)),
         motionScheme = MotionScheme.expressive(),
         content = {
-            WarmUpTypographyFonts()
+            WarmUpTypographyFonts(appFont)
             ProvideVicoTheme(theme = rememberM3VicoTheme()) {
                 content()
             }
@@ -345,12 +356,12 @@ object CaffeineSurfaceDefaults {
 }
 
 @Composable
-private fun WarmUpTypographyFonts() {
+private fun WarmUpTypographyFonts(appFont: com.uc.caffeine.data.AppFont) {
     val fontFamilyResolver = LocalFontFamilyResolver.current
 
-    LaunchedEffect(fontFamilyResolver) {
-        runCatching {
-            fontFamilyResolver.preload(MontserratFamily)
+    LaunchedEffect(fontFamilyResolver, appFont) {
+        fontRolesFor(appFont).families.forEach { family ->
+            runCatching { fontFamilyResolver.preload(family) }
         }
     }
 }

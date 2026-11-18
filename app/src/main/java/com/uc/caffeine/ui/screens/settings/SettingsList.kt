@@ -1,6 +1,7 @@
 package com.uc.caffeine.ui.screens.settings
 
 import android.content.Intent
+import androidx.compose.ui.text.style.TextOverflow
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.net.Uri
@@ -202,7 +203,7 @@ internal fun SettingsListScreen(
                         },
                         leadingContent = { Icon(Icons.Rounded.NewReleases, contentDescription = null) },
                         supportingContent = {
-                            Text(stringResource(R.string.settings_whats_new_summary, BuildConfig.VERSION_NAME))
+                            Text(stringResource(R.string.settings_whats_new_summary, BuildConfig.VERSION_NAME), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         },
                         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
                         verticalAlignment = Alignment.CenterVertically,
@@ -218,7 +219,7 @@ internal fun SettingsListScreen(
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyPolicyUrl)))
                         },
                         leadingContent = { Icon(Icons.Rounded.PrivacyTip, contentDescription = null) },
-                        supportingContent = { Text(stringResource(R.string.privacy_policy_summary)) },
+                        supportingContent = { Text(stringResource(R.string.privacy_policy_summary), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingContent = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) },
                         verticalAlignment = Alignment.CenterVertically,
                         shapes = segmentedListItemShapes(2, 3),

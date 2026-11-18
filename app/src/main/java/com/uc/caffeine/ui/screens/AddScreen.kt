@@ -120,6 +120,7 @@ import com.uc.caffeine.util.CategoryIcons
 import com.uc.caffeine.util.CategoryUtils
 import com.uc.caffeine.util.formatServingSummary
 import com.uc.caffeine.util.formatUnitLabel
+import com.uc.caffeine.util.convertServingQuantity
 import kotlinx.coroutines.Job
 import com.uc.caffeine.util.formatCaffeineAmount
 import com.uc.caffeine.data.toCustomDrinkDraft
@@ -1113,6 +1114,7 @@ private fun AddDrinkServingSheet(
                 quantity = quantity,
                 unitKey = selectedUnit?.unitKey ?: preset.defaultUnit,
                 onQuantityChange = { quantity = it },
+                unitCaffeineMg = selectedUnit?.caffeineMg ?: 0.0,
             )
 
             if (units.isNullOrEmpty()) {
@@ -1130,7 +1132,13 @@ private fun AddDrinkServingSheet(
                     ServingUnitSelector(
                         units = units.orEmpty(),
                         selectedUnit = selectedUnit,
-                        onUnitSelected = { selectedUnitKey = it.unitKey },
+                        onUnitSelected = { unit ->
+                            // Keep the amount when switching, e.g. 1 teaspoon -> 1.8 g (#61).
+                            selectedUnit?.let { current ->
+                                quantity = convertServingQuantity(quantity, from = current, to = unit)
+                            }
+                            selectedUnitKey = unit.unitKey
+                        },
                     )
                 }
             }

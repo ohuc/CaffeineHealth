@@ -39,7 +39,7 @@ class HealthPermissionsActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            CaffeineTheme(darkTheme = dark, colorPalette = settings.colorPalette) {
+            CaffeineTheme(darkTheme = dark, colorPalette = settings.colorPalette, appFont = settings.appFont) {
                 Surface {
                     SettingsPageScaffold(
                         title = stringResource(R.string.health_privacy_title),

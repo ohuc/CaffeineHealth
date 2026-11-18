@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Schedule
@@ -92,6 +93,7 @@ internal fun AnalyticsMainPage(
     uiState: AnalyticsUiState,
     expressiveBlur: Boolean,
     onRangeSelected: (AnalyticsRange) -> Unit,
+    onTrendsClick: () -> Unit,
     onSourcesClick: () -> Unit,
     onBedtimeClick: () -> Unit,
     onTimeOfDayClick: () -> Unit,
@@ -126,6 +128,10 @@ internal fun AnalyticsMainPage(
                 }
                 item(key = "nav") {
                     AnalyticsNavCard(
+                        onTrendsClick = {
+                            haptics.navigation()
+                            onTrendsClick()
+                        },
                         onSourcesClick = {
                             haptics.navigation()
                             onSourcesClick()
@@ -156,12 +162,19 @@ internal fun AnalyticsMainPage(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AnalyticsNavCard(
+    onTrendsClick: () -> Unit,
     onSourcesClick: () -> Unit,
     onBedtimeClick: () -> Unit,
     onTimeOfDayClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val items = listOf(
+        AnalyticsNavItem(
+            title = stringResource(R.string.analytics_trends),
+            summary = stringResource(R.string.analytics_trends_summary),
+            icon = Icons.AutoMirrored.Rounded.ShowChart,
+            onClick = onTrendsClick,
+        ),
         AnalyticsNavItem(
             title = stringResource(R.string.analytics_caffeine_by_source),
             summary = stringResource(R.string.analytics_caffeine_by_source_summary),
@@ -199,7 +212,8 @@ private fun AnalyticsNavCard(
                     Text(text = item.title)
                 },
                 supportingContent = {
-                    Text(text = item.summary)
+                    // One line, like the Settings navigation rows (see SettingsNavGroup).
+                    Text(text = item.summary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 trailingContent = {
                     Icon(

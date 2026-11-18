@@ -297,6 +297,10 @@
     <string name="coach_pill_dose">Coach: ~%1$d mg</string>
     <string name="coach_pill_hold_alert">Coach: you\'re set</string>
     <string name="coach_pill_hold_bedtime">Coach: wind down</string>
+    <!-- Short Coach pill, used on the title line when the full pill above would not fit (narrow screens, larger text). -->
+    <string name="coach_pill_dose_short">~%1$d mg</string>
+    <string name="coach_pill_hold_alert_short">You\'re set</string>
+    <string name="coach_pill_hold_bedtime_short">Wind down</string>
     <!-- Locked Coach pill for users without Caffeine Health+ (Plus mark + this + a lock). -->
     <string name="coach_pill_locked">Coach</string>
     <string name="home_delete_entry_title">Delete %1$s?</string>
@@ -520,6 +524,21 @@
     <string name="analytics_hour_by_hour_summary">Tap a bar to see how much you logged in that hour.</string>
     <string name="analytics_hour_marker">%1$s · %2$d mg</string>
     <string name="analytics_share_percent">%1$d%%</string>
+
+    <!-- Analytics: Trends (#66) -->
+    <string name="analytics_trends">Trends</string>
+    <string name="analytics_trends_summary">Your daily average over time, split by source.</string>
+    <string name="analytics_trend_step_day">Day</string>
+    <string name="analytics_trend_step_week">Week</string>
+    <string name="analytics_trend_step_month">Month</string>
+    <string name="analytics_trend_average_title">Average per day</string>
+    <string name="analytics_trend_average_supporting">Days with nothing logged count as 0 mg. Tap the chart to see a value.</string>
+    <string name="analytics_trend_sources_title">By source</string>
+    <string name="analytics_trend_sources_supporting">The same average, split by the kind of drink.</string>
+    <string name="analytics_trend_marker">%1$s · %2$d mg/day</string>
+    <string name="analytics_trend_week_of">Week of %1$s</string>
+    <string name="analytics_trend_need_more_title">Not enough for a trend yet</string>
+    <string name="analytics_trend_need_more_body">Pick a longer range or a smaller step to see how your intake changes over time.</string>
 
     <!-- Common reused -->
     <string name="action_close">Close</string>
@@ -751,6 +770,15 @@
     <string name="appearance_color_palette_matcha">Matcha</string>
     <string name="appearance_color_palette_ocean">Ocean</string>
     <string name="appearance_color_palette_sakura">Sakura</string>
+    <string name="appearance_font_label">Font</string>
+    <string name="appearance_font_mixed">Mixed</string>
+    <string name="appearance_font_classic">Classic</string>
+    <string name="appearance_font_system">System</string>
+    <string name="appearance_font_montserrat" translatable="false">Montserrat</string>
+    <string name="appearance_font_inter" translatable="false">Inter</string>
+    <string name="appearance_font_sans_flex" translatable="false">Google Sans Flex</string>
+    <string name="appearance_font_roboto_flex" translatable="false">Roboto Flex</string>
+    <string name="appearance_font_space_grotesk" translatable="false">Space Grotesk</string>
 
     <!-- Circular caffeine view -->
     <string name="home_circular_view_cd">Caffeine progress indicator</string>

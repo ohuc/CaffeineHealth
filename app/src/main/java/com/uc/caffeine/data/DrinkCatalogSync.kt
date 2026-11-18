@@ -26,7 +26,8 @@ object DrinkCatalogSync {
     // users should receive. v1: added Moka Pot Coffee + "g" unit on dark chocolate.
     // v2: Arizona Arnold Palmer + Stacker 2 pills, shot and gummies (#44).
     // v3: Indian Masala Chai (Kulhad).
-    const val CURRENT_VERSION = 3
+    // v4: "g" unit on presets measured by teaspoon/scoop/teabag (instant coffee, matcha, teas…) (#61).
+    const val CURRENT_VERSION = 4
 
     /** Marks the catalog as current without doing any work — used right after a fresh seed. */
     fun markCurrent(context: Context) {

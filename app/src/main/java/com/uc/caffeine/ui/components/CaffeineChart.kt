@@ -110,7 +110,6 @@ import com.patrykandpatrick.vico.compose.common.vicoTheme
 import com.uc.caffeine.R
 import com.uc.caffeine.data.AppDateFormat
 import com.uc.caffeine.data.UserSettings
-import com.uc.caffeine.ui.theme.MontserratFamily
 import com.uc.caffeine.util.ChartConsumptionMarker
 import com.uc.caffeine.util.ChartData
 import com.uc.caffeine.util.ChartDataGenerator
@@ -290,7 +289,6 @@ fun CaffeineChart(
         }
     }
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
-        fontFamily = MontserratFamily,
         color = colorScheme.onSurfaceVariant,
     )
     val labelFontRefreshKey = rememberFontRefreshKey(labelStyle)
@@ -828,7 +826,6 @@ private fun CaffeineChartStatus(
             text = scrubText ?: sleepText,
             modifier = Modifier.padding(top = 2.dp),
             style = MaterialTheme.typography.labelMedium.copy(
-                fontFamily = MontserratFamily,
                 fontWeight = if (scrubText != null) FontWeight.SemiBold else null,
             ),
             color = when {
@@ -871,7 +868,8 @@ private fun RollingCaffeineCounter(
     val counterStyle = TextStyle(
         fontSize = 26.sp,
         fontWeight = FontWeight.Bold,
-        fontFamily = MontserratFamily,
+        // Numbers use the heading family (Montserrat in the default Mixed font).
+        fontFamily = MaterialTheme.typography.displaySmall.fontFamily,
         color = MaterialTheme.colorScheme.primary,
     )
 
@@ -979,7 +977,6 @@ fun ConsumptionContributionChart(
         userSettings = userSettings,
     )
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
-        fontFamily = MontserratFamily,
         color = colorScheme.onSurfaceVariant,
     )
     val labelFontRefreshKey = rememberFontRefreshKey(labelStyle)
@@ -1173,7 +1170,6 @@ private fun rememberThresholdLineDecoration(
         )
     }
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
-        fontFamily = MontserratFamily,
         color = SleepReferenceColor,
     )
     val labelFontRefreshKey = rememberFontRefreshKey(labelStyle)

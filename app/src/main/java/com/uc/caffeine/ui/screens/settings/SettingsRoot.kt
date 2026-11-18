@@ -203,6 +203,7 @@ fun SettingsScreen(
                         onHomeViewModeChange = viewModel::updateHomeViewMode,
                         onStickyHomeChartChange = viewModel::updateStickyHomeChart,
                         onColorPaletteChange = viewModel::updateColorPalette,
+                        onAppFontChange = viewModel::updateAppFont,
                         onRecentServingsCountChange = viewModel::updateRecentServingsCount,
                         onBack = { nestedBackStack.removeLastOrNull() },
                     )

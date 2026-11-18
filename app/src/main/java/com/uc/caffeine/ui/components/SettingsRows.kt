@@ -93,8 +93,13 @@ fun SettingsNavGroup(items: List<SettingsNavItem>, modifier: Modifier = Modifier
                     else stringResource(R.string.plus_locked_click_label)),
                 leadingContent = { Icon(item.icon, contentDescription = null, modifier = Modifier.plusLockedContent(item.locked)) },
                 supportingContent = {
+                    // One line, as in Tomato: on narrow windows (360-384 dp Samsungs) wrapped
+                    // summaries made every navigation row two or three lines tall. The page the
+                    // row opens explains itself; screen readers still get the full summary.
                     Text(item.summary,
                         color = if (item.locked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.plusLockedContent(item.locked))
                 },
                 trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,

@@ -55,6 +55,12 @@ data class AnalyticsUiState(
     val bedtimeDailyStats: Map<LocalDate, DailyBedtimeStat> = emptyMap(),
     val customStartDate: java.time.LocalDate? = null,
     val customEndDate: java.time.LocalDate? = null,
+    /**
+     * Each day of the range from the first day anything was ever logged, by category, for the
+     * Trends page (#66). Days before the first log are left out so a new user's 90-day view
+     * doesn't open with weeks of zeros; later empty days stay in as 0 mg.
+     */
+    val trendDays: List<TrendDay> = emptyList(),
 )
 
 internal const val OtherCategoryKey = "__other__"
@@ -153,6 +159,18 @@ fun buildAnalyticsUiState(
     }
     val hourlyValues = buildHourlyValues(entriesInRange = entriesInRange, zoneId = zoneId)
     val hasData = entriesInRange.isNotEmpty()
+    val trendDays = if (hasData) {
+        buildTrendDays(
+            datesInWindow = datesInWindow,
+            firstLoggedDate = entries.minOf { it.startedAtMillis }
+                .let { Instant.ofEpochMilli(it).atZone(zoneId).toLocalDate() },
+            entriesInRange = entriesInRange,
+            presets = presets,
+            zoneId = zoneId,
+        )
+    } else {
+        emptyList()
+    }
 
     return AnalyticsUiState(
         selectedRange = selectedRange,
@@ -189,7 +207,36 @@ fun buildAnalyticsUiState(
         bedtimeDailyStats = allBedtimeDailyStats,
         customStartDate = customStartDate,
         customEndDate = customEndDate,
+        trendDays = trendDays,
     )
+}
+
+private fun buildTrendDays(
+    datesInWindow: List<LocalDate>,
+    firstLoggedDate: LocalDate,
+    entriesInRange: List<ConsumptionEntry>,
+    presets: List<DrinkPreset>,
+    zoneId: java.time.ZoneId,
+): List<TrendDay> {
+    val categoryOf = presetCategoryResolver(presets)
+    val mgByDate = entriesInRange
+        .groupBy { entry -> Instant.ofEpochMilli(entry.startedAtMillis).atZone(zoneId).toLocalDate() }
+        .mapValues { (_, dayEntries) ->
+            dayEntries.groupBy(categoryOf).mapValues { (_, group) -> group.sumOf { it.caffeineMg.toDouble() } }
+        }
+    return datesInWindow
+        .filter { !it.isBefore(firstLoggedDate) }
+        .map { date -> TrendDay(date = date, mgByCategory = mgByDate[date].orEmpty()) }
+}
+
+/** Maps an entry to its preset's normalized category key, or [OtherCategoryKey]. */
+private fun presetCategoryResolver(presets: List<DrinkPreset>): (ConsumptionEntry) -> String {
+    val presetByItemId = presets
+        .filter { it.itemId.isNotBlank() }
+        .associateBy(DrinkPreset::itemId)
+    return { entry ->
+        presetByItemId[entry.presetItemId]?.category?.let(::normalizeCategoryKey) ?: OtherCategoryKey
+    }
 }
 
 private fun buildItemTotals(
@@ -216,15 +263,8 @@ private fun buildSourceTotals(
 ): Map<String, Double> {
     if (entriesInRange.isEmpty()) return emptyMap()
 
-    val presetByItemId = presets
-        .filter { it.itemId.isNotBlank() }
-        .associateBy(DrinkPreset::itemId)
-
     return entriesInRange
-        .groupBy { entry ->
-            val preset = presetByItemId[entry.presetItemId]
-            preset?.category?.let(::normalizeCategoryKey) ?: OtherCategoryKey
-        }
+        .groupBy(presetCategoryResolver(presets))
         .mapValues { (_, groupedEntries) ->
             groupedEntries.sumOf { it.caffeineMg.toDouble() }
         }
@@ -399,6 +439,6 @@ private fun displayLabelForCategoryKey(categoryKey: String): String {
     }
 }
 
-private fun chartLabelForCategoryKey(categoryKey: String): String {
+internal fun chartLabelForCategoryKey(categoryKey: String): String {
     return CategoryUtils.getCategoryButtonLabel(displayLabelForCategoryKey(categoryKey))
 }

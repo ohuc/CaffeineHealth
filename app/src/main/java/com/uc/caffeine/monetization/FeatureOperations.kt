@@ -1,6 +1,7 @@
 package com.uc.caffeine.monetization
 
 import com.uc.caffeine.data.AppColorPalette
+import com.uc.caffeine.data.AppFont
 import com.uc.caffeine.data.UserSettings
 import com.uc.caffeine.util.AnalyticsRange
 
@@ -18,6 +19,7 @@ fun UserSettings.withEffectiveAccess(access: FeatureAccess): UserSettings {
         automationEnabled = automationEnabled && access.canUse(ProFeature.Automation),
         caffeineCoachEnabled = caffeineCoachEnabled && access.canUse(ProFeature.Coach),
         colorPalette = if (appearance) colorPalette else AppColorPalette.DYNAMIC,
+        appFont = if (appearance) appFont else AppFont.DEFAULT,
         expressiveBlur = expressiveBlur && appearance,
     )
 }
