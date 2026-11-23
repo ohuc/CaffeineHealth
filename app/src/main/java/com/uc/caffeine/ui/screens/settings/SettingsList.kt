@@ -25,6 +25,12 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import com.uc.caffeine.ui.components.SettingsActionRow
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -90,6 +96,7 @@ internal fun SettingsListScreen(
     val haptics = rememberAppHaptics()
     val context = LocalContext.current
     var showWhatsNewSheet by rememberSaveable { mutableStateOf(false) }
+    var showImageCredits by rememberSaveable { mutableStateOf(false) }
 
     val personal = listOf(
         SettingsNavItem(
@@ -191,7 +198,7 @@ internal fun SettingsListScreen(
                             }
                         },
                         verticalAlignment = Alignment.CenterVertically,
-                        shapes = segmentedListItemShapes(0, 3),
+                        shapes = segmentedListItemShapes(0, 4),
                         colors = settingsRowColors(),
                     ) {
                         Text(brand.name, style = MaterialTheme.typography.titleMediumEmphasized)
@@ -207,7 +214,7 @@ internal fun SettingsListScreen(
                         },
                         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
                         verticalAlignment = Alignment.CenterVertically,
-                        shapes = segmentedListItemShapes(1, 3),
+                        shapes = segmentedListItemShapes(1, 4),
                         colors = settingsRowColors(),
                     ) {
                         Text(stringResource(R.string.settings_whats_new_title), style = MaterialTheme.typography.titleMediumEmphasized)
@@ -222,11 +229,19 @@ internal fun SettingsListScreen(
                         supportingContent = { Text(stringResource(R.string.privacy_policy_summary), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingContent = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) },
                         verticalAlignment = Alignment.CenterVertically,
-                        shapes = segmentedListItemShapes(2, 3),
+                        shapes = segmentedListItemShapes(2, 4),
                         colors = settingsRowColors(),
                     ) {
                         Text(stringResource(R.string.privacy_policy_title), style = MaterialTheme.typography.titleMediumEmphasized)
                     }
+                    SettingsActionRow(
+                        icon = Icons.Rounded.PhotoLibrary,
+                        title = stringResource(R.string.settings_image_credits_title),
+                        summary = stringResource(R.string.settings_image_credits_summary),
+                        onClick = { showImageCredits = true },
+                        index = 3,
+                        count = 4,
+                    )
                 }
             }
         }
@@ -240,4 +255,33 @@ internal fun SettingsListScreen(
             },
         )
     }
+
+    if (showImageCredits) {
+        ImageCreditsDialog(onDismiss = { showImageCredits = false })
+    }
+}
+
+/** CC BY-SA attribution for the Open Food Facts drink photos, read from assets/image_credits.md. */
+@Composable
+private fun ImageCreditsDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val credits = remember(context) {
+        runCatching {
+            context.assets.open("image_credits.md").bufferedReader().use { it.readText() }
+        }.getOrDefault("")
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_image_credits_title)) },
+        text = {
+            Text(
+                text = credits,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+        },
+    )
 }

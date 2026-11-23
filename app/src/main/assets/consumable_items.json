@@ -5835,7 +5835,7 @@
         "id": "excedrin",
         "name": "Excedrin",
         "description": "Excedrin is an over-the-counter pain-relief medicine that combines acetaminophen and aspirin with caffeine. Each Extra Strength or Migraine caplet supplies 65 mg of caffeine, making the medication a solid-dose source of caffeine rather than a beverage.",
-        "image_src": "excedrin.avif",
+        "image_src": "excedrin.png",
         "units": [
             {
                 "unit_text_key": "pill",
@@ -6344,7 +6344,7 @@
         "default_unit": "shot",
         "description": "Stacker 2 Xtra is an extra-strength liquid energy shot. Each shot contains 235 mg of caffeine, slightly more than a 5-hour Energy Extra Strength.",
         "id": "stacker2-xtra-energy-shot",
-        "image_src": "",
+        "image_src": "stacker2-xtra-energy-shot.png",
         "name": "Stacker 2 Xtra Energy Shot",
         "relevance": 0,
         "units": [

@@ -65,6 +65,8 @@
     <string name="settings_whats_new_summary">See what\'s new in v%s</string>
     <string name="settings_about_version">v%s</string>
     <string name="settings_about_github_cd">GitHub repository</string>
+    <string name="settings_image_credits_title">Image credits</string>
+    <string name="settings_image_credits_summary">Drink photos from Open Food Facts, CC BY-SA 3.0</string>
 
     <!-- Appearance settings -->
     <string name="appearance_theme_label">Theme</string>

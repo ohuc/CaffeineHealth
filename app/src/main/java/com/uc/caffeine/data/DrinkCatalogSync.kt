@@ -27,7 +27,8 @@ object DrinkCatalogSync {
     // v2: Arizona Arnold Palmer + Stacker 2 pills, shot and gummies (#44).
     // v3: Indian Masala Chai (Kulhad).
     // v4: "g" unit on presets measured by teaspoon/scoop/teabag (instant coffee, matcha, teas…) (#61).
-    const val CURRENT_VERSION = 4
+    // v5: image for Stacker 2 Xtra Energy Shot (catalog presets with no image get one filled in).
+    const val CURRENT_VERSION = 5
 
     /** Marks the catalog as current without doing any work — used right after a fresh seed. */
     fun markCurrent(context: Context) {
@@ -60,6 +61,11 @@ object DrinkCatalogSync {
                         .filter { it.unitKey !in existingKeys }
                         .map { it.copy(drinkId = existing.id) }
                     if (missing.isNotEmpty()) unitDao.insertAll(missing)
+                    if (!existing.isCustom && existing.imageName.isBlank() &&
+                        result.preset.imageName.isNotBlank()
+                    ) {
+                        presetDao.update(existing.copy(imageName = result.preset.imageName))
+                    }
                 }
             }
         }.onSuccess {
