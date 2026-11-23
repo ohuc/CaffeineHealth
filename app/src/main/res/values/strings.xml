@@ -19,7 +19,7 @@
     <!-- Settings list -->
     <string name="settings_title">Settings</string>
     <string name="settings_caffeine_profile_title">Caffeine Profile</string>
-    <string name="settings_caffeine_profile_summary">Half-life, bedtime, safe threshold, time to finish</string>
+    <string name="settings_caffeine_profile_summary">Half-life, bedtime, sleep threshold, time to finish</string>
     <string name="settings_look_feel_title">Look &amp; feel</string>
     <string name="settings_look_feel_summary">Theme, colours, home layout, clock and date</string>
     <string name="settings_connections_title">Connections &amp; data</string>
@@ -40,7 +40,7 @@
     <string name="settings_automation_title">Automation</string>
     <string name="settings_automation_summary">Log drinks from Tasker, NFC tags and other apps</string>
     <string name="automation_enable_title">Allow other apps to log drinks</string>
-    <string name="automation_enable_description">Apps like Tasker or MacroDroid can add entries by sending a broadcast intent. Only turn this on if you use them.</string>
+    <string name="automation_enable_description">Apps like Tasker or MacroDroid can add entries by sending a broadcast intent. While this is on, any app on this phone can add entries, so only turn it on if you use them.</string>
     <string name="automation_setup_section">Intent setup</string>
     <string name="automation_action_label">Action</string>
     <string name="automation_package_label">Package</string>
@@ -271,7 +271,7 @@
     <string name="weekly_sleep_rota_after_midnight_note">Times after midnight count as that day\'s night, so Friday 1:00 AM means the early hours of Saturday.</string>
     <!-- Sleep forecast (HomeScreen card) -->
     <string name="sleep_forecast_title">Sleep Forecast</string>
-    <string name="sleep_forecast_safe">Safe to sleep at %1$s</string>
+    <string name="sleep_forecast_safe">Below your sleep threshold by %1$s</string>
     <string name="sleep_forecast_may_affect">May affect sleep (%1$dmg at bedtime)</string>
     <string name="sleep_forecast_disruption">Sleep disruption likely (%1$dmg)</string>
 
@@ -301,6 +301,16 @@
     <string name="coach_pill_dose_short">~%1$d mg</string>
     <string name="coach_pill_hold_alert_short">You\'re set</string>
     <string name="coach_pill_hold_bedtime_short">Wind down</string>
+    <!-- Coach paused: today's total is at the daily limit, or the profile says pregnant. -->
+    <string name="coach_pill_hold_limit">Coach: daily limit</string>
+    <string name="coach_pill_hold_limit_short">Daily limit</string>
+    <string name="coach_chip_hold_limit">Coach · you\'ve reached today\'s caffeine limit</string>
+    <string name="coach_hold_daily_limit">You\'ve logged about %1$d mg today, close to the 400 mg daily limit for healthy adults. Skip more caffeine for today.</string>
+    <string name="coach_pill_hold_off">Coach: off</string>
+    <string name="coach_pill_hold_off_short">Off</string>
+    <string name="coach_chip_hold_pregnancy">Coach · dose suggestions are off during pregnancy</string>
+    <string name="coach_hold_pregnancy">Dose suggestions are off during pregnancy. Ask your midwife or doctor how much caffeine is right for you.</string>
+    <string name="coach_disclaimer">Suggestions are estimates for healthy adults, not medical advice.</string>
     <!-- Locked Coach pill for users without Caffeine Health+ (Plus mark + this + a lock). -->
     <string name="coach_pill_locked">Coach</string>
     <string name="home_delete_entry_title">Delete %1$s?</string>
@@ -456,13 +466,13 @@
     <string name="analytics_bedtime_no_data_month">No data recorded in %1$s</string>
     <string name="analytics_bedtime_threshold_label">Sleep threshold: %1$d mg</string>
     <string name="analytics_streak_count_label">%1$d-night streak</string>
-    <string name="analytics_streak_sublabel">Consecutive safe bedtimes</string>
+    <string name="analytics_streak_sublabel">Nights in a row under your threshold</string>
     <string name="analytics_streak_zero_label">Start your streak tonight</string>
     <string name="analytics_when_you_drink">When you drink caffeine</string>
     <string name="analytics_when_you_drink_summary">How your intake is spread across the day.</string>
     <string name="analytics_total_caffeine_logged">Total caffeine logged in this range</string>
     <string name="analytics_average_per_day">Average/day</string>
-    <string name="analytics_safe_nights">Safe nights</string>
+    <string name="analytics_safe_nights">Nights under threshold</string>
     <string name="analytics_safe_nights_value">%1$d / %2$d</string>
     <string name="analytics_top_source">Top source</string>
     <string name="analytics_sleep_threshold">Sleep threshold</string>
@@ -746,7 +756,7 @@
     <string name="celebration_take_me_home">Take me home</string>
 
     <!-- Widget preview sample data (shown in widget picker, not at runtime) -->
-    <string name="widget_preview_safe_before_bed">Safe before bed</string>
+    <string name="widget_preview_safe_before_bed">Under threshold by bed</string>
     <string name="widget_preview_drink_name_1">Espresso</string>
     <string name="widget_preview_drink_mg_1">63 mg</string>
     <string name="widget_preview_drink_name_2">Green Tea</string>

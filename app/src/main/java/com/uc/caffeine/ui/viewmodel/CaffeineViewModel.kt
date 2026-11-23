@@ -489,6 +489,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
             } else {
                 0.0
             },
+            pregnant = settings.hormonalStatus.isPregnancy,
         )
     }
 

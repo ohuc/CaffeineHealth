@@ -79,6 +79,12 @@ object CaffeineCoach {
     /** Below this debt we don't frame the nudge as sleep-recovery. */
     private const val SLEEP_DEBT_REASON_THRESHOLD_MINUTES = 60
 
+    /**
+     * Daily ceiling for healthy adults (EFSA 2015, FDA). The Coach never suggests a dose that
+     * would take today's logged total past it.
+     */
+    const val DAILY_LIMIT_MG = 400
+
     /** Typical adult nightly sleep need, used for the sleep-debt term. */
     const val DEFAULT_SLEEP_NEED_MINUTES = 480
 
@@ -94,6 +100,18 @@ object CaffeineCoach {
         val sleepDebt = input.lastNightSleepMinutes
             ?.let { (input.sleepNeedMinutes - it).coerceAtLeast(0) }
             ?: 0
+
+        // Dose advice is not appropriate during pregnancy (EFSA/ACOG advise at most 200 mg/day
+        // and individual guidance from a clinician), so the Coach stays informational only.
+        if (input.pregnant) {
+            return CoachRecommendation.Hold(CoachReason.PREGNANCY, personalized, sleepDebt)
+        }
+
+        val todayMg = todayTotalMg(input)
+        val remainingToday = input.dailyLimitMg - todayMg
+        if (remainingToday < MIN_MEANINGFUL_DOSE_MG) {
+            return CoachRecommendation.Hold(CoachReason.DAILY_LIMIT, personalized, sleepDebt, todayMg)
+        }
 
         val focusEnd = input.bedtimeMillis - WIND_DOWN_MINUTES * MINUTE_MILLIS
 
@@ -123,12 +141,14 @@ object CaffeineCoach {
 
         val existingResidualAtBedtime =
             CaffeineCalculator.calculateCurrentLevel(input.entries, input.bedtimeMillis, input.halfLifeMinutes)
-        val maxSafe = maxSafeDose(input, doseTime, existingResidualAtBedtime)
+        val maxForSleep = maxSafeDose(input, doseTime, existingResidualAtBedtime)
 
         // Can't add a meaningful dose without risking sleep → protect bedtime.
-        if (maxSafe < MIN_MEANINGFUL_DOSE_MG) {
+        if (maxForSleep < MIN_MEANINGFUL_DOSE_MG) {
             return CoachRecommendation.Hold(CoachReason.BEDTIME_PROTECTION, personalized, sleepDebt)
         }
+        // Never suggest more than is left of today's daily limit (rounded down to a dose step).
+        val maxSafe = minOf(maxForSleep, remainingToday / DOSE_STEP_MG * DOSE_STEP_MG)
 
         // Only size the dose to cover the next few hours (see COVERAGE_HORIZON_MINUTES).
         val coverageEnd = minOf(doseTime + COVERAGE_HORIZON_MINUTES * MINUTE_MILLIS, focusEnd)
@@ -187,6 +207,15 @@ object CaffeineCoach {
         val caffeineBoost = CAFFEINE_EMAX * caffeineLoadMg / (ec50 + caffeineLoadMg)
 
         return BASE_ALERTNESS - homeostatic - debtPenalty - circadianPenalty + caffeineBoost
+    }
+
+    /** Caffeine logged since local midnight of [CoachInput.nowMillis]. */
+    private fun todayTotalMg(input: CoachInput): Int {
+        val startOfDay = Instant.ofEpochMilli(input.nowMillis).atZone(input.zoneId)
+            .toLocalDate().atStartOfDay(input.zoneId).toInstant().toEpochMilli()
+        return input.entries
+            .filter { it.startedAtMillis in startOfDay..input.nowMillis }
+            .sumOf { it.caffeineMg }
     }
 
     private fun maxSafeDose(input: CoachInput, doseTime: Long, existingResidualAtBedtime: Double): Int {
@@ -298,6 +327,10 @@ data class CoachInput(
     val zoneId: ZoneId,
     /** Habitual-intake baseline from [CaffeineTolerance]; 0 = tolerance not accounted for. */
     val toleranceMgPerDay: Double = 0.0,
+    /** Daily ceiling the Coach must respect; see [CaffeineCoach.DAILY_LIMIT_MG]. */
+    val dailyLimitMg: Int = CaffeineCoach.DAILY_LIMIT_MG,
+    /** Pregnant users get no dose suggestions. */
+    val pregnant: Boolean = false,
 )
 
 enum class CoachReason {
@@ -315,6 +348,12 @@ enum class CoachReason {
 
     /** Too close to bed (or existing load too high) to add caffeine without risking sleep. */
     BEDTIME_PROTECTION,
+
+    /** Today's logged caffeine is already at (or within a dose of) the daily limit. */
+    DAILY_LIMIT,
+
+    /** The profile says pregnant → the Coach gives no dose advice. */
+    PREGNANCY,
 }
 
 sealed interface CoachRecommendation {
@@ -337,5 +376,7 @@ sealed interface CoachRecommendation {
         val reason: CoachReason,
         override val personalized: Boolean,
         override val sleepDebtMinutes: Int,
+        /** Caffeine logged today; set for [CoachReason.DAILY_LIMIT]. */
+        val todayMg: Int = 0,
     ) : CoachRecommendation
 }

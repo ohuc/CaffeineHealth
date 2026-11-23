@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,11 @@ internal fun PlusFooter(showRestore: Boolean, restoreEnabled: Boolean, onRestore
                 TextButton(onClick = { onInfo(dialog) }, shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(dialog.title)) }
             }
+            // Play policy: the privacy policy must be reachable from the purchase surface.
+            val uriHandler = LocalUriHandler.current
+            val privacyUrl = stringResource(R.string.privacy_policy_url)
+            TextButton(onClick = { runCatching { uriHandler.openUri(privacyUrl) } }, shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.privacy_policy_title)) }
         }
         Text(stringResource(R.string.plus_billing_disclosure), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,

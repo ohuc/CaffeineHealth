@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -99,7 +100,24 @@ fun CaffeineCoachChip(
                 )
             }
         }
-        is CoachRecommendation.Hold -> if (recommendation.reason == CoachReason.BEDTIME_PROTECTION) {
+        is CoachRecommendation.Hold -> if (recommendation.reason == CoachReason.DAILY_LIMIT ||
+            recommendation.reason == CoachReason.PREGNANCY
+        ) {
+            container = colorScheme.surfaceContainerHighest
+            content = colorScheme.onSurfaceVariant
+            icon = Icons.Filled.PauseCircle
+            if (recommendation.reason == CoachReason.DAILY_LIMIT) {
+                label = stringResource(
+                    if (compact) R.string.coach_pill_hold_limit_short else R.string.coach_pill_hold_limit,
+                )
+                spokenLabel = stringResource(R.string.coach_chip_hold_limit)
+            } else {
+                label = stringResource(
+                    if (compact) R.string.coach_pill_hold_off_short else R.string.coach_pill_hold_off,
+                )
+                spokenLabel = stringResource(R.string.coach_chip_hold_pregnancy)
+            }
+        } else if (recommendation.reason == CoachReason.BEDTIME_PROTECTION) {
             container = colorScheme.tertiaryContainer
             content = colorScheme.onTertiaryContainer
             icon = Icons.Filled.Bedtime
@@ -192,6 +210,11 @@ fun CaffeineCoachSheet(
                 badgeContent = colorScheme.onTertiaryContainer
                 icon = Icons.Filled.Bedtime
             }
+            CoachReason.DAILY_LIMIT, CoachReason.PREGNANCY -> {
+                badgeContainer = colorScheme.surfaceContainerHighest
+                badgeContent = colorScheme.onSurfaceVariant
+                icon = Icons.Filled.PauseCircle
+            }
             else -> {
                 badgeContainer = colorScheme.secondaryContainer
                 badgeContent = colorScheme.onSecondaryContainer
@@ -233,6 +256,10 @@ fun CaffeineCoachSheet(
             headline = when (recommendation.reason) {
                 CoachReason.BEDTIME_PROTECTION ->
                     stringResource(R.string.coach_hold_bedtime, bedtimeStr)
+                CoachReason.DAILY_LIMIT ->
+                    stringResource(R.string.coach_hold_daily_limit, recommendation.todayMg)
+                CoachReason.PREGNANCY ->
+                    stringResource(R.string.coach_hold_pregnancy)
                 else ->
                     if (recommendation.personalized &&
                         recommendation.sleepDebtMinutes >= COACH_SLEEP_DEBT_NOTE_MINUTES
@@ -250,6 +277,7 @@ fun CaffeineCoachSheet(
     if (!recommendation.personalized) {
         supportingLines += stringResource(R.string.coach_connect_sleep)
     }
+    supportingLines += stringResource(R.string.coach_disclaimer)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(

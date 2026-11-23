@@ -22,6 +22,7 @@ class CaffeineCoachTest {
         entries: List<ConsumptionEntry> = emptyList(),
         sleepThresholdMg: Int = 60,
         halfLifeMinutes: Int = 300,
+        pregnant: Boolean = false,
     ) = CoachInput(
         nowMillis = millis(now),
         entries = entries,
@@ -32,6 +33,7 @@ class CaffeineCoachTest {
         wakeMillis = millis(wake),
         lastNightSleepMinutes = lastNightSleepMinutes,
         zoneId = zone,
+        pregnant = pregnant,
     )
 
     // ── Alertness model invariants ────────────────────────────────────────────
@@ -131,5 +133,80 @@ class CaffeineCoachTest {
             input(now = "2026-06-16T13:30:00Z", wake = "2026-06-16T07:00:00Z", entries = listOf(entry))
         )
         assertTrue(rec is CoachRecommendation.Hold)
+    }
+
+    // ── Safety limits ─────────────────────────────────────────────────────────
+
+    private fun drink(mg: Int, at: String) = ConsumptionEntry(
+        drinkName = "Coffee",
+        caffeineMg = mg,
+        emoji = "☕",
+        startedAtMillis = millis(at),
+        durationMinutes = 5,
+        absorptionRate = 45,
+    )
+
+    @Test
+    fun pregnancy_never_gets_a_dose_suggestion() {
+        // Same severe-debt morning that otherwise recommends a dose now.
+        val rec = CaffeineCoach.recommend(
+            input(
+                now = "2026-06-16T10:00:00Z",
+                wake = "2026-06-16T06:00:00Z",
+                lastNightSleepMinutes = 120,
+                pregnant = true,
+            )
+        )
+        assertTrue(rec is CoachRecommendation.Hold)
+        assertEquals(CoachReason.PREGNANCY, (rec as CoachRecommendation.Hold).reason)
+    }
+
+    @Test
+    fun daily_limit_reached_holds() {
+        val rec = CaffeineCoach.recommend(
+            input(
+                now = "2026-06-16T15:00:00Z",
+                wake = "2026-06-16T06:00:00Z",
+                lastNightSleepMinutes = 120,
+                sleepThresholdMg = 1_000,
+                halfLifeMinutes = 60,
+                entries = listOf(drink(200, "2026-06-16T06:30:00Z"), drink(200, "2026-06-16T08:00:00Z")),
+            )
+        )
+        assertTrue(rec is CoachRecommendation.Hold)
+        rec as CoachRecommendation.Hold
+        assertEquals(CoachReason.DAILY_LIMIT, rec.reason)
+        assertEquals(400, rec.todayMg)
+    }
+
+    @Test
+    fun dose_never_exceeds_what_is_left_of_the_daily_limit() {
+        // 350 mg early today leaves 50 mg; a short half-life means the model still wants more.
+        val rec = CaffeineCoach.recommend(
+            input(
+                now = "2026-06-16T15:00:00Z",
+                wake = "2026-06-16T06:00:00Z",
+                lastNightSleepMinutes = 120,
+                sleepThresholdMg = 1_000,
+                halfLifeMinutes = 60,
+                entries = listOf(drink(350, "2026-06-16T06:30:00Z")),
+            )
+        )
+        if (rec is CoachRecommendation.Recommend) {
+            assertTrue("dose ${rec.doseMg} must fit the remaining 50 mg", rec.doseMg <= 50)
+        }
+    }
+
+    @Test
+    fun yesterday_does_not_count_toward_today() {
+        val rec = CaffeineCoach.recommend(
+            input(
+                now = "2026-06-16T10:00:00Z",
+                wake = "2026-06-16T06:00:00Z",
+                lastNightSleepMinutes = 120,
+                entries = listOf(drink(400, "2026-06-15T08:00:00Z")),
+            )
+        )
+        assertFalse(rec is CoachRecommendation.Hold && rec.reason == CoachReason.DAILY_LIMIT)
     }
 }

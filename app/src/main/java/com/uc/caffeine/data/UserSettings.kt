@@ -51,6 +51,9 @@ enum class HormonalStatus(val label: String, val clearanceFactor: Double) {
     PREGNANT_THIRD("Pregnant — 3rd trimester", 0.28),
     ;
 
+    val isPregnancy: Boolean
+        get() = this == PREGNANT_FIRST || this == PREGNANT_SECOND || this == PREGNANT_THIRD
+
     companion object {
         fun fromStorage(value: String?): HormonalStatus =
             entries.find { it.name == value } ?: NONE
