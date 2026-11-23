@@ -34,4 +34,11 @@ internal object PlusSaleRegion {
             ?: return SaleRegion.UNKNOWN
         return if (country in countries) SaleRegion.OPEN else SaleRegion.CLOSED
     }
+
+    /**
+     * Plus locks apply only where Plus can be bought: the policy is on and the country is known
+     * and on sale. Outside the sale list, or while the country is unknown, every Plus feature is free.
+     */
+    fun locksEnforced(policyEnabled: Boolean, region: SaleRegion): Boolean =
+        policyEnabled && region == SaleRegion.OPEN
 }

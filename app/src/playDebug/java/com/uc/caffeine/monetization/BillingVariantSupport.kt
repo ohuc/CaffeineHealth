@@ -52,7 +52,7 @@ internal object BillingVariantSupport {
                 Triple("Sample store", "Fake ₹ plans; buying simulates success. No RevenueCat needed", demo.sampleStore) to
                     { on: Boolean -> repository.setDemoStore(on) },
                 Triple("Pretend outside sale countries",
-                    "Play country: ${demo.storefrontCountry ?: "unknown"} · on sale in: ${demo.saleCountries}. On = locks stay, no Plus prompts or locked Coach chip, page says not on sale",
+                    "Play country: ${demo.storefrontCountry ?: "unknown"} · on sale in: ${demo.saleCountries}. On = no locks (Plus free), no Plus prompts or locked Coach chip, page says not on sale",
                     demo.outsideRegion) to
                     { on: Boolean -> repository.setDemoOutsideRegion(on) },
             )

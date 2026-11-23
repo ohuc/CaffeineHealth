@@ -64,13 +64,13 @@ internal class RevenueCatBillingRepository(
     override val statusDismissed: Boolean get() = dismissed
     private val saleCountries: String
         get() = PlusSaleRegion.effectiveSpec(remoteSaleCountries, BuildConfig.PLUS_SALE_COUNTRIES)
-    /** Plus locks: the same everywhere, on sale or not. */
+    /** The Plus rules switch. Locks and promotion also need the sale region; see [PlusSaleRegion.locksEnforced]. */
     private val policyEnabled: Boolean get() = BuildConfig.PLUS_POLICY_ENABLED || demoPolicy
     /**
      * Anything that advertises Plus (setup intro, showcase, free-day offer and follow-up) runs only
-     * where Plus can actually be bought. Unknown country counts as not on sale.
+     * where Plus can actually be bought, exactly where locks apply. Unknown country counts as not on sale.
      */
-    private val promotionEnabled: Boolean get() = policyEnabled && regionState.value == SaleRegion.OPEN
+    private val promotionEnabled: Boolean get() = PlusSaleRegion.locksEnforced(policyEnabled, regionState.value)
     private val purchasesEnabled: Boolean
         get() = BuildConfig.PLUS_PURCHASES_ENABLED && regionState.value == SaleRegion.OPEN
 
@@ -153,12 +153,12 @@ internal class RevenueCatBillingRepository(
             storeState.value.purchasesEnabled != purchasesEnabled) {
             storeState.value = storeState.value.copy(purchasesEnabled = purchasesEnabled)
         }
-        access.enforceLocks = policyEnabled
-        access.update(resolveAccess(now).copy(
-            paymentPending = storeState.value.operation == StoreOperation.PENDING,
-            locksEnforced = policyEnabled,
-            plusOnSale = regionState.value == SaleRegion.OPEN,
-        ))
+        // Locks only where Plus is on sale; outside the sale list or while the country is unknown, Plus is free.
+        access.publish(
+            resolveAccess(now).copy(paymentPending = storeState.value.operation == StoreOperation.PENDING),
+            policyEnabled,
+            regionState.value,
+        )
         dismissed = privateState.isStatusDismissed(statusKey())
         publishJourney(now)
     }

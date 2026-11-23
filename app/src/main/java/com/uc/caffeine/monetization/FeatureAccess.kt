@@ -31,8 +31,8 @@ data class AccessSnapshot(
      */
     val locksEnforced: Boolean = false,
     /**
-     * Whether Plus can be bought here (Play sale region). When false, locks still apply but the app
-     * must not advertise Plus: no locked Coach chip, no prompts, no status cards nudging a purchase.
+     * Whether Plus can be bought here (Play sale region). When false, no locks apply (Plus is free)
+     * and the app must not advertise Plus: no locked Coach chip, no prompts, no status cards nudging a purchase.
      * The Plus page itself stays reachable and says it is not on sale in this country.
      */
     val plusOnSale: Boolean = true,
