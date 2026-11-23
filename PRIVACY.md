@@ -1,27 +1,30 @@
 # Caffeine Health privacy policy
 
-**Effective date:** 2 November 2026
+**Effective date:** 23 November 2026
 **Developer (data controller / data fiduciary):** Uditt Chauhan, publishing as "Health.", India
 **Contact and grievances:** healthdot.support@gmail.com
 
-Caffeine Health is a caffeine tracker for Android. It is built to work without an account and
-without sending your health information anywhere. This policy explains what the app stores, the
-few cases where data leaves your device, and the choices you have.
+Caffeine Health is a caffeine tracker for Android. It works without an account, and your health
+information stays on your device unless you choose a feature that moves it, such as a backup. This
+policy explains what the app stores, when data leaves your device, and the choices you have.
 
 It covers both editions:
 
 - **The open-source edition** (GitHub, F-Droid, IzzyOnDroid), which has no purchases.
-- **The Google Play edition**, which offers the optional Caffeine Health+ purchase. The extra
-  data handling for purchases is described under "Purchases" below.
+- **The Google Play edition**, which adds optional Google Drive backup and the optional
+  Caffeine Health+ purchase. The extra data handling for purchases is described under
+  "Purchases" below.
 
 ## The short version
 
 - No account and no Caffeine Health server. Your drink history and health profile stay on your
-  device. Signing in with Google is only used for the optional Google Drive backup.
+  device unless you back them up. Signing in with Google is only used for the optional Google
+  Drive backup.
 - No advertising, no advertising ID, no analytics or tracking SDKs, and no selling of data.
-- Data leaves your device only when you choose a feature that needs it: a barcode lookup, Health
-  Connect, a backup you make, Google Drive backup (Google Play edition), Android's own device
-  backup, or a Plus purchase on Google Play.
+- Data leaves your device in these cases: a barcode lookup, Health Connect, a backup you make,
+  Google Drive backup (Google Play edition), Android's own device backup, and, in the Google Play
+  edition only, the purchase check described under "Purchases". That check runs when the app
+  opens, even if you never buy anything, and it never includes health data.
 
 ## Information stored on your device
 
@@ -58,8 +61,10 @@ If you turn it on, Caffeine Health uses Android Health Connect to:
 - **read** sleep sessions, to adjust your bedtime estimate.
 
 You grant and revoke each permission in Android's Health Connect settings. Data read from Health
-Connect is used only inside the app for these features, stays on your device, and is never sent to
-the developer or any third party, never used for advertising, and never sold.
+Connect is used only for these features. It stays on your device, except that caffeine records
+imported into your history are included in backups you create or turn on (a manual export and
+your own Google Drive backup). It is never sent to the developer, never used for advertising and
+never sold.
 
 The use of information received from Health Connect adheres to the
 [Health Connect Permissions policy](https://support.google.com/googleplay/android-developer/answer/12991134),
@@ -107,8 +112,9 @@ your device. No personal data is included in that request.
 ### Automation and widgets
 
 Automation lets apps you set up (for example Tasker or MacroDroid) log drinks by sending a command
-to Caffeine Health. Home-screen widgets show your current caffeine level. Both work locally and
-send nothing to the developer.
+to Caffeine Health. While automation is turned on, any app on your phone can send that command, so
+turn it off if you don't use it. Home-screen widgets show your current caffeine level. Both work
+locally and send nothing to the developer.
 
 ### Notifications
 
@@ -117,6 +123,11 @@ Reminders are scheduled and shown on your device. No notification service or ser
 ## Purchases (Google Play edition only)
 
 Caffeine Health+ is an optional purchase. Everything in the free app keeps working without it.
+Until Plus is on sale in your Google Play country, its features are free there.
+
+The Google Play edition checks your purchase status each time the app opens, including when you
+have never bought anything and when Plus is not on sale in your country. That check is the only
+reason the services below receive data when you have not made a purchase.
 
 - **Google Play** processes the payment. Google receives your payment details and Google account
   under the [Google Privacy Policy](https://policies.google.com/privacy). The developer never
@@ -128,6 +139,9 @@ Caffeine Health+ is an optional purchase. Everything in the free app keeps worki
   operating-system information, and your IP address. Collection of device identifiers such as
   the advertising ID is turned off. RevenueCat handles this data under its
   [privacy policy](https://www.revenuecat.com/privacy).
+- **Google Play Billing** is part of Google Play services. Google may receive technical
+  information about the billing connection, such as device and app details, under the
+  [Google Privacy Policy](https://policies.google.com/privacy).
 - **No health data is shared for purchases.** Your drink history, health profile and sleep data
   are never sent to Google Play Billing or RevenueCat.
 - The app keeps a small local record of your purchase status and your one free trial day. It is
@@ -195,8 +209,11 @@ amount at risk small.
 
 ## Not medical advice
 
-Caffeine estimates, sleep forecasts and Coach suggestions are informational and are not medical
-advice.
+Caffeine estimates, sleep forecasts and Coach suggestions are estimates for healthy adults. They
+are informational and are not medical advice. Commonly cited limits are about 400 mg of caffeine a
+day for healthy adults and 200 mg a day during pregnancy. If you are pregnant, breastfeeding,
+taking medication or have a heart, liver or anxiety condition, ask a clinician before relying on
+the app.
 
 ## Changes to this policy
 
