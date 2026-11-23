@@ -1,0 +1,1803 @@
+{
+  "generated": "2026-11-23",
+  "photo_policy": "Use real, recognizable product packaging, supported by a reusable photo license. No recreated branded packaging. Unresolved entries have no replacement file in items_ai.",
+  "photo_license_scope": "Photo licenses do not automatically grant trademark or third-party packaging-art rights.",
+  "images": [
+    {
+      "catalog_id": "burn",
+      "name": "Burn",
+      "file": "burn.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/5060466513389",
+      "image_url": "https://images.openfoodfacts.org/images/products/506/046/651/3389/front_es.37.full.jpg",
+      "source_product_name": "Burn Energy Drink",
+      "barcode": "5060466513389",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        249,
+        600
+      ],
+      "source_sha256": "528376dc690d585db587d21f5f94027dc5783f1cebbe373a60d4d6648f2b59a5",
+      "sha256": "4d1cae6e3e7be9bef3933b3652984c86f61041b10e05d937db05a75060cd8b98",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "monster-energy",
+      "name": "Monster Energy",
+      "file": "monster-energy.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/5060335632302",
+      "image_url": "https://images.openfoodfacts.org/images/products/506/033/563/2302/front_en.103.full.jpg",
+      "source_product_name": "Monster Energy",
+      "barcode": "5060335632302",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        480,
+        1200
+      ],
+      "source_sha256": "08a780f5e29538929a5f2c48000a0392e07e893fe71a71f356f985550773b9ee",
+      "sha256": "3415abfce5b33b2319a97136818c7dd0cfd536ef1e9a178eccbd52e76770ad7f",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "monster-energy-java",
+      "name": "Monster Energy Java",
+      "file": "monster-energy-java.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/0070847812715",
+      "image_url": "https://images.openfoodfacts.org/images/products/007/084/781/2715/front_en.20.full.jpg",
+      "source_product_name": "Java Monster Coffee + Energy",
+      "barcode": "0070847812715",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        162,
+        400
+      ],
+      "source_sha256": "2b9502560ffa18999a78e33cc2a362be6a0441696e19130a861f549e8e265f32",
+      "sha256": "1ab5c8173b3d30867f9d02472c099f07ceb8b5e0dbf02ab13e8572fe78586369",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Java line is not flavor-specific in this catalog; authentic Loca Moca packaging shown.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "monster-energy-zero-sugar",
+      "name": "Monster Energy Zero Sugar",
+      "file": "monster-energy-zero-sugar.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/5060947549753",
+      "image_url": "https://images.openfoodfacts.org/images/products/506/094/754/9753/front_fr.29.full.jpg",
+      "source_product_name": "Monster Energy Zero Sugar",
+      "barcode": "5060947549753",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        360,
+        900
+      ],
+      "source_sha256": "864d9e185aca952ac636f9a95374eda5abd0c8e6d7f7aa69f1339ad0b7ce0c1e",
+      "sha256": "dcf2de4adf6904b8ef9f15a7ce6302fa26ad69e304268fb62e0758f32ce9a85c",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "monster-energy-pipeline-punch",
+      "name": "Monster Energy Pipeline Punch",
+      "file": "monster-energy-pipeline-punch.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/5060517885526",
+      "image_url": "https://images.openfoodfacts.org/images/products/506/051/788/5526/front_fr.27.full.jpg",
+      "source_product_name": "Monster Pipeline Punch",
+      "barcode": "5060517885526",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        400,
+        1006
+      ],
+      "source_sha256": "799d95e49b86c335c63e9a87fc4b86da879fc0e95fb86b6b1891ac53f98eb023",
+      "sha256": "d710eb934bfac837eb07ad7121b1e553d02d1e32f8db9fb228038d169ce3e1a6",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "red-bull",
+      "name": "Red Bull",
+      "file": "red-bull.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/9002490100070",
+      "image_url": "https://images.openfoodfacts.org/images/products/900/249/010/0070/front_en.245.full.jpg",
+      "source_product_name": "Bebida Energética Original Lata",
+      "barcode": "9002490100070",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        160,
+        400
+      ],
+      "source_sha256": "90a210c6422e59a00053ce049eb14dc5645e793ed5891e192f9cb2c890217d58",
+      "sha256": "f9535c7817e3ba39b7478dc86539e41c2707da31f3201d4171fceee3f6ed7420",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "red-bull-sugarfree",
+      "name": "Red Bull Sugarfree",
+      "file": "red-bull-sugarfree.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/90162800",
+      "image_url": "https://images.openfoodfacts.org/images/products/000/009/016/2800/front_en.269.full.jpg",
+      "source_product_name": "Red Bull Sugarfree",
+      "barcode": "90162800",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        3000,
+        3000
+      ],
+      "source_sha256": "982f9a7a95ec2b44ebb529e9c464924e3f87694aa5b735e877b97e01fd338f23",
+      "sha256": "d8612796619e6cd3f1c4fc5a3180fff66c0c35826e87844e9be60be544b238af",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-cafe-au-lait",
+      "name": "Nescafé Dolce Gusto - Café Au Lait",
+      "file": "nescafe-dolce-gusto-cafe-au-lait.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/7613033174667",
+      "image_url": "https://images.openfoodfacts.org/images/products/761/303/317/4667/front_fr.615.full.jpg",
+      "source_product_name": "Capsules NESCAFÉ DOLCE GUSTO Cafe Au Lait x16",
+      "barcode": "7613033174667",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        2316,
+        2163
+      ],
+      "source_sha256": "5e2a0fe2f747f7774fc27c7656578e2b4c91e0fee4184ea8221fc48ccb109406",
+      "sha256": "7df79b0bb2a727d1baebf62f5863d90b019597c6cfab2b592022ec4fd45c5366",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-espresso",
+      "name": "Nescafé Dolce Gusto - Espresso",
+      "file": "nescafe-dolce-gusto-espresso.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/7613037928532",
+      "image_url": "https://images.openfoodfacts.org/images/products/761/303/792/8532/front_fr.200.full.jpg",
+      "source_product_name": "NESCAFE DOLCE GUSTO Espresso 16 Capsules",
+      "barcode": "7613037928532",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        2428,
+        2280
+      ],
+      "source_sha256": "1dc6e1997fe97aae55c47b2ba0d13e1c58f9417a63f5f03373d99a4b9727dd87",
+      "sha256": "1cc9ced3c3221ac65e4f6323971c99f512b4ea0a56f990d47c2650fbad1bc7af",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-latte-macchiato",
+      "name": "Nescafé Dolce Gusto - Latte Macchiato",
+      "file": "nescafe-dolce-gusto-latte-macchiato.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/7613037512731",
+      "image_url": "https://images.openfoodfacts.org/images/products/761/303/751/2731/front_fr.102.full.jpg",
+      "source_product_name": "Capsules NESCAFE DOLCE GUSTO Latte Macchiato x16",
+      "barcode": "7613037512731",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        2403,
+        2482
+      ],
+      "source_sha256": "4cf5771a6e8af3d887681aa1ef085c815d32ee1ffd67ff493f891b82fa3fc189",
+      "sha256": "b6d816e93cc47059011d30c82bbf7df56079b5d3cd63f5910e7ce98339bb34d2",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-lungo",
+      "name": "Nescafé Dolce Gusto - Lungo",
+      "file": "nescafe-dolce-gusto-lungo.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/8445290871923",
+      "image_url": "https://images.openfoodfacts.org/images/products/844/529/087/1923/front_fr.202.full.jpg",
+      "source_product_name": "Capsules NESCAFE DOLCE GUSTO Lungo x16",
+      "barcode": "8445290871923",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        2316,
+        2163
+      ],
+      "source_sha256": "9fdb312e6a97c1e14e2cb42117fff92a6adeb2d10bcd9131feecd4daa8987f90",
+      "sha256": "c137ffc5231ca3801a99e3f865d27c3c960df07b7d6248f1c9b0179edb857b25",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-lungo-intenso",
+      "name": "Nescafé Dolce Gusto - Lungo Intenso",
+      "file": "nescafe-dolce-gusto-lungo-intenso.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/7613033590146",
+      "image_url": "https://images.openfoodfacts.org/images/products/761/303/359/0146/front_fr.124.full.jpg",
+      "source_product_name": "Capsules NESCAFE DOLCE GUSTO Lungo Intenso 16 Capsules",
+      "barcode": "7613033590146",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        2316,
+        2163
+      ],
+      "source_sha256": "1565ba409e7dd48fe79e166f7e3c00a6062a3817904afb362e8f44d27d7eb058",
+      "sha256": "22c96a437fa7dff0bd62acae2914d7e94835cfb60b85a79d2c88e9800966a864",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "nescafe-ice-java",
+      "name": "Nescafé Ice Java",
+      "file": "nescafe-ice-java.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/0055000101622",
+      "image_url": "https://images.openfoodfacts.org/images/products/005/500/010/1622/front_en.27.full.jpg",
+      "source_product_name": "Nescafé Ice Java",
+      "barcode": "0055000101622",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        212,
+        496
+      ],
+      "source_sha256": "77e4448cbcde7c43ec73dc07eb252a631fc60a9801ca2e2147910c0fb35bc0b4",
+      "sha256": "6d7698379d55e0b46bee2d3f7adb65e72f971eb172138d9cb5f3d9de609c75a9",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Visible product branding and named variant match the catalog. Packaging may be from a different market/size; no catalog serving values changed.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "coca-cola",
+      "name": "Coca-Cola",
+      "file": "coca-cola.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/5449000000996",
+      "image_url": "https://images.openfoodfacts.org/images/products/544/900/000/0996/front_en.1129.400.jpg",
+      "source_product_name": "Coca-Cola Original",
+      "barcode": "5449000000996",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        151,
+        400
+      ],
+      "source_sha256": "ac29a4e84a2373f638e5dc623d4d24fe2dc717a68aae4b53e8cba5c6a0d029b0",
+      "sha256": "574e9a6ef6631398898c7675857a8867ab762b7db56052be24a4233033d20b6f",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Authentic regular/original 330 ml Coke or 250 ml Hell can; named brand and formulation verified against source metadata and visible label.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    },
+    {
+      "catalog_id": "hell-energy-drink",
+      "name": "Hell Energy Drink",
+      "file": "hell-energy-drink.png",
+      "kind": "licensed_authentic_product_packshot",
+      "source_name": "Open Food Facts",
+      "product_url": "https://world.openfoodfacts.org/product/5999884034469",
+      "image_url": "https://images.openfoodfacts.org/images/products/599/988/403/4469/front_en.61.400.jpg",
+      "source_product_name": "HELL",
+      "barcode": "5999884034469",
+      "attribution": "Open Food Facts contributors",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_evidence": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/",
+      "retrieved_or_rechecked": "2026-11-23",
+      "source_dimensions": [
+        183,
+        474
+      ],
+      "source_sha256": "edb2e47095dde672c62a2d584e2041dea313582573b8fdbd48bb067f2b0727f8",
+      "sha256": "7e95ac6484fc5b75334a9d06d2e7b5c3592940b44fa3f4b54c90de27c988d192",
+      "dimensions": [
+        512,
+        512
+      ],
+      "background": "white",
+      "changes": "Near-white outer margin trimmed; resized proportionally and centered on a 512px white square. No AI processing, redrawing, relighting, inpainting or logo replacement.",
+      "match_note": "Authentic regular/original 330 ml Coke or 250 ml Hell can; named brand and formulation verified against source metadata and visible label.",
+      "rights_scope": "The photo and this formatted derivative are CC BY-SA 3.0. Brand artwork and trademarks retain their separate owners; no endorsement or blanket third-party-rights clearance is asserted."
+    }
+  ],
+  "gaps": [
+    {
+      "catalog_id": "28-black-energy-drink",
+      "name": "28 Black Energy Drink",
+      "file": "28-black-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "3d-energy-drink",
+      "name": "3D Energy",
+      "file": "3d-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "5-hour-energy-extra-strength",
+      "name": "5 Hour Energy Extra Strength",
+      "file": "5-hour-energy-extra-strength.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "atkins-iced-coffee-protein-shake",
+      "name": "Atkins Iced Coffee Protein Shake",
+      "file": "atkins-iced-coffee-protein-shake.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "bang-energy-drink",
+      "name": "Bang Energy Drink",
+      "file": "bang-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "big-shock",
+      "name": "Big Shock!",
+      "file": "big-shock.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "c4-energy-drink",
+      "name": "C4 Energy drink",
+      "file": "c4-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-americano",
+      "name": "Caffé Nero Americano",
+      "file": "caffe-nero-americano.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-caffe-latte",
+      "name": "Caffé Nero Caffé Latte",
+      "file": "caffe-nero-caffe-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-cappuccino",
+      "name": "Caffé Nero Cappuccino",
+      "file": "caffe-nero-cappuccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-espresso",
+      "name": "Caffé Nero Espresso",
+      "file": "caffe-nero-espresso.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-espresso-con-panna",
+      "name": "Caffé Nero Espresso Con Panna",
+      "file": "caffe-nero-espresso-con-panna.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-espresso-macchiato",
+      "name": "Caffé Nero Espresso Macchiato",
+      "file": "caffe-nero-espresso-macchiato.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-frappe-latte",
+      "name": "Caffé Nero Frappe Latte",
+      "file": "caffe-nero-frappe-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-iced-latte",
+      "name": "Caffé Nero Iced Latte",
+      "file": "caffe-nero-iced-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-mocha",
+      "name": "Caffé Nero Mocha",
+      "file": "caffe-nero-mocha.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "caffe-nero-mocha-frappe-latte",
+      "name": "Caffé Nero Mocha Frappe Latte",
+      "file": "caffe-nero-mocha-frappe-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "carabao-energy-drink",
+      "name": "Carabao Energy Drink",
+      "file": "carabao-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-blood-orange-lemonade",
+      "name": "Celsius Blood Orange Lemonade",
+      "file": "celsius-blood-orange-lemonade.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-inferno-punch",
+      "name": "Celsius Inferno Punch",
+      "file": "celsius-inferno-punch.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-jackfruit",
+      "name": "Celsius Jackfruit",
+      "file": "celsius-jackfruit.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-peach-mango-green-tea",
+      "name": "Celsius Peach Mango Green Tea",
+      "file": "celsius-peach-mango-green-tea.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-sparkling-grapefruit",
+      "name": "Celsius Sparkling Grapefruit",
+      "file": "celsius-sparkling-grapefruit.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-sparkling-orange",
+      "name": "Celsius Sparkling Orange",
+      "file": "celsius-sparkling-orange.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-sparkling-watermelon",
+      "name": "Celsius Sparkling Watermelon",
+      "file": "celsius-sparkling-watermelon.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "celsius-tart-cherry-lime",
+      "name": "Celsius Tart Cherry Lime",
+      "file": "celsius-tart-cherry-lime.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "cheerwine",
+      "name": "Cheerwine",
+      "file": "cheerwine.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "cheerwine-diet",
+      "name": "Cheerwine Diet",
+      "file": "cheerwine-diet.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "coca-cola-cherry",
+      "name": "Coca-Cola Cherry",
+      "file": "coca-cola-cherry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "coca-cola-diet-cherry",
+      "name": "Coca-Cola Diet Cherry",
+      "file": "coca-cola-diet-cherry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "coca-cola-diet-cherry-1",
+      "name": "Coca-Cola Diet Cherry",
+      "file": "coca-cola-diet-cherry-1.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "coca-cola-light",
+      "name": "Coca-Cola Light",
+      "file": "coca-cola-light.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "coca-cola-zero",
+      "name": "Coca-Cola Zero",
+      "file": "coca-cola-zero.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "costa-americano",
+      "name": "Costa Americano",
+      "file": "costa-americano.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "costa-cappuccino",
+      "name": "Costa Cappuccino",
+      "file": "costa-cappuccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "costa-espresso",
+      "name": "Costa Espresso",
+      "file": "costa-espresso.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "costa-flat-white",
+      "name": "Costa Flat White",
+      "file": "costa-flat-white.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "costa-latte",
+      "name": "Costa Latte",
+      "file": "costa-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "crystal-light",
+      "name": "Crystal Light",
+      "file": "crystal-light.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "diet-coke",
+      "name": "Diet Coke",
+      "file": "diet-coke.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dr-pepper",
+      "name": "Dr. Pepper",
+      "file": "dr-pepper.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-americano",
+      "name": "Dunkin' Americano",
+      "file": "dunkin-americano.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-cappuccino",
+      "name": "Dunkin' Cappuccino",
+      "file": "dunkin-cappuccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-dunkaccino",
+      "name": "Dunkin' Dunkaccino",
+      "file": "dunkin-dunkaccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-espresso",
+      "name": "Dunkin' Espresso",
+      "file": "dunkin-espresso.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-hot-chocolate",
+      "name": "Dunkin' Hot Chocolate",
+      "file": "dunkin-hot-chocolate.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-hot-tea",
+      "name": "Dunkin' Hot Tea",
+      "file": "dunkin-hot-tea.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-iced-latte",
+      "name": "Dunkin' Iced Latte",
+      "file": "dunkin-iced-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-iced-macchiato",
+      "name": "Dunkin' Iced Macchiato",
+      "file": "dunkin-iced-macchiato.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-iced-tea",
+      "name": "Dunkin' Iced Tea",
+      "file": "dunkin-iced-tea.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-latte",
+      "name": "Dunkin' Latte",
+      "file": "dunkin-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-macchiato",
+      "name": "Dunkin' Macchiato",
+      "file": "dunkin-macchiato.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-matcha-latte",
+      "name": "Dunkin' Matcha Latte",
+      "file": "dunkin-matcha-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "dunkin-vanilla-chai",
+      "name": "Dunkin' Vanilla Chai",
+      "file": "dunkin-vanilla-chai.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "eternal-energy",
+      "name": "Eternal Energy",
+      "file": "eternal-energy.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "fast-twitch",
+      "name": "Fast Twitch",
+      "file": "fast-twitch.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "faygo-cola",
+      "name": "Faygo Cola",
+      "file": "faygo-cola.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "full-throttle",
+      "name": "Full Throttle",
+      "file": "full-throttle.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "fuze-tea",
+      "name": "Fuze Tea",
+      "file": "fuze-tea.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "gamersups",
+      "name": "Gamersups",
+      "file": "gamersups.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "ghost",
+      "name": "Ghost",
+      "file": "ghost.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "gorgie",
+      "name": "Gorgie",
+      "file": "gorgie.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "gorilla-mind-energy-drink",
+      "name": "Gorilla Mind Energy Drink",
+      "file": "gorilla-mind-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "gorilla-mode-preworkout",
+      "name": "Gorilla Mode Pre-workout",
+      "file": "gorilla-mode-preworkout.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "guayak-yerba-mate",
+      "name": "Guayakí Yerba Mate",
+      "file": "guayak-yerba-mate.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "hell-ice-coffee",
+      "name": "Hell Ice Coffee",
+      "file": "hell-ice-coffee.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "jet-alert-caffeine-pill",
+      "name": "Jet Alert Caffeine Pill",
+      "file": "jet-alert-caffeine-pill.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "jocko-go",
+      "name": "Jocko GO",
+      "file": "jocko-go.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "k-cup",
+      "name": "K-Cup",
+      "file": "k-cup.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "kirkland-breakfast-blend",
+      "name": "Kirkland Breakfast Blend",
+      "file": "kirkland-breakfast-blend.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "kofola",
+      "name": "Kofola",
+      "file": "kofola.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "lipton-iced-tea",
+      "name": "Lipton Iced Tea",
+      "file": "lipton-iced-tea.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "lucky-energy",
+      "name": "Lucky Energy",
+      "file": "lucky-energy.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "madmonq",
+      "name": "MADMONQ",
+      "file": "madmonq.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mccafe-americano",
+      "name": "McCafé Americano",
+      "file": "mccafe-americano.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mccafe-cappuccino",
+      "name": "McCafé Cappuccino",
+      "file": "mccafe-cappuccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mccafe-caramel-cappuccino",
+      "name": "McCafé Caramel Cappuccino",
+      "file": "mccafe-caramel-cappuccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mccafe-caramel-macchiato",
+      "name": "McCafé Caramel Macchiato",
+      "file": "mccafe-caramel-macchiato.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mccafe-latte",
+      "name": "McCafé Latte",
+      "file": "mccafe-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mccafe-mocha",
+      "name": "McCafé Mocha",
+      "file": "mccafe-mocha.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mio-energy",
+      "name": "Mio Energy",
+      "file": "mio-energy.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-assault",
+      "name": "Monster Energy Assault",
+      "file": "monster-energy-assault.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-import",
+      "name": "Monster Energy Import",
+      "file": "monster-energy-import.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-java-300",
+      "name": "Monster Energy Java 300",
+      "file": "monster-energy-java-300.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-juice",
+      "name": "Monster Energy Juice",
+      "file": "monster-energy-juice.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-mango-loco",
+      "name": "Monster Energy Mango Loco",
+      "file": "monster-energy-mango-loco.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-mega-drink",
+      "name": "Monster Energy Mega Drink",
+      "file": "monster-energy-mega-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-mule",
+      "name": "Monster Energy Mule",
+      "file": "monster-energy-mule.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-nitro",
+      "name": "Monster Energy Nitro",
+      "file": "monster-energy-nitro.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-rehab",
+      "name": "Monster Energy Rehab",
+      "file": "monster-energy-rehab.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-reserve",
+      "name": "Monster Energy Reserve",
+      "file": "monster-energy-reserve.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra",
+      "name": "Monster Energy Ultra",
+      "file": "monster-energy-ultra.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-black",
+      "name": "Monster Energy Ultra Black",
+      "file": "monster-energy-ultra-black.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-blue",
+      "name": "Monster Energy Ultra Blue",
+      "file": "monster-energy-ultra-blue.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-fiesta",
+      "name": "Monster Energy Ultra Fiesta",
+      "file": "monster-energy-ultra-fiesta.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-gold",
+      "name": "Monster Energy Ultra Gold",
+      "file": "monster-energy-ultra-gold.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-paradise",
+      "name": "Monster Energy Ultra Paradise",
+      "file": "monster-energy-ultra-paradise.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-peachy-keen",
+      "name": "Monster Energy Ultra Peachy Keen",
+      "file": "monster-energy-ultra-peachy-keen.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-red",
+      "name": "Monster Energy Ultra Red",
+      "file": "monster-energy-ultra-red.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-rosa",
+      "name": "Monster Energy Ultra Rosa",
+      "file": "monster-energy-ultra-rosa.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-sunrise",
+      "name": "Monster Energy Ultra Sunrise",
+      "file": "monster-energy-ultra-sunrise.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-violet",
+      "name": "Monster Energy Ultra Violet",
+      "file": "monster-energy-ultra-violet.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "monster-energy-ultra-watermelon",
+      "name": "Monster Energy Ultra Watermelon",
+      "file": "monster-energy-ultra-watermelon.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mountain-dew",
+      "name": "Mountain Dew",
+      "file": "mountain-dew.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mountain-dew-code-red",
+      "name": "Mountain Dew Code Red",
+      "file": "mountain-dew-code-red.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "mountain-dew-kickstart",
+      "name": "Mountain Dew Kickstart",
+      "file": "mountain-dew-kickstart.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-3-in-1-instant-coffee",
+      "name": "Nescafé 3 in 1 Instant Coffee",
+      "file": "nescafe-3-in-1-instant-coffee.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-classic",
+      "name": "Nescafé Classic",
+      "file": "nescafe-classic.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-cafe-au-lait-intenso",
+      "name": "Nescafé Dolce Gusto - Café Au Lait Intenso",
+      "file": "nescafe-dolce-gusto-cafe-au-lait-intenso.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-caffe-grande-intenso",
+      "name": "Nescafé Dolce Gusto - Caffe Grande Intenso",
+      "file": "nescafe-dolce-gusto-caffe-grande-intenso.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-capuccino",
+      "name": "Nescafé Dolce Gusto - Capuccino",
+      "file": "nescafe-dolce-gusto-capuccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-capuccino-skinny",
+      "name": "Nescafé Dolce Gusto - Capuccino Skinny",
+      "file": "nescafe-dolce-gusto-capuccino-skinny.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-dolce-gusto-espresso-intenso",
+      "name": "Nescafé Dolce Gusto - Espresso Intenso",
+      "file": "nescafe-dolce-gusto-espresso-intenso.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nescafe-gold",
+      "name": "Nescafé Gold",
+      "file": "nescafe-gold.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-vertuo-pod-150-ml",
+      "name": "Nespresso Vertuo Pod (150 ml)",
+      "file": "nespresso-vertuo-pod-150-ml.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-vertuo-pod-230-ml",
+      "name": "Nespresso Vertuo Pod (230 ml)",
+      "file": "nespresso-vertuo-pod-230-ml.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-vertuo-pod-230-ml-20-caffeine",
+      "name": "Nespresso Vertuo Pod (230 ml, +20% Caffeine)",
+      "file": "nespresso-vertuo-pod-230-ml-20-caffeine.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-vertuo-pod-25-ml",
+      "name": "Nespresso Vertuo Pod (25 ml)",
+      "file": "nespresso-vertuo-pod-25-ml.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-vertuo-pod-40-ml",
+      "name": "Nespresso Vertuo Pod (40 ml)",
+      "file": "nespresso-vertuo-pod-40-ml.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nestea",
+      "name": "Nestea",
+      "file": "nestea.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nodoz-caffeine-pill",
+      "name": "NoDoz Caffeine Pill",
+      "file": "nodoz-caffeine-pill.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "oca-energy-drink",
+      "name": "Oca",
+      "file": "oca-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "old-town-white-coffee",
+      "name": "Old Town White coffee",
+      "file": "old-town-white-coffee.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "pepsi",
+      "name": "Pepsi",
+      "file": "pepsi.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "pepsi-cherry",
+      "name": "Pepsi Cherry",
+      "file": "pepsi-cherry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "pepsi-diet-cherry",
+      "name": "Pepsi Diet Cherry",
+      "file": "pepsi-diet-cherry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "pepsi-max",
+      "name": "Pepsi Max",
+      "file": "pepsi-max.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "prime-energy-drink",
+      "name": "Prime Energy Drink",
+      "file": "prime-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-blue-edition",
+      "name": "Red Bull Blue Edition",
+      "file": "red-bull-blue-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-coconut-edition",
+      "name": "Red Bull Coconut Edition",
+      "file": "red-bull-coconut-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-green-edition",
+      "name": "Red Bull Green Edition",
+      "file": "red-bull-green-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-peach-edition",
+      "name": "Red Bull Peach Edition",
+      "file": "red-bull-peach-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-red-edition",
+      "name": "Red Bull Red Edition",
+      "file": "red-bull-red-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-summer-edition",
+      "name": "Red Bull Summer Edition",
+      "file": "red-bull-summer-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-tropical-edition",
+      "name": "Red Bull Tropical Edition",
+      "file": "red-bull-tropical-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-winter-edition",
+      "name": "Red Bull Winter Edition",
+      "file": "red-bull-winter-edition.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "red-bull-zero",
+      "name": "Red Bull Zero",
+      "file": "red-bull-zero.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "reign",
+      "name": "Reign (US)",
+      "file": "reign.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "rip-it-citrus-x",
+      "name": "Rip It Citrus X",
+      "file": "rip-it-citrus-x.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "semtex",
+      "name": "Semtex",
+      "file": "semtex.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "shasta-cola",
+      "name": "Shasta Cola",
+      "file": "shasta-cola.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "solo-energy-drink",
+      "name": "Solo Energy Drink",
+      "file": "solo-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-cafe-mocha",
+      "name": "Starbucks Café Mocha",
+      "file": "starbucks-cafe-mocha.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-caffe-latte",
+      "name": "Starbucks Caffe Latte",
+      "file": "starbucks-caffe-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-cappuccino",
+      "name": "Starbucks Cappuccino",
+      "file": "starbucks-cappuccino.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-caramel-macchiato",
+      "name": "Starbucks Caramel Macchiato",
+      "file": "starbucks-caramel-macchiato.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-espresso",
+      "name": "Starbucks Espresso",
+      "file": "starbucks-espresso.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-flat-white",
+      "name": "Starbucks Flat White",
+      "file": "starbucks-flat-white.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-white-mocha",
+      "name": "Starbucks White Mocha",
+      "file": "starbucks-white-mocha.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "suntory-boss-iced-long-black",
+      "name": "Suntory Boss Iced Long Black",
+      "file": "suntory-boss-iced-long-black.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "swiss-miss-hot-chocolate",
+      "name": "Swiss Miss Hot Chocolate",
+      "file": "swiss-miss-hot-chocolate.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "true-north-home",
+      "name": "True North Home",
+      "file": "true-north-home.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "twist-energy-drink",
+      "name": "Twist Energy Drink",
+      "file": "twist-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-black-cherry",
+      "name": "V8+ Energy Black Cherry",
+      "file": "v8-energy-black-cherry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-diet-cranberry-raspberry",
+      "name": "V8+ Energy Diet Cranberry Raspberry",
+      "file": "v8-energy-diet-cranberry-raspberry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-diet-strawberry-lemonade",
+      "name": "V8+ Energy Diet Strawberry Lemonade",
+      "file": "v8-energy-diet-strawberry-lemonade.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-honeycrisp-apple-berry",
+      "name": "V8+ Energy Honeycrisp Apple Berry",
+      "file": "v8-energy-honeycrisp-apple-berry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-orange-pineapple",
+      "name": "V8+ Energy Orange Pineapple",
+      "file": "v8-energy-orange-pineapple.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-peach-mango",
+      "name": "V8+ Energy Peach Mango",
+      "file": "v8-energy-peach-mango.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-pomegranate-blueberry",
+      "name": "V8+ Energy Pomegranate Blueberry",
+      "file": "v8-energy-pomegranate-blueberry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-sparkling-black-cherry",
+      "name": "V8+ Energy Sparkling Black Cherry",
+      "file": "v8-energy-sparkling-black-cherry.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-sparkling-lemon-lime",
+      "name": "V8+ Energy Sparkling Lemon Lime",
+      "file": "v8-energy-sparkling-lemon-lime.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-sparkling-orange-pineapple",
+      "name": "V8+ Energy Sparkling Orange Pineapple",
+      "file": "v8-energy-sparkling-orange-pineapple.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-sparkling-strawberry-kiwi",
+      "name": "V8+ Energy Sparkling Strawberry Kiwi",
+      "file": "v8-energy-sparkling-strawberry-kiwi.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-strawberry-banana",
+      "name": "V8+ Energy Strawberry Banana",
+      "file": "v8-energy-strawberry-banana.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "v8-energy-tropical-green",
+      "name": "V8+ Energy Tropical Green",
+      "file": "v8-energy-tropical-green.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "vivarin-caffeine-pill",
+      "name": "Vivarin",
+      "file": "vivarin-caffeine-pill.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "wooooo-energy-drink",
+      "name": "Wooooo! Energy Drink",
+      "file": "wooooo-energy-drink.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "merrild-red",
+      "name": "Merrild Red",
+      "file": "merrild-red.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "merrild-special",
+      "name": "Merrild Special",
+      "file": "merrild-special.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "peter-larsen-kaffe-original-72",
+      "name": "Peter Larsen Kaffe Original 72",
+      "file": "peter-larsen-kaffe-original-72.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "peter-larsen-kaffe-fairtrade",
+      "name": "Peter Larsen Kaffe Fairtrade",
+      "file": "peter-larsen-kaffe-fairtrade.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "paulaner-spezi",
+      "name": "Paulaner Spezi",
+      "file": "paulaner-spezi.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "excedrin",
+      "name": "Excedrin",
+      "file": "excedrin.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nocco-bcaa",
+      "name": "Nocco BCAA",
+      "file": "nocco-bcaa.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nocco-focus",
+      "name": "Nocco Focus",
+      "file": "nocco-focus.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "reign-uk",
+      "name": "Reign (UK)",
+      "file": "reign-uk.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "starbucks-iced-caff-latte",
+      "name": "Starbucks Iced Caffè Latte",
+      "file": "starbucks-iced-caff-latte.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-classic-pod-25-ml",
+      "name": "Nespresso Classic Pod (25 ml)",
+      "file": "nespresso-classic-pod-25-ml.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-classic-pod-40-ml",
+      "name": "Nespresso Classic Pod (40 ml)",
+      "file": "nespresso-classic-pod-40-ml.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "nespresso-classic-pod-110-ml",
+      "name": "Nespresso Classic Pod (110 ml)",
+      "file": "nespresso-classic-pod-110-ml.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "blue-tokai-dhak-blend",
+      "name": "Blue Tokai Dhak Blend",
+      "file": "blue_tokai_dhak_blend.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "blue-tokai-silver-oak-blend",
+      "name": "Blue Tokai Silver Oak Blend",
+      "file": "blue_tokai_silver_oak_blend.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "blue-tokai-vienna-roast",
+      "name": "Blue Tokai Vienna Roast",
+      "file": "blue_tokai_vienna_roast.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "blue-tokai-attikan-estate",
+      "name": "Blue Tokai Attikan Estate",
+      "file": "blue_tokai_attikan_estate.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "arizona-arnold-palmer",
+      "name": "Arizona Arnold Palmer Half and Half",
+      "file": "arizona-arnold-palmer.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "stacker2-energy-pill",
+      "name": "Stacker 2 Energy Pill",
+      "file": "stacker2-energy-pill.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "stacker2-b12-pill",
+      "name": "Stacker 2 B12 Energy Pill",
+      "file": "stacker2-b12-pill.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "stacker2-xtra-energy-shot",
+      "name": "Stacker 2 Xtra Energy Shot",
+      "file": "stacker2-xtra-energy-shot.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "stacker2-b12-energy-gummy",
+      "name": "Stacker 2 B12 Energy Gummy",
+      "file": "stacker2-b12-energy-gummy.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "stacker2-diet-energy-gummy",
+      "name": "Stacker 2 Diet & Energy Gummy",
+      "file": "stacker2-diet-energy-gummy.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    },
+    {
+      "catalog_id": "stacker2-extreme-energizer-gummy",
+      "name": "Stacker 2 Extreme Energizer Gummy",
+      "file": "stacker2-extreme-energizer-gummy.png",
+      "status": "needs_clean_licensed_packshot",
+      "reason": "No clean, exact, suitably licensed isolated product image selected. Hands, screenshots, cluttered scenes, wrong variants and unclear rights are excluded."
+    }
+  ]
+}
