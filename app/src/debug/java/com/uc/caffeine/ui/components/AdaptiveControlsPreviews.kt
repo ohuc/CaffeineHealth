@@ -36,7 +36,7 @@ private fun AdaptiveControlsPreview() {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.appearance_theme_label), style = MaterialTheme.typography.titleLarge)
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.appearance_theme_label)) },
+                    content = { Text(stringResource(R.string.appearance_theme_label)) },
                     supportingContent = {
                         val labels = listOf(
                             stringResource(R.string.appearance_theme_mode_system),

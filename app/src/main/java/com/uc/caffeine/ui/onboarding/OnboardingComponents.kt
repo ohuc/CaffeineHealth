@@ -77,7 +77,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -89,7 +89,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
+import com.uc.caffeine.ui.components.rememberFullHeightSheetState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -1064,7 +1064,7 @@ private fun expressiveChoiceShapes(
     count: Int,
 ): ToggleButtonShapes {
     if (count <= 1) {
-        return ToggleButtonDefaults.shapes(
+        return ToggleButtonShapes(
             shape = OnboardingToggleShape,
             pressedShape = OnboardingToggleShape,
             checkedShape = OnboardingToggleShape,
@@ -1097,7 +1097,7 @@ private fun OnboardingChoiceTile(
             .fillMaxWidth()
             .heightIn(min = minHeight)
             .semantics { this.role = role },
-        colors = ToggleButtonDefaults.toggleButtonColors(
+        colors = ToggleButtonDefaults.colors(
             checkedContainerColor = checkedContainerColor,
             checkedContentColor = checkedContentColor,
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -1688,7 +1688,7 @@ internal fun LegalSheet(
     onAcknowledgedChanged: (Boolean) -> Unit,
     onComplete: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullHeightSheetState()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -1772,9 +1772,8 @@ internal fun LegalSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (isSaving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
+                    LoadingIndicator(
+                        modifier = Modifier.size(24.dp),
                         color = MaterialTheme.colorScheme.inverseOnSurface,
                     )
                     Spacer(modifier = Modifier.width(10.dp))

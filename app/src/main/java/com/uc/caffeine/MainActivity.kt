@@ -54,11 +54,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -70,6 +70,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.toShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -427,13 +428,13 @@ internal fun MainAppShell(
                                     Modifier
                                 }
                             ),
-                        colors = ToggleButtonDefaults.toggleButtonColors(
+                        colors = ToggleButtonDefaults.colors(
                             checkedContainerColor = Color.Transparent,
                             checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                             containerColor = Color.Transparent,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
-                        shapes = ToggleButtonDefaults.shapes(
+                        shapes = ToggleButtonShapes(
                             shape = CircleShape,
                             pressedShape = CircleShape,
                             checkedShape = CircleShape,
@@ -789,6 +790,6 @@ private fun StartupLoadingScreen() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        LoadingIndicator()
     }
 }

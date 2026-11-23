@@ -129,7 +129,7 @@ fun BedtimeWheel(
                     val yS = size.height / ARC_VP_H
                     val path = Path().apply {
                         moveTo(0f, 35f * yS)
-                        quadraticBezierTo(150f * xS, 5f * yS, 300f * xS, 35f * yS)
+                        quadraticTo(150f * xS, 5f * yS, 300f * xS, 35f * yS)
                     }
                     drawPath(
                         path = path,

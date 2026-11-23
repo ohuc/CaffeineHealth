@@ -186,7 +186,7 @@ internal fun AnalyticsBySourcePage(
                                         }
                                     },
                                     shapes = shapes,
-                                    colors = ToggleButtonDefaults.toggleButtonColors(
+                                    colors = ToggleButtonDefaults.colors(
                                         checkedContainerColor = MaterialTheme.colorScheme.primary,
                                         checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                                     ),

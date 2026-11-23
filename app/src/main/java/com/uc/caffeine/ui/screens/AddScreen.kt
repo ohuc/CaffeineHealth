@@ -65,7 +65,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import com.uc.caffeine.ui.components.rememberFullHeightSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -211,7 +211,7 @@ fun AddScreen(
     val showRecentServings = selectedFilter == null && searchQuery.isBlank() && recentDrinks.isNotEmpty()
     val categories = viewModel.getAvailableCategories()
     val focusManager = LocalFocusManager.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullHeightSheetState()
     var selectedDrinkId by rememberSaveable { mutableStateOf<Int?>(null) }
     val selectedDrink = drinkPresets.firstOrNull { it.id == selectedDrinkId }
     // Which custom drink's editor is open over its serving view (null: the serving view).
@@ -234,7 +234,7 @@ fun AddScreen(
     var showCustomDrinkSheet by rememberSaveable { mutableStateOf(false) }
     var customDraft by rememberSaveable(stateSaver = CustomDrinkDraftSaver) { mutableStateOf(CustomDrinkDraft()) }
     var customNotice by rememberSaveable { mutableStateOf<CustomDrinkNotice?>(null) }
-    val customSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val customSheetState = rememberFullHeightSheetState()
     var scannerOpen by rememberSaveable { mutableStateOf(false) }
     var scannedBarcode by rememberSaveable { mutableStateOf<String?>(null) }
     var onlineLookup by rememberSaveable(stateSaver = OnlineLookupSaver) { mutableStateOf<OnlineLookup?>(null) }
@@ -405,8 +405,14 @@ fun AddScreen(
                 }
             }
         ) { bottomPadding ->
+            // Kept on the value-based SearchBar/InputField, deprecated in Material3 1.5.0. Their
+            // replacement (SearchBar(state) + InputField(textFieldState, searchBarState)) expands on
+            // focus, disables the soft keyboard in the collapsed bar and expects an
+            // ExpandedFullScreenSearchBar for typing, which would replace this inline catalogue filter.
+            @Suppress("DEPRECATION")
             SearchBar(
                 inputField = {
+                    @Suppress("DEPRECATION")
                     SearchBarDefaults.InputField(
                         query = searchQuery,
                         onQueryChange = { viewModel.updateSearchQuery(it) },

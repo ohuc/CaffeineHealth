@@ -252,7 +252,7 @@ fun ServingUnitSelector(
 /** Shapes for item [index] of a connected [ToggleButton] row of [count] buttons. */
 @Composable
 fun connectedButtonShapes(index: Int, count: Int) = when {
-    count == 1 -> ToggleButtonDefaults.shapes()
+    count == 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.MinHeight)
     index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
     index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()

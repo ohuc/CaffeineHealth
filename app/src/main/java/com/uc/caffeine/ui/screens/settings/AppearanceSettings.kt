@@ -124,7 +124,7 @@ internal fun AppearanceSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 ListItem(
-                    headlineContent = {
+                    content = {
                         Text(
                             text = stringResource(R.string.appearance_theme_label),
                             style = MaterialTheme.typography.titleMedium,
@@ -178,7 +178,7 @@ internal fun AppearanceSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 ListItem(
-                    headlineContent = {
+                    content = {
                         Text(
                             text = stringResource(R.string.appearance_home_view_label),
                             style = MaterialTheme.typography.titleMedium,
@@ -339,7 +339,7 @@ private fun PaletteChoices(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         ListItem(
-            headlineContent = {
+            content = {
                 Text(
                     text = stringResource(if (locked) R.string.appearance_more_palettes else R.string.appearance_color_palette_label),
                     style = MaterialTheme.typography.titleMedium,
@@ -407,7 +407,7 @@ private fun FontChoices(
 ) {
     val haptics = rememberAppHaptics()
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = stringResource(if (locked) R.string.appearance_more_fonts else R.string.appearance_font_label),
                 style = MaterialTheme.typography.titleMedium,
@@ -531,7 +531,7 @@ private fun RecentServingsCountItem(
     var displayedCount by remember(count) { mutableIntStateOf(count) }
 
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = stringResource(R.string.appearance_recent_servings_label),
                 style = MaterialTheme.typography.titleMedium,

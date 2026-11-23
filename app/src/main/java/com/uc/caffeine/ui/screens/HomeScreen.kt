@@ -66,7 +66,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import com.uc.caffeine.ui.components.rememberFullHeightSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -208,7 +208,7 @@ fun HomeScreen(
     var showCoachSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(coachAllowed) { if (!coachAllowed) showCoachSheet = false }
     var showWhatsNewSheet by rememberSaveable { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullHeightSheetState()
     val haptics = rememberAppHaptics()
     val listState = rememberLazyListState()
     // The history pane's own list when Home is split into two panes.

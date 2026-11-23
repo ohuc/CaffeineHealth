@@ -34,7 +34,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
+import com.uc.caffeine.ui.components.rememberFullHeightSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -134,7 +134,7 @@ internal fun AnalyticsRange.colors(): AnalyticsRangeColors {
 @Composable
 private fun rangeToggleColors(range: AnalyticsRange): ToggleButtonColors {
     val colors = range.colors()
-    return ToggleButtonDefaults.toggleButtonColors(
+    return ToggleButtonDefaults.colors(
         checkedContainerColor = colors.accent,
         checkedContentColor = colors.onAccent,
     )
@@ -220,7 +220,7 @@ internal fun AnalyticsRangeBottomSheet(
     val extendedLocked = isPlusFeatureLocked(ProFeature.ExtendedAnalytics)
     val request = LocalRequestPlusFeature.current
     val haptics = com.uc.caffeine.ui.components.rememberAppHaptics()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullHeightSheetState()
     val scope = rememberCoroutineScope()
     val today = remember { java.time.LocalDate.now() }
 

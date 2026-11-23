@@ -3,6 +3,7 @@ package com.uc.caffeine.ui.components
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -31,9 +32,16 @@ fun ExpressiveIntSlider(
     val interactionSource = remember { MutableInteractionSource() }
     val colors = SliderDefaults.colors()
 
+    val steps = if (showStepMarks) (valueRange.last - valueRange.first - 1).coerceAtLeast(0) else 0
+    val trackRange = valueRange.first.toFloat()..valueRange.last.toFloat()
+    // Controlled slider: the caller owns the value, the state only mirrors it (Material3 1.5.0
+    // deprecated the value/onValueChange overload and hid the one taking thumb/track).
+    val state = remember(steps, trackRange) { SliderState(value.toFloat(), steps, trackRange) }
+    state.value = value.toFloat()
+
     Slider(
-        value = value.toFloat(),
-        onValueChange = { raw ->
+        state = state,
+        onValueChange = { raw: Float ->
             val stepped = raw.roundToInt().coerceIn(valueRange.first, valueRange.last)
             // Raw drag values arrive continuously; only a change of whole step counts.
             if (stepped != value) {
@@ -49,7 +57,6 @@ fun ExpressiveIntSlider(
         onValueChangeFinished = onValueChangeFinished,
         colors = colors,
         interactionSource = interactionSource,
-        steps = if (showStepMarks) (valueRange.last - valueRange.first - 1).coerceAtLeast(0) else 0,
         thumb = {
             SliderDefaults.Thumb(
                 interactionSource = interactionSource,
@@ -62,6 +69,5 @@ fun ExpressiveIntSlider(
                 colors = colors,
             )
         },
-        valueRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
     )
 }
