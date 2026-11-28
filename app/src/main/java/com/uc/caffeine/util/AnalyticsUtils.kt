@@ -55,6 +55,7 @@ data class AnalyticsUiState(
     val bedtimeDailyStats: Map<LocalDate, DailyBedtimeStat> = emptyMap(),
     val customStartDate: java.time.LocalDate? = null,
     val customEndDate: java.time.LocalDate? = null,
+    val dailyIntake: List<DailyCaffeineIntake> = emptyList(),
 )
 
 internal const val OtherCategoryKey = "__other__"
@@ -127,6 +128,12 @@ fun buildAnalyticsUiState(
         buildDailyBedtimeStat(date = date, entries = entries, settings = settings)
     }
     val sourceTotals = buildSourceTotals(entriesInRange = entriesInRange, presets = presets)
+    val entriesByDate = entriesInRange.groupBy {
+        Instant.ofEpochMilli(it.startedAtMillis).atZone(zoneId).toLocalDate()
+    }
+    val dailyIntake = datesInWindow.map { date ->
+        DailyCaffeineIntake(date, buildSourceTotals(entriesByDate[date].orEmpty(), presets))
+    }
     val sortedSourceTotals = sourceTotals.entries.sortedWith(
         compareBy<Map.Entry<String, Double>>(
             { categorySortOrder(it.key) },
@@ -189,6 +196,7 @@ fun buildAnalyticsUiState(
         bedtimeDailyStats = allBedtimeDailyStats,
         customStartDate = customStartDate,
         customEndDate = customEndDate,
+        dailyIntake = dailyIntake,
     )
 }
 

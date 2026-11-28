@@ -124,6 +124,9 @@ internal fun AnalyticsMainPage(
                         modifier = Modifier.animateItem(),
                     )
                 }
+                item(key = "intake") {
+                    AnalyticsIntakeChart(uiState = uiState)
+                }
                 item(key = "nav") {
                     AnalyticsNavCard(
                         onSourcesClick = {

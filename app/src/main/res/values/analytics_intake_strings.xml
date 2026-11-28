@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analytics_intake_title">Caffeine intake over time</string>
+    <string name="analytics_intake_line">Total</string>
+    <string name="analytics_intake_sources">By source</string>
+    <string name="analytics_intake_day">Day</string>
+    <string name="analytics_intake_week">Week</string>
+    <string name="analytics_intake_month">Month</string>
+    <string name="analytics_intake_unit">Average mg per logged day</string>
+    <string name="analytics_intake_explanation">Weeks start on Monday. Periods without logs are gaps. Swipe the chart horizontally to see more dates.</string>
+    <string name="analytics_intake_no_logs">No logs</string>
+    <string name="analytics_intake_other">Other</string>
+    <string name="analytics_intake_show_values">Show values</string>
+    <string name="analytics_intake_hide_values">Hide values</string>
+</resources>

@@ -42,6 +42,10 @@ class AnalyticsUtilsTest {
 
         assertEquals(200, uiState.totalCaffeineMg)
         assertEquals(listOf("Coffee"), uiState.sourceAxisLabels)
+        assertEquals(30, uiState.dailyIntake.size)
+        val logged = uiState.dailyIntake.filter { it.sourceMg.isNotEmpty() }
+        assertEquals(listOf("2026-04-02", "2026-04-03"), logged.map { it.date.toString() })
+        assertEquals(listOf(110.0, 90.0), logged.map { it.sourceMg.getValue("coffee") })
     }
 
     @Test
@@ -65,6 +69,7 @@ class AnalyticsUtilsTest {
         assertEquals("Other", uiState.topSourceLabel)
         assertEquals(listOf("Other"), uiState.sourceAxisLabels)
         assertEquals(listOf(OtherCategoryKey), uiState.sourceCategoryKeys)
+        assertEquals(mapOf(OtherCategoryKey to 80.0), uiState.dailyIntake.single { it.sourceMg.isNotEmpty() }.sourceMg)
     }
 
     @Test
