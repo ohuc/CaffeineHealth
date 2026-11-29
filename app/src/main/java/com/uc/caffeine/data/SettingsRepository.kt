@@ -59,6 +59,8 @@ object SettingsKeys {
     val CAFFEINE_COACH_ENABLED = booleanPreferencesKey("caffeine_coach_enabled")
     val COACH_TOLERANCE_ENABLED = booleanPreferencesKey("coach_tolerance_enabled")
     val COACH_TOLERANCE_SEED_MG = intPreferencesKey("coach_tolerance_seed_mg")
+    val EXPOSURE_FEEDBACK = stringPreferencesKey("exposure_feedback")
+    val COACH_DAILY_CEILING = intPreferencesKey("coach_daily_ceiling")
     val RECENT_SERVINGS_COUNT = intPreferencesKey("recent_servings_count")
     val AUTOMATION_ENABLED = booleanPreferencesKey("automation_enabled")
     val DEFAULT_DURATION_MINUTES = intPreferencesKey("default_duration_minutes")
@@ -338,6 +340,22 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun recordExposureFeedback(strength: Int, time: Long = System.currentTimeMillis()) {
+        if (strength !in -1..1 || time <= 0) return
+        context.dataStore.edit { prefs ->
+            val existing = com.uc.caffeine.util.ExposureFeedback.decode(prefs[SettingsKeys.EXPOSURE_FEEDBACK].orEmpty())
+            prefs[SettingsKeys.EXPOSURE_FEEDBACK] = com.uc.caffeine.util.ExposureFeedback.encode(existing + com.uc.caffeine.util.ExposureFeedback(time, strength))
+        }
+    }
+
+    suspend fun clearExposureFeedback() {
+        context.dataStore.edit { it.remove(SettingsKeys.EXPOSURE_FEEDBACK) }
+    }
+
+    suspend fun updateCoachDailyCeiling(mg: Int) {
+        context.dataStore.edit { it[SettingsKeys.COACH_DAILY_CEILING] = mg.coerceIn(0, 400) }
+    }
+
     suspend fun updateRecentServingsCount(count: Int) {
         context.dataStore.edit { prefs ->
             prefs[SettingsKeys.RECENT_SERVINGS_COUNT] = count.coerceIn(0, MAX_RECENT_SERVINGS)
@@ -391,7 +409,8 @@ class SettingsRepository(private val context: Context) {
         }.first()
     }
 
-    suspend fun importSettings(settings: UserSettings) {
+    suspend fun importSettings(settings: UserSettings, mergeExposureFeedback: Boolean = false,
+        hasDailyCeiling: Boolean = true) {
         context.dataStore.edit { prefs ->
             prefs[SettingsKeys.HALF_LIFE_MINUTES] = settings.halfLifeMinutes
             prefs[SettingsKeys.SLEEP_THRESHOLD_MG] = settings.sleepThresholdMg
@@ -430,6 +449,13 @@ class SettingsRepository(private val context: Context) {
             prefs[SettingsKeys.COACH_TOLERANCE_ENABLED] = settings.coachToleranceEnabled
             prefs[SettingsKeys.COACH_TOLERANCE_SEED_MG] =
                 settings.coachToleranceSeedMg.coerceIn(0, CaffeineTolerance.MAX_SEED_MG_PER_DAY)
+            val importedFeedback = com.uc.caffeine.util.ExposureFeedback.decode(settings.exposureFeedback)
+            val previousFeedback = if (mergeExposureFeedback) com.uc.caffeine.util.ExposureFeedback.decode(
+                prefs[SettingsKeys.EXPOSURE_FEEDBACK].orEmpty()) else emptyList()
+            prefs[SettingsKeys.EXPOSURE_FEEDBACK] = com.uc.caffeine.util.ExposureFeedback.encode(importedFeedback + previousFeedback)
+            if (!mergeExposureFeedback || hasDailyCeiling) {
+                prefs[SettingsKeys.COACH_DAILY_CEILING] = settings.coachDailyCeilingMg.coerceIn(0, 400)
+            }
             prefs[SettingsKeys.RECENT_SERVINGS_COUNT] = settings.recentServingsCount.coerceIn(0, MAX_RECENT_SERVINGS)
             prefs[SettingsKeys.DEFAULT_DURATION_MINUTES] = coerceConsumptionDuration(settings.defaultDurationMinutes)
             prefs[SettingsKeys.CATEGORY_DURATION_MINUTES] = encodeDurationMap(settings.categoryDurationMinutes)
@@ -485,6 +511,8 @@ internal fun Preferences.toUserSettings(defaultSettings: UserSettings): UserSett
         coachToleranceEnabled = this[SettingsKeys.COACH_TOLERANCE_ENABLED] ?: defaultSettings.coachToleranceEnabled,
         coachToleranceSeedMg = (this[SettingsKeys.COACH_TOLERANCE_SEED_MG] ?: defaultSettings.coachToleranceSeedMg)
             .coerceIn(0, CaffeineTolerance.MAX_SEED_MG_PER_DAY),
+        exposureFeedback = this[SettingsKeys.EXPOSURE_FEEDBACK].orEmpty(),
+        coachDailyCeilingMg = (this[SettingsKeys.COACH_DAILY_CEILING] ?: 400).coerceIn(0, 400),
         recentServingsCount = (this[SettingsKeys.RECENT_SERVINGS_COUNT] ?: defaultSettings.recentServingsCount)
             .coerceIn(0, MAX_RECENT_SERVINGS),
         automationEnabled = this[SettingsKeys.AUTOMATION_ENABLED] ?: false,

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="analytics_intake_title">Caffeine intake over time</string>
+    <string name="analytics_intake_title">Intake</string>
     <string name="analytics_intake_line">Total</string>
     <string name="analytics_intake_sources">By source</string>
     <string name="analytics_intake_day">Day</string>
     <string name="analytics_intake_week">Week</string>
     <string name="analytics_intake_month">Month</string>
     <string name="analytics_intake_unit">Average mg per calendar day</string>
-    <string name="analytics_intake_explanation">Weeks start on Monday. Days without logs count as 0 mg. Tap a point or bar to inspect it. Use Earlier and Later to browse dates.</string>
+    <string name="analytics_intake_explanation">Weeks start on Monday. Days without logs count as 0 mg. Tap a point or bar to inspect it. Swipe to browse dates.</string>
     <string name="analytics_intake_other">Other</string>
     <string name="analytics_intake_show_values">Show values</string>
     <string name="analytics_intake_hide_values">Hide values</string>
@@ -26,10 +26,31 @@
     <string name="home_tolerance_above">Above: %1$s h</string>
     <string name="home_tolerance_below">At/below: %1$s h</string>
     <string name="home_tolerance_elapsed">%1$s · so far</string>
-    <string name="analytics_above_title">Time above estimated tolerance</string>
+    <string name="analytics_above_title">Above reference</string>
     <string name="analytics_above_value">%1$s h/day above</string>
     <string name="analytics_above_description">Average daily hours above the modeled exposure reference</string>
     <string name="analytics_above_explanation">Average over calendar days, including days without new logs. Today includes elapsed time only. Above the reference does not mean unsafe; below does not mean safe.</string>
-    <string name="analytics_exposure_title">Mean active caffeine and estimated tolerance (mg)</string>
+    <string name="analytics_exposure_title">Exposure (mg)</string>
     <string name="analytics_exposure_value">Mean active caffeine: %1$s mg</string>
+    <string name="adaptive_sleep_below">Below estimated sleep reference</string>
+    <string name="adaptive_sleep_above">Above estimated sleep reference</string>
+    <string name="adaptive_feedback_title">Log perceived caffeine effect</string>
+    <string name="adaptive_feedback_note">Compared with your usual response, how strong is the perceived effect now? This is subjective and may reflect sleep or other factors.</string>
+    <string name="adaptive_feedback_weak">Weaker than usual</string>
+    <string name="adaptive_feedback_usual">As usual</string>
+    <string name="adaptive_feedback_strong">Stronger than usual</string>
+    <string name="adaptive_daily_ceiling">Daily ceiling (mg; not a target)</string>
+    <string name="adaptive_coach_review">Exposure review</string>
+    <string name="adaptive_coach_projection">Without additional caffeine: %1$.1f h above the estimate today; bedtime %2$.1f mg, reference %3$.1f mg.</string>
+    <string name="adaptive_coach_ceiling">Logged %1$d mg / %2$d mg daily ceiling.</string>
+    <string name="adaptive_coach_no_target">The 12-hour reference is not projected to be met. This is not a reason to take more caffeine.</string>
+    <string name="adaptive_coach_reduce">Consider reducing habitual intake gradually rather than chasing the reference. Discuss persistent fatigue or sleep problems with a clinician.</string>
+    <string name="adaptive_sleep_label">Est. sleep reference</string>
+    <string name="adaptive_feedback_clear">Clear saved feedback</string>
+    <string name="adaptive_coach_infeasible">Even an optimistic exposure bound cannot reach 12 hours within the remaining daily ceiling.</string>
+    <string name="adaptive_coach_sleep">Projected bedtime exposure exceeds the conservative sleep reference.</string>
+    <string name="adaptive_tolerance_description">Show experimental exposure adaptation, feedback and a conservative sleep reference. This estimate is not a reason to increase caffeine.</string>
+    <string name="adaptive_tolerance_current">Current exposure reference</string>
+    <string name="adaptive_tolerance_mg">%1$d mg</string>
+    <string name="adaptive_tolerance_current_description">A filtered estimate of active caffeine exposure, adjusted by optional subjective feedback. Not measured physiological tolerance.</string>
 </resources>

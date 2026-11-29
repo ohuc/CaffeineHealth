@@ -91,7 +91,7 @@ object ChartDataGenerator {
         val today = Instant.ofEpochMilli(currentTime).atZone(zone).toLocalDate()
         val tolerance = if (includeTolerance && settings.coachToleranceEnabled) {
             CaffeineExposureTolerance.timeline(entries, zone, settings.effectiveHalfLifeMinutes,
-                settings.coachToleranceSeedMg, domainStartTime, endTime)
+                settings.coachToleranceSeedMg, domainStartTime, endTime, ExposureFeedback.decode(settings.exposureFeedback))
         } else null
         val toleranceDays = if (tolerance != null) buildMap {
             var day = firstDay
@@ -109,12 +109,15 @@ object ChartDataGenerator {
                 currentTime = currentTime,
                 dataPoints = dataPoints,
             ),
-            thresholdLevel = settings.sleepThresholdMg.toDouble(),
+            thresholdLevel = ExposureFeedback.sleepReference(settings.sleepThresholdMg.toDouble(), tolerance?.at(bedtime)?.referenceMg),
             bedtimeMillis = bedtime,
             currentTimeMillis = currentTime,
             domainStartMillis = domainStartTime,
             toleranceMg = tolerance?.let { model -> dataPoints.map { model.at(it.timestampMillis).referenceMg } }.orEmpty(),
             toleranceDays = toleranceDays,
+            adaptiveSleepMg = tolerance?.let { model -> dataPoints.map {
+                ExposureFeedback.sleepReference(settings.sleepThresholdMg.toDouble(), model.at(it.timestampMillis).referenceMg)
+            } }.orEmpty(),
         )
     }
 
@@ -488,6 +491,7 @@ data class ChartData(
     val domainStartMillis: Long,
     val toleranceMg: List<Double> = emptyList(),
     val toleranceDays: Map<LocalDate, CaffeineExposureTolerance.Daily> = emptyMap(),
+    val adaptiveSleepMg: List<Double> = emptyList(),
 )
 
 data class ChartMarkerEntry(

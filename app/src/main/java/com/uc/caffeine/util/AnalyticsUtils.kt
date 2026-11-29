@@ -136,7 +136,7 @@ fun buildAnalyticsUiState(
     val chartDates = datesInWindow.filter { !it.isAfter(today) }
     val tolerance = if (includeTolerance && settings.coachToleranceEnabled && chartDates.isNotEmpty()) {
         CaffeineExposureTolerance.timeline(entries, zoneId, settings.effectiveHalfLifeMinutes,
-            settings.coachToleranceSeedMg, chartDates.first().atStartOfDay(zoneId).toInstant().toEpochMilli(), nowMillis)
+            settings.coachToleranceSeedMg, chartDates.first().atStartOfDay(zoneId).toInstant().toEpochMilli(), nowMillis, ExposureFeedback.decode(settings.exposureFeedback))
     } else null
     val dailyIntake = chartDates.map { date ->
         val day = tolerance?.day(date, zoneId, nowMillis)

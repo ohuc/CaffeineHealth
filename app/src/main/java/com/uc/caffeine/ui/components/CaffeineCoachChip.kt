@@ -92,7 +92,13 @@ fun CaffeineCoachChip(
                 )
             }
         }
-        is CoachRecommendation.Hold -> if (recommendation.reason == CoachReason.BEDTIME_PROTECTION) {
+        is CoachRecommendation.Hold -> if (recommendation.reason == CoachReason.EXPOSURE_REVIEW) {
+            container = colorScheme.secondaryContainer
+            content = colorScheme.onSecondaryContainer
+            icon = Icons.Filled.CheckCircle
+            label = stringResource(R.string.adaptive_coach_review)
+            spokenLabel = label
+        } else if (recommendation.reason == CoachReason.BEDTIME_PROTECTION) {
             container = colorScheme.tertiaryContainer
             content = colorScheme.onTertiaryContainer
             icon = Icons.Filled.Bedtime
@@ -220,6 +226,7 @@ fun CaffeineCoachSheet(
         }
         is CoachRecommendation.Hold -> {
             headline = when (recommendation.reason) {
+                CoachReason.EXPOSURE_REVIEW -> stringResource(R.string.adaptive_coach_review)
                 CoachReason.BEDTIME_PROTECTION ->
                     stringResource(R.string.coach_hold_bedtime, bedtimeStr)
                 else ->
@@ -235,6 +242,14 @@ fun CaffeineCoachSheet(
                     }
             }
         }
+    }
+    if (recommendation is CoachRecommendation.Hold) recommendation.exposureReview?.let { review ->
+        supportingLines += stringResource(R.string.adaptive_coach_projection, review.hoursAbove, review.bedtimeMg, review.sleepReferenceMg)
+        supportingLines += stringResource(R.string.adaptive_coach_ceiling, review.loggedMg, review.ceilingMg)
+        if (!review.targetMet) supportingLines += stringResource(R.string.adaptive_coach_no_target)
+        if (review.targetInfeasible) supportingLines += stringResource(R.string.adaptive_coach_infeasible)
+        if (review.bedtimeAboveReference) supportingLines += stringResource(R.string.adaptive_coach_sleep)
+        if (review.loggedMg > 0 && (review.ceilingReached || review.budgetLimited)) supportingLines += stringResource(R.string.adaptive_coach_reduce)
     }
     if (!recommendation.personalized) {
         supportingLines += stringResource(R.string.coach_connect_sleep)

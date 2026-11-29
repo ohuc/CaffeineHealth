@@ -315,6 +315,7 @@ enum class CoachReason {
 
     /** Too close to bed (or existing load too high) to add caffeine without risking sleep. */
     BEDTIME_PROTECTION,
+    EXPOSURE_REVIEW,
 }
 
 sealed interface CoachRecommendation {
@@ -337,5 +338,6 @@ sealed interface CoachRecommendation {
         val reason: CoachReason,
         override val personalized: Boolean,
         override val sleepDebtMinutes: Int,
+        val exposureReview: ExposureReview? = null,
     ) : CoachRecommendation
 }

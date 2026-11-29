@@ -37,6 +37,22 @@ object CaffeineExposureTolerance {
                 a.referenceMg + f * (b.referenceMg - a.referenceMg))
         }
 
+        /** Duration upper bound if extra active mass were instantly available for the whole interval. */
+        internal fun optimisticAboveHours(start: Long, end: Long, extraMg: Double): Double {
+            if (end <= start) return 0.0
+            var a = at(start)
+            var above = 0.0
+            var i = samples.binarySearchBy(start) { it.time }.let { if (it >= 0) it + 1 else -it - 1 }
+            fun integrate(b: Sample) {
+                above += (b.time - a.time) / HOUR_MS * aboveFraction(
+                    a.activeMg + extraMg - a.referenceMg, b.activeMg + extraMg - b.referenceMg)
+                a = b
+            }
+            while (i < samples.size && samples[i].time < end) integrate(samples[i++])
+            integrate(at(end))
+            return above.coerceIn(0.0, (end - start) / HOUR_MS)
+        }
+
         fun day(date: LocalDate, zone: ZoneId, now: Long): Daily? {
             val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
             val end = minOf(now, date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
@@ -80,13 +96,13 @@ object CaffeineExposureTolerance {
     }
 
     private data class Cache(val entries: List<ConsumptionEntry>, val zone: ZoneId, val halfLife: Int,
-        val seed: Int, val start: Long, val end: Long, val timeline: Timeline)
+        val seed: Int, val feedback: List<ExposureFeedback>, val start: Long, val end: Long, val timeline: Timeline)
     private var cache: Cache? = null
 
     /** Cache immutable snapshots through the end of the last requested local day. */
     @Synchronized
     internal fun timeline(entries: List<ConsumptionEntry>, zone: ZoneId, halfLifeMinutes: Int,
-        seedMgPerDay: Int, from: Long, through: Long): Timeline {
+        seedMgPerDay: Int, from: Long, through: Long, feedback: List<ExposureFeedback> = emptyList()): Timeline {
         val halfLife = halfLifeMinutes.coerceAtLeast(1)
         val sorted = entries.sortedBy { it.startedAtMillis }
         val first = sorted.firstOrNull()?.startedAtMillis
@@ -95,7 +111,7 @@ object CaffeineExposureTolerance {
         val requestedEnd = Instant.ofEpochMilli(through).atZone(zone).toLocalDate().plusDays(1)
             .atStartOfDay(zone).toInstant().toEpochMilli()
         val compatible = cache?.takeIf { c ->
-            c.entries == sorted && c.zone == zone && c.halfLife == halfLife && c.seed == seedMgPerDay
+            c.entries == sorted && c.zone == zone && c.halfLife == halfLife && c.seed == seedMgPerDay && c.feedback == feedback
         }
         if (compatible != null && compatible.start <= requestedStart && compatible.end >= requestedEnd) {
             return compatible.timeline
@@ -125,19 +141,23 @@ object CaffeineExposureTolerance {
         var t = start
         var a = level(t)
         var baseline = seed
-        samples.add(Sample(t, a, baseline))
+        samples.add(Sample(t, a, baseline * ExposureFeedback.multiplier(feedback, t)))
         val adaptFrom = first?.let { midnight(it) }
+        val feedbackTimes = feedback.map { it.timeMillis }.distinct().sorted()
+        var feedbackCursor = feedbackTimes.indexOfFirst { it > start }.let { if (it < 0) feedbackTimes.size else it }
         while (t < end) {
             // Include exact logged start times to prevent interpolating a future dose
             // backwards into the preceding sampling interval. Keep the regular grid fixed.
             val nextGrid = t - Math.floorMod(t, STEP_MS) + STEP_MS
             val next = minOf(nextGrid, end, adaptFrom?.takeIf { it > t } ?: Long.MAX_VALUE,
-                sorted.getOrNull(cursor)?.startedAtMillis ?: Long.MAX_VALUE)
+                sorted.getOrNull(cursor)?.startedAtMillis ?: Long.MAX_VALUE,
+                feedbackTimes.getOrNull(feedbackCursor) ?: Long.MAX_VALUE)
             val b = level(next)
             if (adaptFrom != null && t >= adaptFrom) baseline = advance(baseline, a, b, next - t)
-            samples.add(Sample(next, b, baseline))
+            samples.add(Sample(next, b, baseline * ExposureFeedback.multiplier(feedback, next)))
+            if (feedbackTimes.getOrNull(feedbackCursor) == next) feedbackCursor++
             t = next; a = b
         }
-        return Timeline(samples).also { cache = Cache(sorted, zone, halfLife, seedMgPerDay, start, end, it) }
+        return Timeline(samples).also { cache = Cache(sorted, zone, halfLife, seedMgPerDay, feedback.toList(), start, end, it) }
     }
 }

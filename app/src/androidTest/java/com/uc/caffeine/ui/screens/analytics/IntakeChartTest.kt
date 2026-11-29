@@ -10,6 +10,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import com.uc.caffeine.ui.theme.CaffeineTheme
 import com.uc.caffeine.util.AnalyticsUiState
 import com.uc.caffeine.util.DailyCaffeineIntake
@@ -42,6 +45,29 @@ class IntakeChartTest {
         composeRule.onNodeWithText("Show exposure and tolerance").performScrollTo().performClick()
         composeRule.onNodeWithText("Tolerance estimate: 115 mg").assertDoesNotExist()
         composeRule.onNodeWithText("2 h/day above").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun swipeOnDurationPlotMovesSharedIntakeSelection() {
+        val history = (1..30).map { day ->
+            DailyCaffeineIntake(firstDay.plusDays(day.toLong() - 1), mapOf("coffee" to day.toDouble()),
+                50.0 + day, 2.0, 40.0)
+        }
+        composeRule.setContent {
+            CaffeineTheme(dynamicColor = false) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    AnalyticsIntakeChart(AnalyticsUiState(hasData = true, dailyIntake = history, sourceCategoryKeys = listOf("coffee")))
+                }
+            }
+        }
+        composeRule.onNodeWithText("Day").performScrollTo().performClick()
+        composeRule.onNodeWithText("30 mg/day").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Average daily hours above the modeled exposure reference")
+            .performScrollTo().performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("30 mg/day").assertDoesNotExist()
+        composeRule.onNodeWithText("Earlier").assertDoesNotExist()
+        composeRule.onNodeWithText("Later").assertDoesNotExist()
     }
 
 }

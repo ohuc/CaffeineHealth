@@ -433,7 +433,12 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     ) { entries, settings, now, lastNight, _ ->
         if (!settings.caffeineCoachEnabled) return@combine null
         distributionServices.featureAccess.withFeature(ProFeature.Coach) {
-            CaffeineCoach.recommend(buildCoachInput(entries, settings, now, lastNight))
+            if (settings.coachToleranceEnabled) {
+                val review = com.uc.caffeine.util.ExposureReview.forecast(entries, settings, now,
+                    calculateNextBedtimeMillis(now, settings))
+                CoachRecommendation.Hold(com.uc.caffeine.util.CoachReason.EXPOSURE_REVIEW,
+                    lastNight != null, 0, review)
+            } else CaffeineCoach.recommend(buildCoachInput(entries, settings, now, lastNight))
         }
     }.flowOn(Dispatchers.Default)
         .stateIn(
@@ -442,20 +447,17 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
             initialValue = null,
         )
 
-    /** The Coach's current tolerance baseline in mg/day, or null while tolerance is off. */
-    val coachToleranceMgPerDay: StateFlow<Int?> = combine(
+    /** Current exposure-adaptation estimate in mg, or null while tolerance is off. */
+    val coachToleranceMg: StateFlow<Int?> = combine(
         allConsumptionEntries,
         userSettings,
         chartTickerFlow,
         accessSnapshot,
     ) { entries, settings, now, _ ->
         if (!settings.coachToleranceEnabled || !distributionServices.featureAccess.canUse(ProFeature.Coach)) return@combine null
-        CaffeineTolerance.toleranceMgPerDay(
-            entries = entries,
-            nowMillis = now,
-            zoneId = settings.resolvedZoneId(),
-            seedMgPerDay = settings.coachToleranceSeedMg,
-        ).roundToInt()
+        com.uc.caffeine.util.CaffeineExposureTolerance.timeline(entries, settings.resolvedZoneId(),
+            settings.effectiveHalfLifeMinutes, settings.coachToleranceSeedMg, now, now,
+            com.uc.caffeine.util.ExposureFeedback.decode(settings.exposureFeedback)).at(now).referenceMg.roundToInt()
     }.flowOn(Dispatchers.Default)
         .stateIn(
             scope = viewModelScope,
@@ -1111,6 +1113,19 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             settingsRepo.updateCaffeineCoachEnabled(enabled)
         }
+    }
+
+    fun recordExposureFeedback(strength: Int) {
+        if (!distributionServices.featureAccess.canUse(ProFeature.Coach)) return
+        viewModelScope.launch { settingsRepo.recordExposureFeedback(strength) }
+    }
+
+    fun clearExposureFeedback() {
+        viewModelScope.launch { settingsRepo.clearExposureFeedback() }
+    }
+
+    fun updateCoachDailyCeiling(mg: Int) {
+        viewModelScope.launch { settingsRepo.updateCoachDailyCeiling(mg) }
     }
 
     fun updateCoachToleranceEnabled(enabled: Boolean) {

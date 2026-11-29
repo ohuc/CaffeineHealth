@@ -2,6 +2,7 @@ package com.uc.caffeine.ui.screens.analytics
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,11 +46,11 @@ import com.uc.caffeine.util.IntakeAggregation
 import com.uc.caffeine.util.IntakePoint
 import com.uc.caffeine.util.OtherCategoryKey
 import com.uc.caffeine.util.buildIntakeSeries
-import com.uc.caffeine.util.intakePageForSelection
+import kotlin.math.floor
+import kotlin.math.ceil
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -65,6 +66,7 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
     // Keep selection when the ticker updates values, reset when the date range changes.
     val dateKeys = remember(points) { points.map { it.startDate to it.endDate } }
     var selectedIndex by remember(dateKeys, aggregation) { mutableStateOf(points.lastIndex) }
+    var bucketsFromEnd by remember(dateKeys, aggregation) { mutableStateOf(0f) }
     val toleranceAvailable = points.any { it.toleranceMg != null }
     val toleranceVisible = toleranceAvailable && showTolerance
     val toleranceColor = MaterialTheme.colorScheme.tertiary
@@ -80,7 +82,7 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.analytics_intake_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.analytics_intake_title), style = MaterialTheme.typography.titleMedium)
             AdaptiveConnectedButtonGroup(itemCount = 2) { index, shapes ->
                 ToggleButton(checked = stacked == (index == 1), shapes = shapes,
                     onCheckedChange = { if (it) { haptics.toggle(); stacked = index == 1 } }) {
@@ -119,26 +121,32 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(R.string.analytics_intake_value, numbers.format(selected.averageMg)),
                             style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(stringResource(R.string.analytics_intake_unit), style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (selected.loggedDays == 0) {
-                            Text(stringResource(R.string.analytics_intake_no_logs), style = MaterialTheme.typography.bodySmall)
-                        } else {
-                            val calendarDays = ChronoUnit.DAYS.between(selected.startDate, selected.endDate).toInt() + 1
-                            Text(stringResource(R.string.analytics_intake_logged_days, selected.loggedDays, calendarDays),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+
                     }
                 }
 
-                // Keep the most recent page visible by default. Page size responds to screen width
-                // and font scale; only visible buckets are drawn, even for long histories.
+                // A shared virtual viewport drives all three plots. Only visible points are drawn.
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-                    val pageSize = ((maxWidth.value - 44f * fontScale) / (44f * fontScale))
-                        .toInt().coerceIn(1, 12)
-                    val page = intakePageForSelection(points.size, selectedIndex, pageSize)
-                    val visible = points.subList(page.first, page.last + 1)
+                    val density = LocalDensity.current
+                    val fontScale = density.fontScale.coerceAtLeast(1f)
+                    val axisWidth = (60f * fontScale).dp.coerceAtMost(maxWidth / 3)
+                    val pageSize = ((maxWidth.value - axisWidth.value) / (48f * fontScale))
+                        .toInt().coerceIn(1, 12).coerceAtMost(points.size)
+                    val slotPx = with(density) { (maxWidth - axisWidth).toPx() / pageSize }.coerceAtLeast(1f)
+                    val maxOffset = (points.size - pageSize).toFloat()
+                    val offset = maxOffset - bucketsFromEnd.coerceIn(0f, maxOffset)
+                    val first = floor(offset).toInt()
+                    val last = (ceil(offset + pageSize).toInt() - 1).coerceIn(first, points.lastIndex)
+                    val page = first..last
+                    val visible = points.subList(first, last + 1)
+                    val scrollState = rememberScrollableState { delta ->
+                        val old = bucketsFromEnd.coerceIn(0f, maxOffset)
+                        val next = (old + delta / slotPx).coerceIn(0f, maxOffset)
+                        bucketsFromEnd = next
+                        if (next != old) selectedIndex = floor(maxOffset - next + pageSize - 0.5f).toInt()
+                            .coerceIn(0, points.lastIndex)
+                        (next - old) * slotPx
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         IntakePlot(
                             points = visible,
@@ -150,21 +158,9 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                             colors = colors,
                             onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
                             description = stringResource(R.string.analytics_intake_plot_description),
-                            showTolerance = false,
+                            showTolerance = false, scrollState = scrollState, viewportSlots = pageSize,
+                            firstSlotOffset = offset - first, fixedAxisWidth = axisWidth,
                         )
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(enabled = page.first > 0, onClick = { selectedIndex = page.first - 1 }) {
-                                Text(stringResource(R.string.analytics_intake_earlier))
-                            }
-                            Text(stringResource(R.string.analytics_intake_page, page.first + 1, page.last + 1, points.size),
-                                style = MaterialTheme.typography.labelSmall)
-                            TextButton(enabled = page.last < points.lastIndex, onClick = {
-                                selectedIndex = minOf(points.lastIndex, page.last + pageSize)
-                            }) {
-                                Text(stringResource(R.string.analytics_intake_later))
-                            }
-                        }
                         if (stacked && categories.isNotEmpty()) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -192,9 +188,8 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                                 onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
                                 description = stringResource(R.string.analytics_above_description),
                                 valueOf = { it.aboveToleranceHours }, axisStep = if (maxHours <= 24.0) 6.0 else kotlin.math.ceil(maxHours / 4.0),
-                                curveColor = toleranceColor, plotHeight = 150.dp)
-                            Text(stringResource(R.string.analytics_above_explanation),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                curveColor = toleranceColor, plotHeight = 150.dp, scrollState = scrollState,
+                                viewportSlots = pageSize, firstSlotOffset = offset - first, fixedAxisWidth = axisWidth)
                         }
                         if (toleranceVisible) {
                             // Daily intake (mg/day) and mean active mass (mg) are different quantities.
@@ -211,11 +206,9 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                                 aggregation = aggregation, stacked = false, categories = emptyList(), colors = emptyList(),
                                 onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
                                 description = stringResource(R.string.analytics_exposure_title),
-                                valueOf = { it.meanActiveMg }, showTolerance = true, plotHeight = 150.dp)
-                            ToleranceLegend(stringResource(R.string.analytics_tolerance_explanation), toleranceColor)
+                                valueOf = { it.meanActiveMg }, showTolerance = true, plotHeight = 150.dp, scrollState = scrollState,
+                                viewportSlots = pageSize, firstSlotOffset = offset - first, fixedAxisWidth = axisWidth)
                         }
-                        Text(stringResource(R.string.analytics_intake_explanation),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         TextButton(onClick = { showValues = !showValues }) {
                             Text(stringResource(if (showValues) R.string.analytics_intake_hide_values else R.string.analytics_intake_show_values))
                         }

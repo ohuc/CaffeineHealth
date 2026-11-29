@@ -204,13 +204,15 @@ data class UserSettings(
     val caffeineCoachEnabled: Boolean = true,
 
     /**
-     * Whether the Coach accounts for caffeine tolerance (#59): your recent daily intake raises how
-     * much it thinks you need to feel the lift. See [com.uc.caffeine.util.CaffeineTolerance].
+     * Whether to show experimental exposure adaptation, feedback and conservative sleep estimates.
+     * This is not a physiological tolerance measurement or a dose target.
      */
     val coachToleranceEnabled: Boolean = false,
 
     /** Habitual mg/day before logging started, the tolerance baseline's starting point. */
     val coachToleranceSeedMg: Int = 0,
+    val exposureFeedback: String = "",
+    val coachDailyCeilingMg: Int = 400,
 
     /**
      * How many recent servings the Add screen offers as one-tap shortcuts.

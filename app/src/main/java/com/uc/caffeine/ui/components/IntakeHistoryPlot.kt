@@ -2,6 +2,10 @@ package com.uc.caffeine.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,6 +53,10 @@ internal fun IntakePlot(
     valueOf: (IntakePoint) -> Double? = { it.averageMg },
     axisStep: Double? = null,
     curveColor: Color? = null,
+    scrollState: ScrollableState? = null,
+    viewportSlots: Int = points.size,
+    firstSlotOffset: Float = 0f,
+    fixedAxisWidth: Dp? = null,
 
 ) {
     // Same scale and slot geometry for both modes, including zero-log days.
@@ -67,7 +75,7 @@ internal fun IntakePlot(
     val xLabels = points.map { point ->
         textMeasurer.measure(point.startDate.format(dateFormat), style = labelStyle)
     }
-    val axisWidth = with(LocalDensity.current) {
+    val axisWidth = fixedAxisWidth ?: with(LocalDensity.current) {
         (axisLabels.maxOf { it.size.width }.toDp() + 8.dp)
     }
     val axisInset = with(LocalDensity.current) {
@@ -86,18 +94,19 @@ internal fun IntakePlot(
                 drawText(label, topLeft = Offset(size.width - label.size.width - 6.dp.toPx(), y - label.size.height / 2f))
             }
         }
-        Canvas(Modifier.weight(1f).height(chartHeight + labelHeight)
-            .pointerInput(points) {
+        Canvas(Modifier.weight(1f).height(chartHeight + labelHeight).clipToBounds()
+            .then(if (scrollState != null) Modifier.scrollable(scrollState, Orientation.Horizontal) else Modifier)
+            .pointerInput(points, viewportSlots, firstSlotOffset) {
                 detectTapGestures { position ->
                     if (size.width > 0) {
-                        latestOnSelect((position.x / size.width * points.size).toInt().coerceIn(points.indices))
+                        latestOnSelect((position.x / size.width * viewportSlots + firstSlotOffset).toInt().coerceIn(points.indices))
                     }
                 }
             }) {
             val top = axisInset.toPx()
             val bottom = chartHeight.toPx() - axisInset.toPx()
-            val slot = size.width / points.size
-            fun x(index: Int) = (index + 0.5f) * slot
+            val slot = size.width / viewportSlots.coerceAtLeast(1)
+            fun x(index: Int) = (index + 0.5f - firstSlotOffset) * slot
             fun y(mg: Double): Float = bottom - (bottom - top) * (mg / upper).toFloat()
             val selectedX = x(selectedIndex)
             val selectionDash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
@@ -175,6 +184,7 @@ internal fun IntakePlot(
             // Avoid overlapping labels at large accessibility font scales or narrow widths.
             var lastLabelRight = -1f
             points.indices.forEach { index ->
+                if (x(index) < 0f || x(index) > size.width) return@forEach
                 val label = xLabels[index]
                 val left = (x(index) - label.size.width / 2f).coerceIn(0f, (size.width - label.size.width).coerceAtLeast(0f))
                 val lastLabel = xLabels.last()

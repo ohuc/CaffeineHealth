@@ -227,9 +227,11 @@ fun CaffeineChart(
     val maxCaffeine = remember(displaySeries) { displaySeries.yValues.maxOrNull() ?: 0.0 }
     val tolerance = shownChartData.toleranceMg
     // Use the higher of the two curves for visible-window scaling.
-    val scaleValues = remember(displaySeries, tolerance) {
-        if (tolerance.size == displaySeries.yValues.size) displaySeries.yValues.zip(tolerance) { a, b -> max(a, b) }
-        else displaySeries.yValues
+    val sleepCurve = shownChartData.adaptiveSleepMg
+    val scaleValues = remember(displaySeries, tolerance, sleepCurve) {
+        displaySeries.yValues.mapIndexed { i, value ->
+            maxOf(value, tolerance.getOrElse(i) { 0.0 }, sleepCurve.getOrElse(i) { 0.0 })
+        }
     }
     val thresholdMg = shownChartData.thresholdLevel
     // The y scale follows what is on screen (re-evaluated when scrolling settles), not the
@@ -315,9 +317,12 @@ fun CaffeineChart(
         ExposureToleranceDecoration(displaySeries.xValues, tolerance, toleranceColor.toArgb(), with(density) { 2.dp.toPx() })
     }
 
+    val adaptiveSleepDecoration = remember(displaySeries, sleepCurve, density) {
+        ExposureToleranceDecoration(displaySeries.xValues, sleepCurve, SleepReferenceColor.toArgb(), with(density) { 1.dp.toPx() }, dashed = false)
+    }
     val thresholdDecoration = rememberThresholdLineDecoration(
         thresholdLevel = shownChartData.thresholdLevel,
-        label = stringResource(R.string.analytics_sleep_threshold),
+        label = stringResource(if (tolerance.isNotEmpty()) R.string.adaptive_sleep_label else R.string.analytics_sleep_threshold),
     )
     val nowLineColor = colorScheme.onSurface.copy(alpha = 0.48f)
     val currentTimeDecoration = remember(nowLineColor) {
@@ -473,7 +478,7 @@ fun CaffeineChart(
         ),
         // Scrub decoration last: it draws over the markers and publishes the frame geometry.
         decorations = listOf(
-            thresholdDecoration,
+            if (sleepCurve.isNotEmpty()) adaptiveSleepDecoration else thresholdDecoration,
             toleranceDecoration,
             currentTimeDecoration,
             bedtimeDecoration,
@@ -662,12 +667,14 @@ fun CaffeineChart(
         if (tolerance.isNotEmpty()) {
             Column(Modifier.align(Alignment.TopStart).padding(horizontal = 12.dp, vertical = 10.dp)) {
                 ToleranceLegend(stringResource(R.string.home_tolerance_legend), toleranceColor)
+                if (sleepCurve.isNotEmpty()) Text(stringResource(R.string.adaptive_sleep_label),
+                    style = MaterialTheme.typography.labelSmall, color = SleepReferenceColor)
             }
         }
         CaffeineChartStatus(
             currentCaffeineLevel = currentCaffeineLevel,
             predictedBedtimeCaffeineLevel = predictedBedtimeCaffeineLevel,
-            sleepThresholdMg = userSettings.sleepThresholdMg.toDouble(),
+            sleepThresholdMg = shownChartData.thresholdLevel,
             scrubPoint = scrubPoint,
             domainStartMillis = domainStartMillis,
             liveNowMillis = liveNowMillis,
@@ -817,7 +824,7 @@ private fun CaffeineChartStatus(
     val point = scrubPoint.value
     val sleepShouldBeUnaffected = predictedBedtimeCaffeineLevel <= sleepThresholdMg
     val sleepText = stringResource(
-        if (sleepShouldBeUnaffected) R.string.chart_sleep_unaffected else R.string.chart_sleep_affected
+        if (sleepShouldBeUnaffected) R.string.adaptive_sleep_below else R.string.adaptive_sleep_above
     )
     val locale = LocalConfiguration.current.locales[0]
     val timeFormatter = remember(userSettings.use24HourClock, locale) { userSettings.timeFormatter(locale) }
@@ -1293,13 +1300,14 @@ private object DrinkBitmapCache {
 /** Dashed exposure reference shares the active caffeine axis (mg). */
 private class ExposureToleranceDecoration(
     private val xs: List<Double>, private val ys: List<Double>, color: Int, stroke: Float,
+    dashed: Boolean = true,
 ) : Decoration {
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         this.color = color
         style = android.graphics.Paint.Style.STROKE
         strokeWidth = stroke
         strokeCap = android.graphics.Paint.Cap.ROUND
-        pathEffect = android.graphics.DashPathEffect(floatArrayOf(stroke * 3, stroke * 2), 0f)
+        if (dashed) pathEffect = android.graphics.DashPathEffect(floatArrayOf(stroke * 3, stroke * 2), 0f)
     }
     override fun drawOverLayers(context: CartesianDrawingContext) {
         if (xs.isEmpty() || xs.size != ys.size) return

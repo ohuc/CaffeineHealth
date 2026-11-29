@@ -80,6 +80,8 @@ class BackupManager(
             put("caffeineCoachEnabled", settings.caffeineCoachEnabled)
             put("coachToleranceEnabled", settings.coachToleranceEnabled)
             put("coachToleranceSeedMg", settings.coachToleranceSeedMg)
+            put("exposureFeedback", settings.exposureFeedback)
+            put("coachDailyCeilingMg", settings.coachDailyCeilingMg)
             put("recentServingsCount", settings.recentServingsCount)
             put("defaultDurationMinutes", settings.defaultDurationMinutes)
             put("categoryDurationMinutes", JSONObject(settings.categoryDurationMinutes.toMap()))
@@ -203,6 +205,8 @@ class BackupManager(
                 caffeineCoachEnabled = settingsObj.optBoolean("caffeineCoachEnabled", true),
                 coachToleranceEnabled = settingsObj.optBoolean("coachToleranceEnabled", false),
                 coachToleranceSeedMg = settingsObj.optInt("coachToleranceSeedMg", 0),
+                exposureFeedback = settingsObj.optString("exposureFeedback", ""),
+                coachDailyCeilingMg = settingsObj.optInt("coachDailyCeilingMg", 400).coerceIn(0, 400),
                 recentServingsCount = settingsObj.optInt("recentServingsCount", DEFAULT_RECENT_SERVINGS),
                 defaultDurationMinutes = settingsObj.optInt(
                     "defaultDurationMinutes",
@@ -223,7 +227,8 @@ class BackupManager(
                     }
                 } ?: emptyMap(),
             )
-            settingsRepo.importSettings(imported)
+            settingsRepo.importSettings(imported, mergeExposureFeedback = mode == ImportMode.MERGE,
+                hasDailyCeiling = settingsObj.has("coachDailyCeilingMg"))
         }
 
         val existingCustomIds = if (mode == ImportMode.MERGE) {

@@ -321,7 +321,7 @@ fun HomeScreen(
                             }
                             HomeViewMode.CIRCULAR -> CaffeineCircularView(
                                 currentMg = currentLevel,
-                                maxMg = userSettings.sleepThresholdMg.toDouble(),
+                                maxMg = chartData.thresholdLevel,
                                 trend = caffeineTrend,
                                 modifier = Modifier.fillMaxSize(),
                             )

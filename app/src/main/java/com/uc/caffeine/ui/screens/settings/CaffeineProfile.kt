@@ -235,12 +235,12 @@ internal fun CaffeineProfileSettingsScreen(
                         enter = settingsExpandEnter(),
                         exit = settingsCollapseExit(),
                     ) {
-                        val toleranceMgPerDay by viewModel.coachToleranceMgPerDay.collectAsStateWithLifecycle()
+                        val toleranceMg by viewModel.coachToleranceMg.collectAsStateWithLifecycle()
                         Box(Modifier.padding(top = 8.dp)) {
                             CoachToleranceCard(
                                 enabled = userSettings.coachToleranceEnabled,
                                 seedMg = userSettings.coachToleranceSeedMg,
-                                toleranceMgPerDay = toleranceMgPerDay,
+                                toleranceMg = toleranceMg,
                                 onToggle = viewModel::updateCoachToleranceEnabled,
                                 onSeedChange = viewModel::updateCoachToleranceSeedMg,
                             )
@@ -287,7 +287,7 @@ internal fun LockedCoachSettings(
         if (userSettings.caffeineCoachEnabled) CoachToleranceCard(
             enabled = userSettings.coachToleranceEnabled,
             seedMg = userSettings.coachToleranceSeedMg,
-            toleranceMgPerDay = null,
+            toleranceMg = null,
             onToggle = { onDisableTolerance() },
             onSeedChange = { onExplain() },
             locked = true,
@@ -301,7 +301,7 @@ internal fun LockedCoachSettings(
 private fun CoachToleranceCard(
     enabled: Boolean,
     seedMg: Int,
-    toleranceMgPerDay: Int?,
+    toleranceMg: Int?,
     onToggle: (Boolean) -> Unit,
     onSeedChange: (Int) -> Unit,
     locked: Boolean = false,
@@ -345,7 +345,7 @@ private fun CoachToleranceCard(
                         style = MaterialTheme.typography.titleMediumEmphasized,
                     )
                     Text(
-                        text = stringResource(R.string.coach_tolerance_description),
+                        text = stringResource(R.string.adaptive_tolerance_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (locked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -403,12 +403,12 @@ private fun CoachToleranceCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (locked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (toleranceMgPerDay != null) {
+                    if (toleranceMg != null) {
                         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                         ProfileSnapshotMetric(
-                            title = stringResource(R.string.coach_tolerance_current),
-                            value = stringResource(R.string.coach_tolerance_mg_per_day, toleranceMgPerDay),
-                            description = stringResource(R.string.coach_tolerance_current_description),
+                            title = stringResource(R.string.adaptive_tolerance_current),
+                            value = stringResource(R.string.adaptive_tolerance_mg, toleranceMg),
+                            description = stringResource(R.string.adaptive_tolerance_current_description),
                         )
                     }
                 }

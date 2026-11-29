@@ -33,6 +33,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -355,6 +356,36 @@ internal fun MainAppShell(
             if (destination != AppDestinations.HOME) backStack.add(destination)
         }
     }
+    var showExposureFeedback by rememberSaveable { mutableStateOf(false) }
+    val feedbackDescription = stringResource(R.string.adaptive_feedback_title)
+    val feedbackAllowed = userSettings.coachToleranceEnabled &&
+        viewModel.distributionServices.featureAccess.canUse(com.uc.caffeine.monetization.ProFeature.Coach)
+    if (showExposureFeedback && feedbackAllowed) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showExposureFeedback = false },
+            title = { Text(stringResource(R.string.adaptive_feedback_title)) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.adaptive_feedback_note))
+                listOf(-1 to R.string.adaptive_feedback_weak, 0 to R.string.adaptive_feedback_usual,
+                    1 to R.string.adaptive_feedback_strong).forEach { (strength, label) ->
+                    androidx.compose.material3.OutlinedButton(onClick = {
+                        viewModel.recordExposureFeedback(strength); showExposureFeedback = false
+                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+                }
+                if (userSettings.exposureFeedback.isNotEmpty()) {
+                    androidx.compose.material3.TextButton(onClick = { viewModel.clearExposureFeedback() }) {
+                        Text(stringResource(R.string.adaptive_feedback_clear))
+                    }
+                }
+                Text(stringResource(R.string.adaptive_daily_ceiling))
+                Row { listOf(100, 200, 300, 400).forEach { mg ->
+                    androidx.compose.material3.FilterChip(selected = userSettings.coachDailyCeilingMg == mg,
+                        onClick = { viewModel.updateCoachDailyCeiling(mg) }, label = { Text("$mg") }, modifier = Modifier.weight(1f))
+                } }
+            } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { showExposureFeedback = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
     val openAdd: () -> Unit = {
         haptics.confirm()
         backStack.add(AddRoute)
@@ -511,16 +542,21 @@ internal fun MainAppShell(
                                             shrinkTowards = Alignment.Start,
                                         ),
                                 ) {
-                                    AddConsumptionButton(
-                                        hazeState = blurState,
-                                        height = if (toolbarHeightPx > 0) {
-                                            with(density) { toolbarHeightPx.toDp() }
-                                        } else {
-                                            AddButtonHeight
-                                        },
-                                        modifier = Modifier.padding(start = 12.dp),
-                                        onClick = openAdd,
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        AddConsumptionButton(
+                                            hazeState = blurState,
+                                            height = if (toolbarHeightPx > 0) {
+                                                with(density) { toolbarHeightPx.toDp() }
+                                            } else {
+                                                AddButtonHeight
+                                            },
+                                            modifier = Modifier.padding(start = 12.dp),
+                                            onClick = openAdd,
+                                        )
+                                        if (feedbackAllowed) androidx.compose.material3.FilledTonalIconButton(
+                                            onClick = { showExposureFeedback = true }, modifier = Modifier.padding(start = 4.dp),
+                                        ) { Icon(Icons.Filled.Edit, contentDescription = feedbackDescription) }
+                                    }
                                 }
                             }
                         } else {
@@ -539,11 +575,16 @@ internal fun MainAppShell(
                                         animationSpec = tween(250),
                                     ) + fadeOut(tween(250)),
                                 ) {
-                                    AddConsumptionButton(
-                                        hazeState = blurState,
-                                        modifier = Modifier.padding(bottom = 8.dp),
-                                        onClick = openAdd,
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        AddConsumptionButton(
+                                            hazeState = blurState,
+                                            modifier = Modifier.padding(bottom = 8.dp),
+                                            onClick = openAdd,
+                                        )
+                                        if (feedbackAllowed) androidx.compose.material3.FilledTonalIconButton(
+                                            onClick = { showExposureFeedback = true }, modifier = Modifier.padding(start = 4.dp),
+                                        ) { Icon(Icons.Filled.Edit, contentDescription = feedbackDescription) }
+                                    }
                                 }
                                 toolbar()
                             }
@@ -730,7 +771,7 @@ private fun Modifier.frostedContainer(hazeState: HazeState?, shape: Shape): Modi
 private val AddButtonHeight = 72.dp
 
 /** Room kept for the Add button when it sits beside the toolbar (label plus burst and padding). */
-private val AddButtonReservedWidth = 240.dp
+private val AddButtonReservedWidth = 296.dp
 
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
