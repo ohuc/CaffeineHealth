@@ -82,7 +82,7 @@ class QuickLogAction : ActionCallback {
                     settings = settings,
                 ),
             )
-            val newId = db.consumptionLogDao().logDrink(resolvedEntry)
+            val newId = db.logWithCurrentCustomImage(resolvedEntry)
             if (settings.healthConnectEnabled) {
                 // An HC failure must not crash the Glance action callback
                 runCatching {

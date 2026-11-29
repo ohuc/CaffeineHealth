@@ -2,6 +2,7 @@ package com.uc.caffeine.util
 
 import com.uc.caffeine.data.model.ConsumptionEntry
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -58,6 +59,47 @@ class CaffeineToleranceTest {
         val history = dailyIntake(days = 10, mg = 200)
         val withBigToday = history + entry("2026-06-30T08:00:00Z", 600)
         assertEquals(tolerance(history), tolerance(withBigToday), 0.0)
+    }
+
+    @Test
+    fun historicalSeriesMatchesTheCoachAcrossLookbackAndTimeZoneBoundaries() {
+        val localZone = ZoneId.of("America/Los_Angeles")
+        val start = LocalDate.parse("2026-03-01")
+        val history = (0L..75L).filter { it % 4L != 0L }.map { offset ->
+            val timestamp = start.plusDays(offset).atTime(23, 45).atZone(localZone).toInstant()
+            entry(timestamp.toString(), (offset % 5 * 50 + 50).toInt())
+        }
+        val dates = (0L..80L).map { start.plusDays(it) }
+        val series = CaffeineTolerance.dailyToleranceMgPerDay(history, dates, localZone, 175)
+        assertEquals(dates, series.keys.toList())
+        dates.forEach { date ->
+            val atNoon = date.atTime(12, 0).atZone(localZone).toInstant().toEpochMilli()
+            assertEquals(CaffeineTolerance.toleranceMgPerDay(history, atNoon, localZone, 175), series.getValue(date), 1e-10)
+        }
+        assertEquals(175.0, series.getValue(start), 0.0)
+        // Independent expected result for a 42-day lookback, not a call to the same implementation.
+        val date = start.plusDays(75)
+        val weight = 1.0 - kotlin.math.exp(-1.0 / 7.0)
+        var expected = 175.0
+        for (offset in 33L..74L) {
+            val dose = if (offset % 4L == 0L) 0.0 else (offset % 5 * 50 + 50).toDouble()
+            expected += weight * (dose - expected)
+        }
+        assertEquals(expected, series.getValue(date), 1e-10)
+    }
+
+    @Test
+    fun historicalSeriesExcludesSameDayAndFutureLogsAndDecaysOnGaps() {
+        val dates = (0L..3L).map { LocalDate.parse("2026-06-27").plusDays(it) }
+        val history = listOf(entry("2026-06-28T08:00:00Z", 400), entry("2026-06-30T08:00:00Z", 900))
+        val series = CaffeineTolerance.dailyToleranceMgPerDay(history, dates, zone, 100)
+        val weight = 1 - kotlin.math.exp(-1.0 / 7.0)
+        assertEquals(100.0, series.getValue(dates[0]), 0.0)
+        assertEquals(100.0, series.getValue(dates[1]), 0.0)
+        val afterDrink = 100.0 + weight * 300.0
+        assertEquals(afterDrink, series.getValue(dates[2]), 1e-10)
+        assertEquals(afterDrink * (1 - weight), series.getValue(dates[3]), 1e-10)
+        assertEquals(emptyMap<LocalDate, Double>(), CaffeineTolerance.dailyToleranceMgPerDay(history, emptyList(), zone, 100))
     }
 
     @Test

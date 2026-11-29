@@ -52,6 +52,7 @@ import com.uc.caffeine.util.buildAnalyticsUiState
 import com.uc.caffeine.util.CategoryUtils
 import com.uc.caffeine.util.ChartData
 import com.uc.caffeine.util.ChartDataGenerator
+import com.uc.caffeine.util.DailyCaffeineIntake
 import com.uc.caffeine.util.ConsumptionContributionDetail
 import com.uc.caffeine.util.groupConsumptionEntriesByLocalDate
 import com.uc.caffeine.util.nextStartOfDayMillis
@@ -564,6 +565,21 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         initialValue = CaffeineTrend.STEADY,
     )
 
+    /** Recent tolerance history for the Home chart (mg/day, not active caffeine mg). */
+    val homeToleranceHistory: StateFlow<List<DailyCaffeineIntake>> = combine(
+        allConsumptionEntries, userSettings, chartTickerFlow, accessSnapshot,
+    ) { entries, settings, now, _ ->
+        if (!settings.coachToleranceEnabled || !distributionServices.featureAccess.canUse(ProFeature.Coach)) {
+            emptyList()
+        } else {
+            val zone = settings.resolvedZoneId()
+            val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            val dates = (13L downTo 0L).map { today.minusDays(it) }
+            CaffeineTolerance.dailyToleranceMgPerDay(entries, dates, zone, settings.coachToleranceSeedMg)
+                .map { (date, value) -> DailyCaffeineIntake(date, emptyMap(), value) }
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     // Reactive all-history caffeine curve data for charting
     val chartData: StateFlow<ChartData> = combine(
         allConsumptionEntries,
@@ -606,6 +622,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
             customStartDate = values[5] as? java.time.LocalDate,
             customEndDate = values[6] as? java.time.LocalDate,
             includeExtendedHistory = distributionServices.featureAccess.canUse(ProFeature.ExtendedAnalytics),
+            includeTolerance = distributionServices.featureAccess.canUse(ProFeature.Coach),
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(
@@ -690,7 +707,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                 startedAtMillis = System.currentTimeMillis(),
                 durationMinutes = userSettings.value.defaultDurationFor(preset),
             )
-            val newId = logDao.logDrink(entry)
+            val newId = db.logWithCurrentCustomImage(entry)
             triggerWidgetRefresh()
             val settings = userSettings.value
             if (settings.healthConnectEnabled) {
@@ -718,7 +735,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                 durationMinutes = durationMinutes,
                 drinkName = drinkName,
             )
-            val newId = logDao.logDrink(entry)
+            val newId = db.logWithCurrentCustomImage(entry)
             triggerWidgetRefresh()
             addScreenEventsChannel.send(AddScreenUiEvent.DrinkLogged(drinkName))
             val settings = userSettings.value
@@ -753,7 +770,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                 startedAtMillis = System.currentTimeMillis(),
                 durationMinutes = resolvedDurationMinutes,
             )
-            val newId = logDao.logDrink(entry)
+            val newId = db.logWithCurrentCustomImage(entry)
             triggerWidgetRefresh()
             addScreenEventsChannel.send(AddScreenUiEvent.DrinkLogged(recent.drinkName))
             if (settings.healthConnectEnabled) {
@@ -846,7 +863,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                 startedAtMillis = System.currentTimeMillis(),
                 healthConnectRecordId = null,
             )
-            val newId = logDao.logDrink(duplicate)
+            val newId = db.logWithCurrentCustomImage(duplicate)
             triggerWidgetRefresh()
             homeScreenEventsChannel.send(
                 HomeScreenUiEvent.LogActionCompleted("Logged ${entry.drinkName} again")
@@ -1458,6 +1475,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         caffeineMg: Double,
         releaseMinutes: Int?,
     ) {
+        if (!preset.isCustom) return
         viewModelScope.launch {
             val updated = preset.copy(
                 name = name,
@@ -1468,9 +1486,8 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                 defaultCaffeineMg = caffeineMg.toInt(),
                 releaseMinutes = releaseMinutes?.let(::coerceReleaseMinutes),
             )
-            presetDao.update(updated)
-            unitDao.deleteUnitsForDrink(preset.id)
-            unitDao.insert(
+            db.updateCustomDrinkAndHistory(
+                updated,
                 DrinkUnit(
                     drinkId = preset.id,
                     unitKey = unitKey,

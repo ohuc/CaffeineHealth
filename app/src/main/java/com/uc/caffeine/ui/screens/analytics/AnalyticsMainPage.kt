@@ -124,8 +124,8 @@ internal fun AnalyticsMainPage(
                         modifier = Modifier.animateItem(),
                     )
                 }
-                item(key = "intake") {
-                    AnalyticsIntakeChart(uiState = uiState)
+                if (uiState.dailyIntake.isNotEmpty()) {
+                    item(key = "intake") { AnalyticsIntakeChart(uiState = uiState) }
                 }
                 item(key = "nav") {
                     AnalyticsNavCard(
@@ -145,7 +145,9 @@ internal fun AnalyticsMainPage(
                     )
                 }
             } else {
-                item(key = "empty") {
+                if (uiState.dailyIntake.isNotEmpty()) {
+                    item(key = "intake") { AnalyticsIntakeChart(uiState = uiState) }
+                } else item(key = "empty") {
                     AnalyticsEmptyState(
                         selectedRange = uiState.selectedRange,
                         modifier = Modifier.animateItem(),

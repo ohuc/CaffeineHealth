@@ -46,22 +46,39 @@ object CaffeineTolerance {
         zoneId: ZoneId,
         seedMgPerDay: Int,
     ): Double {
-        val seed = seedMgPerDay.coerceIn(0, MAX_SEED_MG_PER_DAY).toDouble()
         val today = localDate(nowMillis, zoneId)
-        val intakeByDay = entries
-            .groupBy { localDate(it.startedAtMillis, zoneId) }
-            .mapValues { (_, dayEntries) -> dayEntries.sumOf { it.caffeineMg }.toDouble() }
-        // Days before the first log aren't "zero caffeine", they're just unlogged.
-        val firstLogged = intakeByDay.keys.minOrNull() ?: return seed
-        var day = maxOf(firstLogged, today.minusDays(LOOKBACK_DAYS))
+        return dailyToleranceMgPerDay(entries, listOf(today), zoneId, seedMgPerDay).getValue(today)
+    }
 
-        var tolerance = seed
-        while (day.isBefore(today)) {
-            val intake = intakeByDay[day] ?: 0.0
-            tolerance += dailyWeight * (intake - tolerance)
-            day = day.plusDays(1)
+    /**
+     * Start-of-day baseline for each requested local date, exactly matching the Coach's
+     * bounded replay. Group history once; at most LOOKBACK_DAYS updates per point.
+     * Callers should request only dates up to today (no forecast is implied).
+     */
+    fun dailyToleranceMgPerDay(
+        entries: List<ConsumptionEntry>,
+        dates: List<LocalDate>,
+        zoneId: ZoneId,
+        seedMgPerDay: Int,
+    ): Map<LocalDate, Double> {
+        if (dates.isEmpty()) return emptyMap()
+        val seed = seedMgPerDay.coerceIn(0, MAX_SEED_MG_PER_DAY).toDouble()
+        val intakeByDay = entries.groupBy { localDate(it.startedAtMillis, zoneId) }
+            .mapValues { (_, dayEntries) -> dayEntries.sumOf { it.caffeineMg }.toDouble() }
+        val firstLogged = intakeByDay.keys.minOrNull()
+        return dates.associateWith { date ->
+            // No decay before logging starts, and no same-day intake enters the baseline.
+            var tolerance = seed
+            if (firstLogged != null) {
+                var day = maxOf(firstLogged, date.minusDays(LOOKBACK_DAYS))
+                while (day.isBefore(date)) {
+                    val intake = intakeByDay[day] ?: 0.0
+                    tolerance += dailyWeight * (intake - tolerance)
+                    day = day.plusDays(1)
+                }
+            }
+            tolerance
         }
-        return tolerance
     }
 
     private fun localDate(millis: Long, zoneId: ZoneId): LocalDate =

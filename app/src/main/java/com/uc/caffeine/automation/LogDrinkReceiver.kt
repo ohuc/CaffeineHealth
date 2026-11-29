@@ -73,7 +73,7 @@ class LogDrinkReceiver : BroadcastReceiver() {
         }
 
         val entry = resolved.entry
-        val newId = db.consumptionLogDao().logDrink(entry)
+        val newId = db.logWithCurrentCustomImage(entry)
         if (settings.healthConnectEnabled) {
             runCatching {
                 HealthConnectManager(context).writeEntry(

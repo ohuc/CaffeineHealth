@@ -105,6 +105,7 @@ fun buildAnalyticsUiState(
     customStartDate: LocalDate? = null,
     customEndDate: LocalDate? = null,
     includeExtendedHistory: Boolean = true,
+    includeTolerance: Boolean = false,
 ): AnalyticsUiState {
     val zoneId = settings.resolvedZoneId()
     val today = Instant.ofEpochMilli(nowMillis).atZone(zoneId).toLocalDate()
@@ -127,12 +128,19 @@ fun buildAnalyticsUiState(
     val allBedtimeDailyStats = allDatesWithEntries.associateWith { date ->
         buildDailyBedtimeStat(date = date, entries = entries, settings = settings)
     }
-    val sourceTotals = buildSourceTotals(entriesInRange = entriesInRange, presets = presets)
+    val presetByItemId = presets.filter { it.itemId.isNotBlank() }.associateBy(DrinkPreset::itemId)
+    val sourceTotals = buildSourceTotals(entriesInRange, presetByItemId)
     val entriesByDate = entriesInRange.groupBy {
         Instant.ofEpochMilli(it.startedAtMillis).atZone(zoneId).toLocalDate()
     }
-    val dailyIntake = datesInWindow.map { date ->
-        DailyCaffeineIntake(date, buildSourceTotals(entriesByDate[date].orEmpty(), presets))
+    val chartDates = datesInWindow.filter { !it.isAfter(today) }
+    val toleranceByDate = if (includeTolerance && settings.coachToleranceEnabled) {
+        CaffeineTolerance.dailyToleranceMgPerDay(
+            entries, chartDates, zoneId, settings.coachToleranceSeedMg,
+        )
+    } else emptyMap()
+    val dailyIntake = chartDates.map { date ->
+        DailyCaffeineIntake(date, buildSourceTotals(entriesByDate[date].orEmpty(), presetByItemId), toleranceByDate[date])
     }
     val sortedSourceTotals = sourceTotals.entries.sortedWith(
         compareBy<Map.Entry<String, Double>>(
@@ -220,13 +228,9 @@ private fun buildItemTotals(
 
 private fun buildSourceTotals(
     entriesInRange: List<ConsumptionEntry>,
-    presets: List<DrinkPreset>,
+    presetByItemId: Map<String, DrinkPreset>,
 ): Map<String, Double> {
     if (entriesInRange.isEmpty()) return emptyMap()
-
-    val presetByItemId = presets
-        .filter { it.itemId.isNotBlank() }
-        .associateBy(DrinkPreset::itemId)
 
     return entriesInRange
         .groupBy { entry ->

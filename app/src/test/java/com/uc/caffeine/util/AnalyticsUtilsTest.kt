@@ -268,6 +268,36 @@ class AnalyticsUtilsTest {
         assertEquals(0, uiState.averageCaffeinePerDayMg)
     }
 
+    @Test
+    fun toleranceUsesHistoryBeforeSelectedWindowAndRespectsAccess() {
+        val entries = listOf(
+            testEntry(1, "2026-04-01T10:00:00Z", 400, "coffee"),
+            testEntry(2, "2026-04-09T08:00:00Z", 900, "coffee"),
+        )
+        val settings = UserSettings(timeZoneId = "UTC", useSystemTimeZone = false,
+            coachToleranceEnabled = true, coachToleranceSeedMg = 100)
+        val now = Instant.parse("2026-04-09T12:00:00Z").toEpochMilli()
+        val expected = CaffeineTolerance.toleranceMgPerDay(entries, now, java.time.ZoneId.of("UTC"), 100)
+        val state = buildAnalyticsUiState(entries, emptyList(), settings, AnalyticsRange.TODAY, now, includeTolerance = true)
+        assertEquals(expected, state.dailyIntake.single().toleranceMgPerDay!!, 1e-10)
+        assertEquals(900.0, state.dailyIntake.single().sourceMg.values.sum(), 0.0)
+        assertEquals(null, buildAnalyticsUiState(entries, emptyList(), settings, AnalyticsRange.TODAY, now).dailyIntake.single().toleranceMgPerDay)
+        assertEquals(null, buildAnalyticsUiState(entries, emptyList(), settings.copy(coachToleranceEnabled = false),
+            AnalyticsRange.TODAY, now, includeTolerance = true).dailyIntake.single().toleranceMgPerDay)
+    }
+
+    @Test
+    fun noLogsInRangeStillProducesZeroSeriesAndNoFutureChartDates() {
+        val now = Instant.parse("2026-04-09T12:00:00Z").toEpochMilli()
+        val state = buildAnalyticsUiState(emptyList(), emptyList(),
+            UserSettings(timeZoneId = "UTC", useSystemTimeZone = false), AnalyticsRange.CUSTOM, now,
+            customStartDate = java.time.LocalDate.parse("2026-04-07"),
+            customEndDate = java.time.LocalDate.parse("2026-04-11"))
+        assertFalse(state.hasData)
+        assertEquals(3, state.dailyIntake.size)
+        assertEquals(listOf(0.0, 0.0, 0.0), buildIntakeSeries(state.dailyIntake, IntakeAggregation.DAY).map { it.averageMg })
+    }
+
     private fun testPreset(
         itemId: String,
         category: String,

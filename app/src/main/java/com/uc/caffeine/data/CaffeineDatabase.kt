@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.withTransaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.uc.caffeine.data.dao.ConsumptionLogDao
@@ -30,6 +31,25 @@ abstract class CaffeineDatabase : RoomDatabase() {
     abstract fun drinkUnitDao(): DrinkUnitDao
     abstract fun consumptionLogDao(): ConsumptionLogDao
     abstract fun dismissedHcRecordDao(): DismissedHcRecordDao
+
+    /** Save the preset, its serving unit and historical images atomically. */
+    suspend fun updateCustomDrinkAndHistory(preset: DrinkPreset, unit: DrinkUnit): Unit = withTransaction {
+        require(preset.isCustom)
+        drinkPresetDao().update(preset)
+        drinkUnitDao().deleteUnitsForDrink(preset.id)
+        drinkUnitDao().insert(unit)
+        if (preset.itemId.isNotBlank()) {
+            consumptionLogDao().updateImagesForPreset(preset.itemId, preset.imageName)
+        }
+    }
+
+    /** A recent/widget/duplicate action may hold a snapshot from before an image edit. */
+    suspend fun logWithCurrentCustomImage(entry: ConsumptionEntry): Long = withTransaction {
+        val preset = entry.presetItemId.takeIf { it.isNotBlank() }
+            ?.let { drinkPresetDao().getPresetByItemId(it) }
+        val current = if (preset?.isCustom == true) entry.copy(imageName = preset.imageName) else entry
+        consumptionLogDao().logDrink(current)
+    }
 
     companion object {
         @Volatile

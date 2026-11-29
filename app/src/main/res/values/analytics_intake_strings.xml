@@ -6,10 +6,24 @@
     <string name="analytics_intake_day">Day</string>
     <string name="analytics_intake_week">Week</string>
     <string name="analytics_intake_month">Month</string>
-    <string name="analytics_intake_unit">Average mg per logged day</string>
-    <string name="analytics_intake_explanation">Weeks start on Monday. Periods without logs are gaps. Swipe the chart horizontally to see more dates.</string>
-    <string name="analytics_intake_no_logs">No logs</string>
+    <string name="analytics_intake_unit">Average mg per calendar day</string>
+    <string name="analytics_intake_explanation">Weeks start on Monday. Days without logs count as 0 mg. Tap a point or bar to inspect it. Use Earlier and Later to browse dates.</string>
     <string name="analytics_intake_other">Other</string>
     <string name="analytics_intake_show_values">Show values</string>
     <string name="analytics_intake_hide_values">Hide values</string>
+    <string name="analytics_intake_empty">No dates in this period</string>
+    <string name="analytics_intake_value">%1$s mg/day</string>
+    <string name="analytics_intake_page">%1$d–%2$d of %3$d</string>
+    <string name="analytics_intake_earlier">Earlier</string>
+    <string name="analytics_intake_later">Later</string>
+    <string name="analytics_tolerance_show">Estimated tolerance</string>
+    <string name="analytics_tolerance_value">Tolerance: %1$s mg/day</string>
+    <string name="analytics_tolerance_explanation">Dashed line: estimated tolerance baseline, averaged over the period (mg/day). It is not a measured caffeine level.</string>
+    <string name="analytics_intake_logged_days">%1$d / %2$d days logged</string>
+    <string name="analytics_intake_no_logs">No consumption logged in this period</string>
+    <string name="analytics_intake_plot_description">Caffeine intake history in milligrams per day. Use Show values to read individual dates.</string>
+    <string name="home_active_caffeine_chart">Active caffeine</string>
+    <string name="home_tolerance_chart">Tolerance</string>
+    <string name="home_tolerance_chart_description">Estimated tolerance history in milligrams per day. Select a date using Earlier or Later.</string>
+    <string name="home_tolerance_explanation">Estimated daily-intake baseline · Last 14 days · Today’s intake is excluded</string>
 </resources>

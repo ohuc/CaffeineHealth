@@ -36,6 +36,10 @@ interface ConsumptionLogDao {
         durationMinutes: Int,
     )
 
+    // Only the image is mutable retroactively; never match by the displayed drink name.
+    @Query("UPDATE consumption_log SET imageName = :imageName WHERE presetItemId = :itemId AND :itemId != '' AND imageName != :imageName")
+    suspend fun updateImagesForPreset(itemId: String, imageName: String)
+
     @Query("DELETE FROM consumption_log WHERE id = :entryId")
     suspend fun deleteEntryById(entryId: Int)
 
