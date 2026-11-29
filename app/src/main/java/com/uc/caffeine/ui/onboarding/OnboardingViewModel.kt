@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.uc.caffeine.data.ProfileFactors
+import com.uc.caffeine.data.OnboardingExposureDraft
 import com.uc.caffeine.data.SettingsRepository
 import com.uc.caffeine.util.notifications.NotificationConsent
 import com.uc.caffeine.util.notifications.NotificationScheduler
@@ -144,8 +145,12 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun updateExposureDraft(draft: OnboardingExposureDraft) {
+        _uiState.update { it.copy(exposureDraft = draft) }
+    }
+
     fun showLegalSheet() {
-        if (_uiState.value.currentProfile() == null) return
+        if (_uiState.value.currentProfile() == null || !_uiState.value.exposureDraft.isValid()) return
         _uiState.update { state -> state.copy(showLegalSheet = true) }
     }
 
@@ -162,14 +167,14 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
     fun startCelebration() {
         val state = _uiState.value
         if (state.isCelebrating) return
-        if (state.currentProfile() == null || !state.legalAcknowledged || state.isSaving) return
+        if (state.currentProfile() == null || !state.exposureDraft.isValid() || !state.legalAcknowledged || state.isSaving) return
         _uiState.update { it.copy(isCelebrating = true, showLegalSheet = false) }
     }
 
     fun completeOnboarding(onSuccess: () -> Unit = {}) {
         val state = _uiState.value
         val profile = state.currentProfile() ?: return
-        if (!state.legalAcknowledged || state.isSaving) return
+        if (!state.exposureDraft.isValid() || !state.legalAcknowledged || state.isSaving) return
 
         val factors = if (!state.useDefaultProfile) {
             state.answers.toProfileFactors()
@@ -178,7 +183,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             _uiState.update { currentState -> currentState.copy(isSaving = true) }
             runCatching {
-                settingsRepository.completeOnboarding(profile, factors)
+                settingsRepository.completeOnboarding(profile, factors, state.exposureDraft)
             }.onSuccess {
                 _uiState.update { currentState ->
                     currentState.copy(
@@ -209,7 +214,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
     }
 }
 
-private fun OnboardingAnswers.toProfileFactors(): ProfileFactors = ProfileFactors(
+internal fun OnboardingAnswers.toProfileFactors(): ProfileFactors = ProfileFactors(
     ageBucket = ageBucket?.name,
     weightValue = weightValue,
     weightUnit = weightUnit.name,

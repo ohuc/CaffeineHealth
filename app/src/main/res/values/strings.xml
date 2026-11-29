@@ -19,7 +19,7 @@
     <!-- Settings list -->
     <string name="settings_title">Settings</string>
     <string name="settings_caffeine_profile_title">Caffeine Profile</string>
-    <string name="settings_caffeine_profile_summary">Half-life, bedtime, safe threshold, time to finish</string>
+    <string name="settings_caffeine_profile_summary">Half-life, bedtime, sleep reference, time to finish</string>
     <string name="settings_look_feel_title">Look &amp; feel</string>
     <string name="settings_look_feel_summary">Theme, colours, home layout, clock and date</string>
     <string name="settings_connections_title">Connections &amp; data</string>
@@ -111,7 +111,7 @@
     <string name="profile_typical_bedtime_description">Used for the bedtime marker and sleep prediction.</string>
     <string name="profile_sleep_threshold">Sleep threshold</string>
     <string name="profile_sleep_threshold_value">%1$d mg</string>
-    <string name="profile_sleep_threshold_description">The active-caffeine target the sleep guidance compares against.</string>
+    <string name="profile_sleep_threshold_description">The configured maximum for the estimated sleep reference.</string>
 
     <!-- Caffeine profile re-adjust card -->
     <string name="profile_re_adjust_title">Re-Adjust Caffeine Health Profile</string>
@@ -165,8 +165,8 @@
 
     <!-- Advanced metabolism card -->
     <string name="profile_advanced_metabolism">Advanced Metabolism</string>
-    <string name="profile_advanced_metabolism_description">Optional genetic and hormonal factors that fine-tune your half-life estimate.</string>
-    <string name="profile_advanced_metabolism_intro">If you know your CYP1A2 or AHR genotype (e.g. from 23andMe or similar), you can enter it here. These are entirely optional.</string>
+    <string name="profile_advanced_metabolism_description">Optional genetic and hormonal research context; not fixed clearance multipliers.</string>
+    <string name="profile_advanced_metabolism_intro">Only report a genotype if you know it. These variants do not establish individual clearance or tolerance.</string>
     <string name="profile_cyp1a2">CYP1A2 rs762551</string>
     <string name="profile_cyp1a2_description">Controls caffeine metabolism speed. A/A is the fast-metabolizer reference.</string>
     <string name="profile_ahr">AHR rs2066853</string>
@@ -256,7 +256,7 @@
     <string name="home_edit_drink">Edit %1$s</string>
     <string name="home_serving">Serving</string>
     <string name="home_serving_unavailable">Serving options are unavailable for this entry.</string>
-    <string name="chart_sleep_unaffected">Sleep should be unaffected</string>
+    <string name="chart_sleep_unaffected">Below estimated sleep reference</string>
     <string name="chart_sleep_affected">Sleep may be affected</string>
     <string name="chart_return_to_today_cd">Return to current day</string>
     <string name="chart_scrub_now">Right now</string>
@@ -271,7 +271,7 @@
     <string name="weekly_sleep_rota_after_midnight_note">Times after midnight count as that day\'s night, so Friday 1:00 AM means the early hours of Saturday.</string>
     <!-- Sleep forecast (HomeScreen card) -->
     <string name="sleep_forecast_title">Sleep Forecast</string>
-    <string name="sleep_forecast_safe">Safe to sleep at %1$s</string>
+    <string name="sleep_forecast_safe">Below sleep reference at %1$s</string>
     <string name="sleep_forecast_may_affect">May affect sleep (%1$dmg at bedtime)</string>
     <string name="sleep_forecast_disruption">Sleep disruption likely (%1$dmg)</string>
 
@@ -308,7 +308,7 @@
     <string name="coach_tolerance_label">Account for tolerance</string>
     <string name="coach_tolerance_description">Regular caffeine blunts its lift, so the Coach suggests a little more when your recent intake is high. Your sleep threshold isn’t changed.</string>
     <string name="coach_tolerance_seed_label">Usual intake before logging</string>
-    <string name="coach_tolerance_seed_description">Where your tolerance starts before the app has history. After that it follows what you log, adjusting over about a week.</string>
+    <string name="coach_tolerance_seed_description">Initial habitual intake before logging (mg/day), converted to an exposure reference using your half-life. Changing this or metabolism settings recalculates history. Feedback learns only from observations.</string>
     <string name="coach_tolerance_mg_per_day">%1$d mg/day</string>
     <string name="coach_tolerance_current">Current tolerance</string>
     <string name="coach_tolerance_current_description">Rises on days you have more than this and falls on days you have less. Today counts once it’s over.</string>
@@ -448,17 +448,17 @@
     <string name="analytics_bedtime_card_supporting">Average caffeine still active by bedtime for each period.</string>
     <string name="analytics_bedtime_calendar_prev_month">Previous month</string>
     <string name="analytics_bedtime_calendar_next_month">Next month</string>
-    <string name="analytics_bedtime_safe_nights_summary">%1$d nights below your sleep threshold in %2$s</string>
+    <string name="analytics_bedtime_safe_nights_summary">%1$d nights at or below their sleep reference in %2$s</string>
     <string name="analytics_bedtime_no_data_month">No data recorded in %1$s</string>
-    <string name="analytics_bedtime_threshold_label">Sleep threshold: %1$d mg</string>
+    <string name="analytics_bedtime_threshold_label">Current bedtime reference: %1$d mg</string>
     <string name="analytics_streak_count_label">%1$d-night streak</string>
-    <string name="analytics_streak_sublabel">Consecutive safe bedtimes</string>
+    <string name="analytics_streak_sublabel">Consecutive bedtimes at or below their reference</string>
     <string name="analytics_streak_zero_label">Start your streak tonight</string>
     <string name="analytics_when_you_drink">When you drink caffeine</string>
     <string name="analytics_when_you_drink_summary">How your intake is spread across the day.</string>
     <string name="analytics_total_caffeine_logged">Total caffeine logged in this range</string>
     <string name="analytics_average_per_day">Average/day</string>
-    <string name="analytics_safe_nights">Safe nights</string>
+    <string name="analytics_safe_nights">Nights at or below reference</string>
     <string name="analytics_safe_nights_value">%1$d / %2$d</string>
     <string name="analytics_top_source">Top source</string>
     <string name="analytics_sleep_threshold">Sleep threshold</string>
@@ -554,36 +554,36 @@
 
     <!-- Basic info -->
     <string name="onboarding_basic_info_title">Set your baseline</string>
-    <string name="onboarding_basic_info_subtitle">Pick your age range and leave the default weight alone unless you want to tune it now.</string>
+    <string name="onboarding_basic_info_subtitle">Enter your body weight and age range. Weight is used to normalize modeled exposure.</string>
     <string name="onboarding_basic_info_disabled_hint">Choose your age range to continue.</string>
     <string name="onboarding_basic_info_enabled_hint">Weight starts at 60 kg and can be adjusted later.</string>
     <string name="onboarding_age_range_section">Age range</string>
-    <string name="onboarding_age_range_supporting">This keeps the estimate conservative when caffeine may linger longer.</string>
+    <string name="onboarding_age_range_supporting">Age is contextual information, not a fixed half-life adjustment.</string>
     <string name="onboarding_weight_section">Weight</string>
-    <string name="onboarding_weight_supporting">Use the stepper if you want to adjust the default starting weight.</string>
+    <string name="onboarding_weight_supporting">Enter your current weight for exposure normalization.</string>
 
     <!-- Sleep -->
     <string name="onboarding_sleep_title">Map your sleep window</string>
     <string name="onboarding_sleep_subtitle">Pick your usual bedtime. We\'ll let you know when caffeine may still be active.</string>
     <string name="onboarding_sleep_disabled_hint">Tell us if sleep is sensitive for you.</string>
-    <string name="onboarding_sleep_enabled_hint">This powers the bedtime forecast and threshold line.</string>
+    <string name="onboarding_sleep_enabled_hint">This sets the time of the bedtime forecast.</string>
     <string name="onboarding_sleep_sensitivity_supporting">If insomnia is already part of the picture, we keep the bedtime target more conservative.</string>
 
     <!-- Lifestyle -->
     <string name="onboarding_lifestyle_title">Add the real-life context</string>
-    <string name="onboarding_lifestyle_subtitle">These habits change how quickly caffeine clears and how careful bedtime guidance should stay.</string>
-    <string name="onboarding_lifestyle_disabled_hint">Tell us about smoking, alcohol, and daily caffeine.</string>
-    <string name="onboarding_lifestyle_enabled_hint">We blend these with your baseline before the final profile.</string>
+    <string name="onboarding_lifestyle_subtitle">Smoking can influence caffeine metabolism. The ordinary-adult model may not apply.</string>
+    <string name="onboarding_lifestyle_disabled_hint">Choose your smoking status.</string>
+    <string name="onboarding_lifestyle_enabled_hint">This is context, not a fixed numerical adjustment.</string>
     <string name="onboarding_smoking_info">Smoking can speed up caffeine clearance for some people by affecting CYP1A2 activity.</string>
     <string name="onboarding_alcohol_info">Heavy alcohol use can slow clearance and lower your effective bedtime threshold.</string>
     <string name="onboarding_caffeine_info">Frequent high intake may increase tolerance even when bedtime guidance should still stay conservative.</string>
 
     <!-- Medical -->
     <string name="onboarding_medical_title">Keep the estimate responsible</string>
-    <string name="onboarding_medical_subtitle">A little health context keeps the first-day profile from being overly optimistic.</string>
+    <string name="onboarding_medical_subtitle">Liver disease and interacting medicines can change caffeine clearance substantially.</string>
     <string name="onboarding_medical_continue_label">See my profile</string>
     <string name="onboarding_medical_disabled_hint">Pick liver context and any medicines that matter here.</string>
-    <string name="onboarding_medical_enabled_hint">This only sets a safer starting profile.</string>
+    <string name="onboarding_medical_enabled_hint">This context flags uncertainty in the population model.</string>
     <string name="onboarding_medications_section">Medicines that affect caffeine clearance</string>
     <string name="onboarding_medications_supporting">Pick any that apply. If none do, select None.</string>
     <string name="onboarding_medications_info">CYP1A2 inhibitors can make caffeine hang around much longer than usual, while inducers such as some anticonvulsants clear it faster.</string>
@@ -592,14 +592,14 @@
     <string name="onboarding_profile_ready_title">Profile ready</string>
     <string name="onboarding_profile_ready_subtitle">Here\'s the starting profile Caffeine will use for your live curve and bedtime forecast.</string>
     <string name="onboarding_profile_ready_continue_label">Review legal bits</string>
-    <string name="onboarding_profile_ready_enabled_hint">You can fine-tune these values later in Settings.</string>
-    <string name="onboarding_metric_half_life_description">How long it takes your body to clear half of the caffeine you consume.</string>
-    <string name="onboarding_metric_sleep_threshold_description">A conservative bedtime target for how much active caffeine may still be in your system.</string>
+    <string name="onboarding_profile_ready_enabled_hint">You can change your weight, feedback and display preferences later.</string>
+    <string name="onboarding_metric_half_life_description">Population starting value; selected later using feedback, not a measured half-life.</string>
+    <string name="onboarding_metric_sleep_threshold_description">Automatically initialized and personalized by sleep feedback.</string>
     <string name="onboarding_metric_bedtime_description">Used to project the sleep forecast card and chart markers each day.</string>
 
     <!-- Profile info dialogs -->
     <string name="onboarding_dialog_half_life_body">Half-life is the estimated time it takes your body to clear half of the caffeine still active in your system. A longer half-life means caffeine may linger later into the day.</string>
-    <string name="onboarding_dialog_sleep_threshold_body">This is a conservative bedtime target for how much active caffeine may still be in your system before sleep is more likely to be affected.</string>
+    <string name="onboarding_dialog_sleep_threshold_body">An experimental reference from weight and sleep outcomes, not a safe residual caffeine level.</string>
     <string name="onboarding_dialog_bedtime_body">Bedtime powers the chart marker and the sleep forecast card so the app can estimate how much caffeine may still be active when you try to sleep.</string>
 
     <!-- Onboarding components -->
@@ -788,4 +788,12 @@
     <string name="duration_settings_drinks_empty">To give a drink its own time, tick “Always use for…” in the Time to finish picker when adding it.</string>
     <string name="duration_settings_reset_cd">Reset %1$s</string>
     <string name="duration_settings_remove_cd">Remove %1$s</string>
+    <string name="model_feedback_today">%1$d saved today. You can log several responses throughout the day.</string>
+    <string name="model_backup_legacy_export">Export legacy JSON (v1)</string>
+    <string name="model_backup_legacy_import">Import legacy JSON (v1)</string>
+    <string name="model_backup_export">Export data and trained model (v2)</string>
+    <string name="model_backup_import">Import data and trained model (v2)</string>
+    <string name="model_backup_export_description">Includes feedback history and both trained recurrent models. Contains personal health information.</string>
+    <string name="model_backup_import_description">Verify the saved model against the observations, then restore or merge and retrain.</string>
+    <string name="model_backup_wrong_format">Wrong backup format. Select the corresponding legacy or model import option.</string>
 </resources>

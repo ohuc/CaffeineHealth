@@ -35,7 +35,7 @@ class OnboardingStateTest {
         val incomplete = OnboardingAnswers()
         assertFalse(incomplete.isProfileReady())
         assertFalse(incomplete.isBasicInfoComplete())
-        assertFalse(incomplete.isSleepComplete())
+        assertTrue(incomplete.isSleepComplete())
 
         val prefilledAnswers = OnboardingAnswers(
             ageBucket = AgeBucket.Under65,

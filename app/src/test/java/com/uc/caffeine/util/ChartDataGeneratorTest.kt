@@ -177,7 +177,7 @@ class ChartDataGeneratorTest {
     fun generateChartData_cacheIsDroppedWhenHalfLifeChanges() {
         val entries = listOf(testEntry(id = 1, startedAt = "2026-04-05T09:30:00Z", caffeineMg = 200))
         val now = Instant.parse("2026-04-05T12:00:00Z").toEpochMilli()
-        val slow = utcSettings.copy(halfLifeMinutes = 600)
+        val slow = utcSettings.copy(selectedHalfLifeMinutes = 420)
         val fastData = ChartDataGenerator.generateChartData(entries, utcSettings, now)
         val slowData = ChartDataGenerator.generateChartData(entries, slow, now)
         val slowFresh = ChartDataGenerator.generateChartData(entries.toList(), slow, now)

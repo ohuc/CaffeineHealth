@@ -199,7 +199,8 @@ fun AddScreen(
     val selectedFilter by viewModel.selectedCategoryFilter.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
-    val todayEntries by viewModel.todayEntries.collectAsStateWithLifecycle()
+    val allEntries by viewModel.allEntriesSnapshot.collectAsStateWithLifecycle()
+    val chartData by viewModel.chartData.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val categorizedDrinks = remember(groupedDrinks) {
         // Results come back re-ranked as you type. Without this the list stays anchored to
@@ -367,7 +368,9 @@ fun AddScreen(
                         preset = drink,
                         viewModel = viewModel,
                         userSettings = userSettings,
-                        todayEntries = todayEntries,
+                        historyEntries = allEntries.filter { it.startedAtMillis <= chartData.currentTimeMillis },
+                        sleepReferenceMg = chartData.thresholdLevel,
+                        bedtimeMillis = chartData.bedtimeMillis,
                         onAdd = { quantity, unit, startedAtMillis, durationMinutes, drinkName ->
                             haptics.confirm()
                             pendingBarcodeLink?.takeIf { it.presetId == drink.id }?.let {
@@ -1006,14 +1009,16 @@ private fun AddDrinkServingSheet(
     preset: DrinkPreset,
     viewModel: CaffeineViewModel,
     userSettings: com.uc.caffeine.data.UserSettings,
-    todayEntries: List<ConsumptionEntry>,
+    historyEntries: List<ConsumptionEntry>,
+    sleepReferenceMg: Double,
+    bedtimeMillis: Long,
     onAdd: (quantity: Double, unit: DrinkUnit, startedAtMillis: Long, durationMinutes: Int, drinkName: String) -> Unit,
     onEditCustomDrink: (() -> Unit)? = null,
 ) {
     val units by produceState<List<DrinkUnit>?>(initialValue = null, key1 = preset.id) {
         value = viewModel.getUnitsForDrink(preset.id)
     }
-    val frozenTodayEntries = remember { todayEntries }
+    val forecastEntries = historyEntries
     var quantity by rememberSaveable(preset.id) { mutableStateOf(1.0) }
     var startedAtMillis by rememberSaveable(preset.id) { mutableStateOf(System.currentTimeMillis()) }
     var durationMinutes by rememberSaveable(preset.id, preset.releaseMinutes) {
@@ -1163,7 +1168,7 @@ private fun AddDrinkServingSheet(
             }
 
             val caffeineAtBedtimeMg = remember(
-                totalCaffeineMg, startedAtMillis, durationMinutes, userSettings,
+                totalCaffeineMg, startedAtMillis, durationMinutes, userSettings, forecastEntries, bedtimeMillis,
             ) {
                 if (totalCaffeineMg == 0) return@remember 0.0
                 val virtualEntry = ConsumptionEntry(
@@ -1175,14 +1180,13 @@ private fun AddDrinkServingSheet(
                     startedAtMillis = startedAtMillis,
                     durationMinutes = durationMinutes,
                 )
-                val bedtimeMillis = calculateNextBedtimeMillis(System.currentTimeMillis(), userSettings)
                 CaffeineCalculator.calculateCurrentLevel(
-                    entries = frozenTodayEntries + virtualEntry,
+                    entries = forecastEntries + virtualEntry,
                     currentTimeMillis = bedtimeMillis,
                     halfLifeMinutes = userSettings.effectiveHalfLifeMinutes,
                 )
             }
-            AnimatedVisibility(visible = caffeineAtBedtimeMg > userSettings.sleepThresholdMg) {
+            AnimatedVisibility(visible = caffeineAtBedtimeMg > sleepReferenceMg) {
                 ElevatedCard(
                     modifier = Modifier.fillMaxWidth(),
                     colors = androidx.compose.material3.CardDefaults.elevatedCardColors(
@@ -1204,7 +1208,7 @@ private fun AddDrinkServingSheet(
                             text = stringResource(
                                 R.string.add_bedtime_warning,
                                 caffeineAtBedtimeMg.roundToInt(),
-                                userSettings.sleepThresholdMg,
+                                sleepReferenceMg.roundToInt(),
                             ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,

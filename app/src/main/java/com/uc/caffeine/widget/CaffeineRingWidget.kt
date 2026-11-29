@@ -49,7 +49,7 @@ class CaffeineRingWidget : CaffeineGlanceWidget() {
         val density = context.resources.displayMetrics.density
         // Capped so a stretched tablet widget doesn't ship a multi-megabyte bitmap per update.
         val ringPx = (ring.value * density).toInt().coerceIn(1, 800)
-        val progress = ringProgress(data.currentCaffeineMg, data.settings.sleepThresholdMg)
+        val progress = ringProgress(data.currentCaffeineMg, data.sleepReferenceMg)
         val bitmaps = remember(progress, ringPx) { WidgetRingRenderer.render(progress, ringPx) }
         val value = data.currentCaffeineMg.roundToInt().toString()
 
@@ -95,7 +95,7 @@ class CaffeineRingWidget : CaffeineGlanceWidget() {
                             Text(
                                 text = context.getString(
                                     R.string.home_circular_threshold_format,
-                                    data.settings.sleepThresholdMg,
+                                    data.sleepReferenceMg.roundToInt(),
                                 ),
                                 style = TextStyle(color = palette.textMuted, fontSize = 11.sp),
                                 maxLines = 1,

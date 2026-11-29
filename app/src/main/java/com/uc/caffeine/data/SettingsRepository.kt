@@ -60,6 +60,8 @@ object SettingsKeys {
     val COACH_TOLERANCE_ENABLED = booleanPreferencesKey("coach_tolerance_enabled")
     val COACH_TOLERANCE_SEED_MG = intPreferencesKey("coach_tolerance_seed_mg")
     val EXPOSURE_FEEDBACK = stringPreferencesKey("exposure_feedback")
+    val DISPLAY_MG_PER_KG = booleanPreferencesKey("display_mg_per_kg")
+    val ADORA2A_GENOTYPE = stringPreferencesKey("adora2a_genotype")
     val COACH_DAILY_CEILING = intPreferencesKey("coach_daily_ceiling")
     val RECENT_SERVINGS_COUNT = intPreferencesKey("recent_servings_count")
     val AUTOMATION_ENABLED = booleanPreferencesKey("automation_enabled")
@@ -101,26 +103,6 @@ class SettingsRepository(private val context: Context) {
      */
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         prefs.toUserSettings(defaultSettings)
-    }
-    
-    /**
-     * Update caffeine half-life setting.
-     * @param minutes Half-life in minutes (typically 180-420 for 3-7 hours)
-     */
-    suspend fun updateHalfLife(minutes: Int) {
-        context.dataStore.edit { prefs ->
-            prefs[SettingsKeys.HALF_LIFE_MINUTES] = minutes
-        }
-    }
-    
-    /**
-     * Update sleep threshold setting.
-     * @param mg Caffeine level in mg below which sleep is considered safe
-     */
-    suspend fun updateSleepThreshold(mg: Int) {
-        context.dataStore.edit { prefs ->
-            prefs[SettingsKeys.SLEEP_THRESHOLD_MG] = mg
-        }
     }
     
     /**
@@ -234,10 +216,20 @@ class SettingsRepository(private val context: Context) {
     suspend fun completeOnboarding(
         profile: DerivedOnboardingProfile,
         factors: ProfileFactors? = null,
+        exposureDraft: OnboardingExposureDraft = OnboardingExposureDraft(),
     ) {
+        require(exposureDraft.isValid())
         context.dataStore.edit { prefs ->
-            prefs.writeOnboardingCompletion(profile)
-            factors?.let { prefs.writeProfileFactors(it) }
+            val existing = prefs.toUserSettings(defaultSettings)
+            val resolved = exposureDraft.resolve(profile, existing, factors)
+            prefs.writeOnboardingCompletion(profile.copy(
+                halfLifeMinutes = resolved.halfLifeMinutes, sleepThresholdMg = resolved.sleepThresholdMg))
+            exposureDraft.synchronizedFactors(resolved.profileFactors, resolved.hormonalStatus)?.let { prefs.writeProfileFactors(it) }
+            if (factors == null && exposureDraft.hormonal != null) {
+                val synced = exposureDraft.synchronizedFactors(existing.profileFactors, resolved.hormonalStatus)
+                if (synced != null) prefs[SettingsKeys.PROFILE_MEDICATIONS] = synced.medications
+            }
+            prefs.writeOnboardingExposure(resolved)
             // Everything is new to someone who just installed, so there's nothing to catch up on.
             prefs[SettingsKeys.WHATS_NEW_SEEN] = allNewFeatureNames()
         }
@@ -340,11 +332,11 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun recordExposureFeedback(strength: Int, time: Long = System.currentTimeMillis()) {
-        if (strength !in -1..1 || time <= 0) return
+    suspend fun recordExposureFeedback(feedback: com.uc.caffeine.util.ExposureFeedback) {
+        if (feedback.strength !in -1..1 || feedback.timeMillis <= 0) return
         context.dataStore.edit { prefs ->
             val existing = com.uc.caffeine.util.ExposureFeedback.decode(prefs[SettingsKeys.EXPOSURE_FEEDBACK].orEmpty())
-            prefs[SettingsKeys.EXPOSURE_FEEDBACK] = com.uc.caffeine.util.ExposureFeedback.encode(existing + com.uc.caffeine.util.ExposureFeedback(time, strength))
+            prefs[SettingsKeys.EXPOSURE_FEEDBACK] = com.uc.caffeine.util.ExposureFeedback.encode(com.uc.caffeine.util.ExposureFeedback.append(existing, feedback))
         }
     }
 
@@ -352,6 +344,12 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it.remove(SettingsKeys.EXPOSURE_FEEDBACK) }
     }
 
+    suspend fun updateDisplayMgPerKg(enabled: Boolean) {
+        context.dataStore.edit { it[SettingsKeys.DISPLAY_MG_PER_KG] = enabled }
+    }
+    suspend fun updateAdora2aGenotype(value: String) {
+        context.dataStore.edit { it[SettingsKeys.ADORA2A_GENOTYPE] = value.takeIf { it in setOf("CC", "CT", "TT") } ?: "NOT_SET" }
+    }
     suspend fun updateCoachDailyCeiling(mg: Int) {
         context.dataStore.edit { it[SettingsKeys.COACH_DAILY_CEILING] = mg.coerceIn(0, 400) }
     }
@@ -410,10 +408,12 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun importSettings(settings: UserSettings, mergeExposureFeedback: Boolean = false,
-        hasDailyCeiling: Boolean = true) {
+        hasDailyCeiling: Boolean = true, hasDisplayUnit: Boolean = true, hasAdora2a: Boolean = true) {
         context.dataStore.edit { prefs ->
             prefs[SettingsKeys.HALF_LIFE_MINUTES] = settings.halfLifeMinutes
             prefs[SettingsKeys.SLEEP_THRESHOLD_MG] = settings.sleepThresholdMg
+            if (!mergeExposureFeedback || hasDisplayUnit) prefs[SettingsKeys.DISPLAY_MG_PER_KG] = settings.displayMgPerKg
+            if (!mergeExposureFeedback || hasAdora2a) prefs[SettingsKeys.ADORA2A_GENOTYPE] = settings.adora2aGenotype
             prefs[SettingsKeys.ABSORPTION_RATE_MINUTES] = settings.absorptionRateMinutes
             prefs[SettingsKeys.SLEEP_TIME_HOUR] = settings.sleepTimeHour
             prefs[SettingsKeys.SLEEP_TIME_MINUTE] = settings.sleepTimeMinute
@@ -432,6 +432,16 @@ class SettingsRepository(private val context: Context) {
             prefs[SettingsKeys.HORMONAL_STATUS] = settings.hormonalStatus.name
             prefs[SettingsKeys.ONBOARDING_COMPLETE] = true
             val pf = settings.profileFactors
+            // A replacement backup must not inherit stale profile modifiers from this device.
+            if (!mergeExposureFeedback) {
+                prefs.remove(SettingsKeys.PROFILE_AGE_BUCKET)
+                prefs.remove(SettingsKeys.PROFILE_HAS_INSOMNIA)
+                prefs.remove(SettingsKeys.PROFILE_SMOKING_HABIT)
+                prefs.remove(SettingsKeys.PROFILE_HEAVY_ALCOHOL)
+                prefs.remove(SettingsKeys.PROFILE_HEAVY_CAFFEINE)
+                prefs.remove(SettingsKeys.PROFILE_LIVER_DISEASE)
+                prefs.remove(SettingsKeys.PROFILE_MEDICATIONS)
+            }
             pf.ageBucket?.let { prefs[SettingsKeys.PROFILE_AGE_BUCKET] = it }
             prefs[SettingsKeys.PROFILE_WEIGHT_VALUE] = pf.weightValue
             prefs[SettingsKeys.PROFILE_WEIGHT_UNIT] = pf.weightUnit
@@ -452,7 +462,7 @@ class SettingsRepository(private val context: Context) {
             val importedFeedback = com.uc.caffeine.util.ExposureFeedback.decode(settings.exposureFeedback)
             val previousFeedback = if (mergeExposureFeedback) com.uc.caffeine.util.ExposureFeedback.decode(
                 prefs[SettingsKeys.EXPOSURE_FEEDBACK].orEmpty()) else emptyList()
-            prefs[SettingsKeys.EXPOSURE_FEEDBACK] = com.uc.caffeine.util.ExposureFeedback.encode(importedFeedback + previousFeedback)
+            prefs[SettingsKeys.EXPOSURE_FEEDBACK] = com.uc.caffeine.util.ExposureFeedback.encode(com.uc.caffeine.util.ExposureFeedback.merge(previousFeedback, importedFeedback))
             if (!mergeExposureFeedback || hasDailyCeiling) {
                 prefs[SettingsKeys.COACH_DAILY_CEILING] = settings.coachDailyCeilingMg.coerceIn(0, 400)
             }
@@ -512,6 +522,8 @@ internal fun Preferences.toUserSettings(defaultSettings: UserSettings): UserSett
         coachToleranceSeedMg = (this[SettingsKeys.COACH_TOLERANCE_SEED_MG] ?: defaultSettings.coachToleranceSeedMg)
             .coerceIn(0, CaffeineTolerance.MAX_SEED_MG_PER_DAY),
         exposureFeedback = this[SettingsKeys.EXPOSURE_FEEDBACK].orEmpty(),
+        displayMgPerKg = this[SettingsKeys.DISPLAY_MG_PER_KG] ?: false,
+        adora2aGenotype = this[SettingsKeys.ADORA2A_GENOTYPE]?.takeIf { it in setOf("CC", "CT", "TT") } ?: "NOT_SET",
         coachDailyCeilingMg = (this[SettingsKeys.COACH_DAILY_CEILING] ?: 400).coerceIn(0, 400),
         recentServingsCount = (this[SettingsKeys.RECENT_SERVINGS_COUNT] ?: defaultSettings.recentServingsCount)
             .coerceIn(0, MAX_RECENT_SERVINGS),
@@ -592,6 +604,18 @@ internal fun MutablePreferences.writeOnboardingCompletion(profile: DerivedOnboar
     this[SettingsKeys.SLEEP_TIME_HOUR] = profile.sleepTimeHour
     this[SettingsKeys.SLEEP_TIME_MINUTE] = profile.sleepTimeMinute
     this[SettingsKeys.ONBOARDING_COMPLETE] = true
+}
+
+/** Existing keys only: onboarding introduces no new serialized settings. */
+internal fun MutablePreferences.writeOnboardingExposure(settings: UserSettings) {
+    this[SettingsKeys.COACH_TOLERANCE_ENABLED] = settings.coachToleranceEnabled
+    this[SettingsKeys.COACH_TOLERANCE_SEED_MG] = settings.coachToleranceSeedMg
+    this[SettingsKeys.DISPLAY_MG_PER_KG] = settings.displayMgPerKg
+    this[SettingsKeys.ADORA2A_GENOTYPE] = settings.adora2aGenotype
+    this[SettingsKeys.COACH_DAILY_CEILING] = settings.coachDailyCeilingMg
+    this[SettingsKeys.CYP1A2_GENOTYPE] = settings.cyp1a2Genotype.name
+    this[SettingsKeys.AHR_GENOTYPE] = settings.ahrGenotype.name
+    this[SettingsKeys.HORMONAL_STATUS] = settings.hormonalStatus.name
 }
 
 private fun allNewFeatureNames(): Set<String> = NewFeature.entries.mapTo(mutableSetOf()) { it.name }

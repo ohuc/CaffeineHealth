@@ -58,6 +58,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uc.caffeine.R
 import com.uc.caffeine.data.UserSettings
+import com.uc.caffeine.data.OnboardingExposureDraft
+import com.uc.caffeine.data.Cyp1a2Genotype
+import com.uc.caffeine.data.AhrGenotype
+import com.uc.caffeine.data.HormonalStatus
+import com.uc.caffeine.util.CaffeineTolerance
+import com.uc.caffeine.util.ExposureFeedback
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import kotlin.math.ln
+import kotlin.math.roundToInt
 import com.uc.caffeine.ui.components.rememberAppHaptics
 import com.uc.caffeine.util.formatTimeOfDay
 
@@ -307,15 +319,7 @@ internal fun SleepScreen(
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
 
-        OnboardingSection(
-            title = stringResource(R.string.profile_sleep_sensitivity),
-            supportingText = stringResource(R.string.onboarding_sleep_sensitivity_supporting),
-        ) {
-            YesNoChoiceGroup(
-                selected = uiState.answers.hasInsomnia,
-                onSelected = onInsomniaChanged,
-            )
-        }
+
     }
 }
 
@@ -355,19 +359,9 @@ internal fun LifestyleScreen(
             )
         }
 
-        OnboardingSection(title = stringResource(R.string.profile_heavy_alcohol)) {
-            YesNoChoiceGroup(
-                selected = uiState.answers.heavyAlcohol,
-                onSelected = onHeavyAlcoholChanged,
-            )
-        }
 
-        OnboardingSection(title = stringResource(R.string.profile_high_caffeine)) {
-            YesNoChoiceGroup(
-                selected = uiState.answers.heavyCaffeine,
-                onSelected = onHeavyCaffeineChanged,
-            )
-        }
+
+
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
 
@@ -375,14 +369,8 @@ internal fun LifestyleScreen(
             text = stringResource(R.string.onboarding_smoking_info),
             sourceUrl = stringResource(R.string.onboarding_smoking_source_url),
         )
-        InfoTextWithSource(
-            text = stringResource(R.string.onboarding_alcohol_info),
-            sourceUrl = stringResource(R.string.onboarding_alcohol_source_url),
-        )
-        InfoTextWithSource(
-            text = stringResource(R.string.onboarding_caffeine_info),
-            sourceUrl = stringResource(R.string.onboarding_caffeine_source_url),
-        )
+
+
     }
 }
 
@@ -457,8 +445,13 @@ internal fun ProfileReadyScreen(
     onDismissLegalSheet: () -> Unit,
     onLegalAcknowledgedChanged: (Boolean) -> Unit,
     onComplete: () -> Unit,
+    onExposureDraftChanged: (OnboardingExposureDraft) -> Unit = {},
+    adaptiveAvailable: Boolean = true,
 ) {
     val profile = uiState.currentProfile() ?: OnboardingProfileCalculator.defaultProfile
+    val draft = uiState.exposureDraft
+    val factors = if (uiState.useDefaultProfile) null else uiState.answers.toProfileFactors()
+    val preview = draft.resolve(profile, displaySettings, factors)
 
     OnboardingScaffold(
         title = stringResource(R.string.onboarding_profile_ready_title),
@@ -469,7 +462,7 @@ internal fun ProfileReadyScreen(
         onBack = onBack,
         showSkipButton = false,
         continueLabel = stringResource(R.string.onboarding_profile_ready_continue_label),
-        continueEnabled = true,
+        continueEnabled = draft.isValid(),
         onContinue = onOpenLegalSheet,
         enabledHint = stringResource(R.string.onboarding_profile_ready_enabled_hint),
     ) {
@@ -484,14 +477,14 @@ internal fun ProfileReadyScreen(
             ) {
                 ProfileMetricRow(
                     title = stringResource(R.string.profile_estimated_half_life),
-                    value = formatHalfLife(profile.halfLifeMinutes),
+                    value = formatHalfLife(preview.effectiveHalfLifeMinutes),
                     description = stringResource(R.string.onboarding_metric_half_life_description),
                     info = stringResource(R.string.onboarding_dialog_half_life_body),
                 )
                 HorizontalDivider()
                 ProfileMetricRow(
-                    title = stringResource(R.string.profile_sleep_threshold),
-                    value = stringResource(R.string.profile_sleep_threshold_value, profile.sleepThresholdMg),
+                    title = stringResource(R.string.adaptive_sleep_effective),
+                    value = stringResource(R.string.profile_sleep_threshold_value, com.uc.caffeine.util.AdaptiveSleepReference.initialMg(preview.bodyWeightKg).roundToInt()),
                     description = stringResource(R.string.onboarding_metric_sleep_threshold_description),
                     info = stringResource(R.string.onboarding_dialog_sleep_threshold_body),
                 )
@@ -508,6 +501,8 @@ internal fun ProfileReadyScreen(
                 )
             }
         }
+        Spacer(Modifier.height(16.dp))
+        ExposureSetupFields(draft, preview, adaptiveAvailable, onExposureDraftChanged)
     }
 
     if (uiState.showLegalSheet) {
@@ -519,6 +514,78 @@ internal fun ProfileReadyScreen(
             onComplete = onComplete,
         )
     }
+}
+
+/** Shown even after skipping the earlier questionnaire; the settings are optional. */
+@Composable
+private fun ExposureSetupFields(draft: OnboardingExposureDraft, preview: UserSettings,
+    adaptiveAvailable: Boolean, update: (OnboardingExposureDraft) -> Unit) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.onboarding_exposure_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.onboarding_exposure_note), style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.onboarding_exposure_enable), Modifier.weight(1f))
+                Switch(checked = preview.coachToleranceEnabled && adaptiveAvailable,
+                    enabled = adaptiveAvailable, onCheckedChange = { update(draft.copy(enabled = it)) })
+            }
+            if (!adaptiveAvailable) Text(stringResource(R.string.onboarding_exposure_unavailable), style = MaterialTheme.typography.bodySmall)
+            ExposureNumberField(R.string.onboarding_exposure_seed, draft.habitualMg, preview.coachToleranceSeedMg,
+                0..CaffeineTolerance.MAX_SEED_MG_PER_DAY) { update(draft.copy(habitualMg = it)) }
+            Text(stringResource(R.string.coach_tolerance_seed_description), style = MaterialTheme.typography.bodySmall)
+            ExposureNumberField(R.string.model_weight_kg, draft.weightKg, preview.bodyWeightKg.roundToInt(),
+                30..220) { update(draft.copy(weightKg = it)) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.model_mass_display), Modifier.weight(1f))
+                Switch(checked = preview.displayMgPerKg, onCheckedChange = { update(draft.copy(displayMgPerKg = it)) })
+            }
+            Text(stringResource(R.string.model_half_life_note), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.model_sleep_auto_note), style = MaterialTheme.typography.bodySmall)
+            ExposureNumberField(R.string.adaptive_daily_ceiling, draft.dailyCeilingMg, preview.coachDailyCeilingMg,
+                0..400) { update(draft.copy(dailyCeilingMg = it)) }
+            var advanced by rememberSaveable { mutableStateOf(false) }
+            TextButton(onClick = { advanced = !advanced }) {
+                Text(stringResource(if (advanced) R.string.onboarding_exposure_hide_genetics else R.string.onboarding_exposure_genetics))
+            }
+            if (advanced) {
+                Text(stringResource(R.string.profile_cyp1a2), style = MaterialTheme.typography.labelLarge)
+                ConnectedChoiceButtonGroup(Cyp1a2Genotype.entries, preview.cyp1a2Genotype, { it.label },
+                    { update(draft.copy(cyp1a2 = it)) })
+                Text(stringResource(R.string.profile_ahr), style = MaterialTheme.typography.labelLarge)
+                ConnectedChoiceButtonGroup(AhrGenotype.entries, preview.ahrGenotype, { it.label },
+                    { update(draft.copy(ahr = it)) })
+                Text(stringResource(R.string.model_adora2a), style = MaterialTheme.typography.labelLarge)
+                ConnectedChoiceButtonGroup(listOf("NOT_SET", "CC", "CT", "TT"), preview.adora2aGenotype,
+                    { if (it == "NOT_SET") "—" else it }, { update(draft.copy(adora2a = it)) })
+                Text(stringResource(R.string.model_genetic_note), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.profile_hormonal_status), style = MaterialTheme.typography.labelLarge)
+                ConnectedChoiceButtonGroup(HormonalStatus.entries, preview.hormonalStatus, { it.label },
+                    { update(draft.copy(hormonal = it)) })
+            }
+            if (draft.isValid() && preview.coachToleranceEnabled && adaptiveAvailable) {
+                HorizontalDivider()
+                // Preview only: equilibrium mean mass for habitual intake, not a measured tolerance.
+                val seed = preview.coachToleranceSeedMg * preview.effectiveHalfLifeMinutes / (1440.0 * ln(2.0))
+                Text(stringResource(R.string.onboarding_exposure_initial, seed.roundToInt()), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.onboarding_exposure_initial_sleep,
+                    com.uc.caffeine.util.AdaptiveSleepReference.initialMg(preview.bodyWeightKg).roundToInt()),
+                    style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.onboarding_exposure_preview_note), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExposureNumberField(label: Int, raw: String?, fallback: Int, range: IntRange,
+    onChange: (String) -> Unit) {
+    OutlinedTextField(value = raw ?: fallback.toString(), onValueChange = { onChange(it.take(4)) },
+        modifier = Modifier.fillMaxWidth(), singleLine = true,
+        label = { Text(stringResource(label)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        isError = !OnboardingExposureDraft.valid(raw, range),
+        supportingText = { Text(stringResource(R.string.onboarding_exposure_range, range.first, range.last)) })
 }
 
 @Composable

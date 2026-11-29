@@ -57,6 +57,7 @@ internal fun IntakePlot(
     viewportSlots: Int = points.size,
     firstSlotOffset: Float = 0f,
     fixedAxisWidth: Dp? = null,
+    massDivisor: Double = 1.0,
 
 ) {
     // Same scale and slot geometry for both modes, including zero-log days.
@@ -69,9 +70,9 @@ internal fun IntakePlot(
     val baselineColor = MaterialTheme.colorScheme.outline
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val textMeasurer = rememberTextMeasurer()
-    val numberFormat = NumberFormat.getIntegerInstance()
+    val numberFormat = NumberFormat.getNumberInstance().apply { maximumFractionDigits = if (massDivisor == 1.0) 0 else 2 }
     val dateFormat = DateTimeFormatter.ofPattern(if (aggregation == IntakeAggregation.MONTH) "MMM yy" else "MMM d")
-    val axisLabels = (0..4).map { textMeasurer.measure(numberFormat.format(tick * it), style = labelStyle) }
+    val axisLabels = (0..4).map { textMeasurer.measure(numberFormat.format(tick * it / massDivisor), style = labelStyle) }
     val xLabels = points.map { point ->
         textMeasurer.measure(point.startDate.format(dateFormat), style = labelStyle)
     }

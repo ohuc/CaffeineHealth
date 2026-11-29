@@ -105,6 +105,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.uc.caffeine.util.resolvedZoneId
 import com.uc.caffeine.ui.components.SinglePaneWindow
 import com.uc.caffeine.ui.components.rememberWindowLayoutPolicy
 import androidx.compose.ui.layout.onSizeChanged
@@ -270,6 +271,7 @@ fun CaffeineApp(
                         Box(Modifier.fillMaxSize()) {
                             OnboardingRoot(
                                 displaySettings = userSettings,
+                                adaptiveAvailable = viewModel.distributionServices.featureAccess.canUse(com.uc.caffeine.monetization.ProFeature.Coach),
                                 plusIntro = if (introOffered) {
                                     { onContinue, onSeePlans -> distributionUi.OnboardingPlusIntro(onContinue, onSeePlans) }
                                 } else null,
@@ -361,29 +363,12 @@ internal fun MainAppShell(
     val feedbackAllowed = userSettings.coachToleranceEnabled &&
         viewModel.distributionServices.featureAccess.canUse(com.uc.caffeine.monetization.ProFeature.Coach)
     if (showExposureFeedback && feedbackAllowed) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showExposureFeedback = false },
-            title = { Text(stringResource(R.string.adaptive_feedback_title)) },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.adaptive_feedback_note))
-                listOf(-1 to R.string.adaptive_feedback_weak, 0 to R.string.adaptive_feedback_usual,
-                    1 to R.string.adaptive_feedback_strong).forEach { (strength, label) ->
-                    androidx.compose.material3.OutlinedButton(onClick = {
-                        viewModel.recordExposureFeedback(strength); showExposureFeedback = false
-                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
-                }
-                if (userSettings.exposureFeedback.isNotEmpty()) {
-                    androidx.compose.material3.TextButton(onClick = { viewModel.clearExposureFeedback() }) {
-                        Text(stringResource(R.string.adaptive_feedback_clear))
-                    }
-                }
-                Text(stringResource(R.string.adaptive_daily_ceiling))
-                Row { listOf(100, 200, 300, 400).forEach { mg ->
-                    androidx.compose.material3.FilterChip(selected = userSettings.coachDailyCeilingMg == mg,
-                        onClick = { viewModel.updateCoachDailyCeiling(mg) }, label = { Text("$mg") }, modifier = Modifier.weight(1f))
-                } }
-            } },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { showExposureFeedback = false }) { Text(stringResource(android.R.string.cancel)) } },
+        com.uc.caffeine.ui.components.ExposureFeedbackDialog(
+            onDismiss = { showExposureFeedback = false },
+            onSave = { feedback -> viewModel.recordExposureFeedback(feedback); showExposureFeedback = false },
+            savedToday = com.uc.caffeine.util.ExposureFeedback.countOnDay(
+                com.uc.caffeine.util.ExposureFeedback.decode(userSettings.exposureFeedback),
+                System.currentTimeMillis(), userSettings.resolvedZoneId()),
         )
     }
     val openAdd: () -> Unit = {
@@ -685,6 +670,7 @@ internal fun MainAppShell(
                 if (manualOnboardingVisible) {
                     OnboardingRoot(
                         displaySettings = userSettings,
+                        adaptiveAvailable = viewModel.distributionServices.featureAccess.canUse(com.uc.caffeine.monetization.ProFeature.Coach),
                         resetSessionToken = manualOnboardingSession,
                         redo = true,
                         onExit = { manualOnboardingVisible = false },

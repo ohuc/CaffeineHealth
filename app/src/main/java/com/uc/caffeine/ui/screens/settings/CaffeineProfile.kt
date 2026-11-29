@@ -88,6 +88,7 @@ import com.uc.caffeine.util.formatTimeOfDay
 import com.uc.caffeine.util.CaffeineTolerance
 import com.uc.caffeine.monetization.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import java.time.LocalTime
 
 @Composable
@@ -99,12 +100,10 @@ internal fun CaffeineProfileSettingsScreen(
     onWeeklySleepRotaClick: () -> Unit = {},
     onTimeToFinishClick: () -> Unit = {},
 ) {
+    val chartData by viewModel.chartData.collectAsStateWithLifecycle()
     val coachLocked = isPlusFeatureLocked(ProFeature.Coach)
     val openPlus = LocalOpenPlus.current
     val requestPlus = LocalRequestPlusFeature.current
-    val halfLifeHours = userSettings.halfLifeMinutes / 60
-    val effectiveHalfLifeHours = userSettings.effectiveHalfLifeMinutes / 60
-    val hasModifiers = userSettings.clearanceFactor != 1.0
     val bedtime = formatTimeOfDay(
         hour = userSettings.sleepTimeHour,
         minute = userSettings.sleepTimeMinute,
@@ -150,16 +149,8 @@ internal fun CaffeineProfileSettingsScreen(
                 ) {
                     ProfileSnapshotMetric(
                         title = stringResource(R.string.profile_estimated_half_life),
-                        value = if (hasModifiers) {
-                            stringResource(R.string.profile_half_life_value_modified, effectiveHalfLifeHours, halfLifeHours)
-                        } else {
-                            stringResource(R.string.profile_half_life_value, halfLifeHours)
-                        },
-                        description = if (hasModifiers) {
-                            stringResource(R.string.profile_half_life_description_modified)
-                        } else {
-                            stringResource(R.string.profile_half_life_description_default)
-                        },
+                        value = "${userSettings.effectiveHalfLifeMinutes / 60}h ${userSettings.effectiveHalfLifeMinutes % 60}m",
+                        description = stringResource(if (userSettings.hasPkContext) R.string.model_pk_context_warning else R.string.model_half_life_note),
                     )
                     HorizontalDivider()
                     ProfileSnapshotMetric(
@@ -169,9 +160,9 @@ internal fun CaffeineProfileSettingsScreen(
                     )
                     HorizontalDivider()
                     ProfileSnapshotMetric(
-                        title = stringResource(R.string.profile_sleep_threshold),
-                        value = stringResource(R.string.profile_sleep_threshold_value, userSettings.sleepThresholdMg),
-                        description = stringResource(R.string.profile_sleep_threshold_description),
+                        title = stringResource(R.string.adaptive_sleep_effective),
+                        value = stringResource(R.string.profile_sleep_threshold_value, chartData.thresholdLevel.roundToInt()),
+                        description = stringResource(R.string.model_sleep_auto_note),
                     )
                 }
             }
@@ -181,7 +172,6 @@ internal fun CaffeineProfileSettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ReAdjustHealthProfileCard(
                         userSettings = userSettings,
-                        halfLifeHours = halfLifeHours,
                         currentAgeBucket = currentAgeBucket,
                         currentWeightUnit = currentWeightUnit,
                         currentSmokingHabit = currentSmokingHabit,
@@ -194,6 +184,7 @@ internal fun CaffeineProfileSettingsScreen(
                         onCyp1a2Change = viewModel::updateCyp1a2Genotype,
                         onAhrChange = viewModel::updateAhrGenotype,
                         onHormonalStatusChange = viewModel::updateHormonalStatus,
+                        onAdora2aChange = viewModel::updateAdora2aGenotype,
                     )
                 }
             }
@@ -244,6 +235,35 @@ internal fun CaffeineProfileSettingsScreen(
                                 onToggle = viewModel::updateCoachToleranceEnabled,
                                 onSeedChange = viewModel::updateCoachToleranceSeedMg,
                             )
+                        }
+                    }
+                    if (userSettings.coachToleranceEnabled) {
+                        val count = remember(userSettings.exposureFeedback) {
+                            com.uc.caffeine.util.ExposureFeedback.decode(userSettings.exposureFeedback).size
+                        }
+                        Text(stringResource(R.string.adaptive_feedback_count, count), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(if (chartData.feedbackLearningActive) R.string.adaptive_learning_active else R.string.adaptive_learning_waiting), style = MaterialTheme.typography.bodySmall)
+                        var confirmReset by rememberSaveable { mutableStateOf(false) }
+                        androidx.compose.material3.TextButton(onClick = { confirmReset = true }, enabled = count > 0) {
+                            Text(stringResource(R.string.adaptive_feedback_clear))
+                        }
+                        if (confirmReset) androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { confirmReset = false },
+                            title = { Text(stringResource(R.string.adaptive_feedback_clear)) },
+                            text = { Text(stringResource(R.string.adaptive_feedback_reset_note)) },
+                            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                                viewModel.clearExposureFeedback(); confirmReset = false
+                            }) { Text(stringResource(R.string.adaptive_feedback_clear)) } },
+                            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmReset = false }) {
+                                Text(stringResource(android.R.string.cancel))
+                            } },
+                        )
+                        Text(stringResource(R.string.adaptive_daily_ceiling))
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf(100, 200, 300, 400).forEach { mg ->
+                                androidx.compose.material3.FilterChip(selected = userSettings.coachDailyCeilingMg == mg,
+                                    onClick = { viewModel.updateCoachDailyCeiling(mg) }, label = { Text("$mg") })
+                            }
                         }
                     }
                 }
@@ -440,7 +460,6 @@ private fun CaffeineCoachToggleCard(
 @Composable
 private fun ReAdjustHealthProfileCard(
     userSettings: UserSettings,
-    halfLifeHours: Int,
     currentAgeBucket: AgeBucket?,
     currentWeightUnit: WeightUnit,
     currentSmokingHabit: SmokingHabit?,
@@ -462,17 +481,6 @@ private fun ReAdjustHealthProfileCard(
         val smokingHabitLabels = SmokingHabit.entries.associateWith { stringResource(it.buttonLabelRes()) }
         val liverDiseaseLabels = LiverDisease.entries.associateWith { stringResource(it.buttonLabelRes()) }
         val medicationLabels = Medication.entries.associateWith { stringResource(it.buttonLabelRes()) }
-
-        ExpressiveStepperCard(
-            title = stringResource(R.string.profile_caffeine_half_life),
-            value = stringResource(R.string.profile_half_life_value, halfLifeHours),
-            supportingText = stringResource(R.string.profile_caffeine_half_life_supporting),
-            hint = stringResource(R.string.profile_caffeine_half_life_hint),
-            onDecrease = { viewModel.updateHalfLife((halfLifeHours - 1).coerceIn(2, 12)) },
-            onIncrease = { viewModel.updateHalfLife((halfLifeHours + 1).coerceIn(2, 12)) },
-            decreaseEnabled = halfLifeHours > 2,
-            increaseEnabled = halfLifeHours < 12,
-        )
 
         SleepTimePickerCard(
             displaySettings = userSettings,
@@ -497,16 +505,9 @@ private fun ReAdjustHealthProfileCard(
             },
         )
 
-        ExpressiveStepperCard(
-            title = stringResource(R.string.profile_sleep_threshold),
-            value = stringResource(R.string.profile_sleep_threshold_value, userSettings.sleepThresholdMg),
-            supportingText = stringResource(R.string.profile_sleep_threshold_supporting),
-            hint = stringResource(R.string.profile_sleep_threshold_hint),
-            onDecrease = { viewModel.updateSleepThreshold((userSettings.sleepThresholdMg - 5).coerceIn(20, 200)) },
-            onIncrease = { viewModel.updateSleepThreshold((userSettings.sleepThresholdMg + 5).coerceIn(20, 200)) },
-            decreaseEnabled = userSettings.sleepThresholdMg > 20,
-            increaseEnabled = userSettings.sleepThresholdMg < 200,
-        )
+        SettingsField(title = stringResource(R.string.model_mass_display), description = stringResource(R.string.model_mass_display_note)) {
+            Switch(checked = userSettings.displayMgPerKg, onCheckedChange = viewModel::updateDisplayMgPerKg)
+        }
 
         HorizontalDivider()
 
@@ -539,15 +540,7 @@ private fun ReAdjustHealthProfileCard(
             )
         }
 
-        SettingsField(
-            title = stringResource(R.string.profile_sleep_sensitivity),
-            description = stringResource(R.string.profile_sleep_sensitivity_description),
-        ) {
-            YesNoChoiceGroup(
-                selected = factors.hasInsomnia,
-                onSelected = { viewModel.updateProfileInsomnia(it) },
-            )
-        }
+
 
         SettingsField(
             title = stringResource(R.string.profile_smoking_habit),
@@ -561,25 +554,9 @@ private fun ReAdjustHealthProfileCard(
             )
         }
 
-        SettingsField(
-            title = stringResource(R.string.profile_heavy_alcohol),
-            description = stringResource(R.string.profile_heavy_alcohol_description),
-        ) {
-            YesNoChoiceGroup(
-                selected = factors.heavyAlcohol,
-                onSelected = { viewModel.updateProfileHeavyAlcohol(it) },
-            )
-        }
 
-        SettingsField(
-            title = stringResource(R.string.profile_high_caffeine),
-            description = stringResource(R.string.profile_high_caffeine_description),
-        ) {
-            YesNoChoiceGroup(
-                selected = factors.heavyCaffeine,
-                onSelected = { viewModel.updateProfileHeavyCaffeine(it) },
-            )
-        }
+
+
 
         SettingsField(
             title = stringResource(R.string.profile_liver_context),
@@ -741,6 +718,7 @@ private fun AdvancedMetabolismCard(
     onCyp1a2Change: (Cyp1a2Genotype) -> Unit,
     onAhrChange: (AhrGenotype) -> Unit,
     onHormonalStatusChange: (HormonalStatus) -> Unit,
+    onAdora2aChange: (String) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
@@ -759,7 +737,7 @@ private fun AdvancedMetabolismCard(
 
         SettingsField(
             title = stringResource(R.string.profile_cyp1a2),
-            description = stringResource(R.string.profile_cyp1a2_description),
+            description = stringResource(R.string.model_genetic_note),
         ) {
             GridSingleSelectButtonGroup(
                 options = Cyp1a2Genotype.entries,
@@ -771,7 +749,7 @@ private fun AdvancedMetabolismCard(
 
         SettingsField(
             title = stringResource(R.string.profile_ahr),
-            description = stringResource(R.string.profile_ahr_description),
+            description = stringResource(R.string.model_genetic_note),
         ) {
             GridSingleSelectButtonGroup(
                 options = AhrGenotype.entries,
@@ -783,7 +761,7 @@ private fun AdvancedMetabolismCard(
 
         SettingsField(
             title = stringResource(R.string.profile_hormonal_status),
-            description = stringResource(R.string.profile_hormonal_status_description),
+            description = stringResource(R.string.model_pk_context_warning),
         ) {
             GridSingleSelectButtonGroup(
                 options = HormonalStatus.entries,
@@ -793,35 +771,12 @@ private fun AdvancedMetabolismCard(
             )
         }
 
-        if (userSettings.clearanceFactor != 1.0) {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.profile_effective_half_life,
-                            userSettings.effectiveHalfLifeMinutes / 60,
-                            userSettings.effectiveHalfLifeMinutes % 60,
-                        ),
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.profile_clearance_factor_explanation,
-                            userSettings.halfLifeMinutes / 60,
-                            "%.2f".format(userSettings.clearanceFactor),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
-                    )
-                }
-            }
+        SettingsField(title = stringResource(R.string.model_adora2a), description = stringResource(R.string.model_genetic_note)) {
+            GridSingleSelectButtonGroup(options = listOf("NOT_SET", "CC", "CT", "TT"),
+                selectedOption = userSettings.adora2aGenotype,
+                labelFor = { if (it == "NOT_SET") "—" else it },
+                onOptionSelected = onAdora2aChange)
         }
+
     }
 }

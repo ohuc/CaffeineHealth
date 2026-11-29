@@ -36,11 +36,12 @@ data class WidgetData(
     val allEntries: List<ConsumptionEntry>,
     val settings: UserSettings,
     val premiumWidgetsAllowed: Boolean = true,
+    val sleepReferenceMg: Double = com.uc.caffeine.util.AdaptiveSleepReference.initialMg(settings.bodyWeightKg),
 ) {
     val sleepOutlook: SleepOutlook
         get() = when {
-            caffeineAtBedtimeMg < settings.sleepThresholdMg -> SleepOutlook.Clear
-            caffeineAtBedtimeMg < settings.sleepThresholdMg * 1.5 -> SleepOutlook.Caution
+            caffeineAtBedtimeMg <= sleepReferenceMg -> SleepOutlook.Clear
+            caffeineAtBedtimeMg < sleepReferenceMg * 1.5 -> SleepOutlook.Caution
             else -> SleepOutlook.Disruptive
         }
 }
@@ -48,9 +49,10 @@ data class WidgetData(
 class WidgetDataRepository(private val context: Context) {
     suspend fun load(): WidgetData {
         context.distributionServices.featureAccess.awaitReady()
-        val settings = SettingsRepository(context).settingsFlow.first().withEffectiveAccess(context.distributionServices.featureAccess)
+        val rawSettings = SettingsRepository(context).settingsFlow.first().withEffectiveAccess(context.distributionServices.featureAccess)
         val db = CaffeineDatabase.getDatabase(context)
         val entries = db.consumptionLogDao().getAllEntriesOnce()
+        val settings = com.uc.caffeine.util.HalfLifeModelSelection.resolve(rawSettings, entries, System.currentTimeMillis())
         // Larger widget sizes show more tiles; each layout takes as many of these as fit.
         val recentDrinks = db.consumptionLogDao().getRecentlyUsedDrinksOnce(limit = MAX_RECENT_DRINKS)
             .map { WidgetDrink(info = it, icon = loadDrinkIcon(it.imageName)) }
@@ -69,6 +71,8 @@ class WidgetDataRepository(private val context: Context) {
             allEntries = entries,
             settings = settings,
             premiumWidgetsAllowed = canRenderWidget("ring", context.distributionServices.featureAccess),
+            sleepReferenceMg = com.uc.caffeine.util.AdaptiveSleepReference.at(entries,
+                settings.copy(coachToleranceEnabled = settings.coachToleranceEnabled && context.distributionServices.featureAccess.canUse(com.uc.caffeine.monetization.ProFeature.Coach)), bedtimeMillis, now),
         )
     }
 

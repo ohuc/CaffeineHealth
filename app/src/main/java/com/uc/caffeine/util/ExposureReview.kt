@@ -23,7 +23,7 @@ data class ExposureReview(val hoursAbove: Double, val bedtimeMg: Double, val sle
             val observed = entries.filter { it.startedAtMillis <= now }
             val model = CaffeineExposureTolerance.timeline(observed, zone, settings.effectiveHalfLifeMinutes,
                 settings.coachToleranceSeedMg, start, maxOf(end, bedtime),
-                ExposureFeedback.decode(settings.exposureFeedback).filter { it.timeMillis <= now })
+                ExposureFeedback.decode(settings.exposureFeedback).filter { it.timeMillis <= now }, settings.bodyWeightKg)
             val sample = model.at(bedtime)
             val logged = observed.filter { it.startedAtMillis >= start }.sumOf { it.caffeineMg.toLong().coerceAtLeast(0) }
             val ceiling = settings.coachDailyCeilingMg.coerceIn(0, 400)
@@ -31,7 +31,7 @@ data class ExposureReview(val hoursAbove: Double, val bedtimeMg: Double, val sle
             val elapsed = model.day(date, zone, now)?.aboveHours ?: 0.0
             val optimistic = elapsed + model.optimisticAboveHours(now, end, remaining)
             return ExposureReview(model.day(date, zone, end)?.aboveHours ?: 0.0, sample.activeMg,
-                ExposureFeedback.sleepReference(settings.sleepThresholdMg.toDouble(), sample.referenceMg),
+                AdaptiveSleepReference.at(settings, sample),
                 logged, ceiling, optimistic, elapsed + (end - now).coerceAtLeast(0L) / 3_600_000.0)
         }
     }

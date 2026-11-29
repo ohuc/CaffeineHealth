@@ -109,6 +109,11 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
             } else {
                 val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
                 val numbers = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
+                val massNumbers = NumberFormat.getNumberInstance().apply { maximumFractionDigits = if (uiState.displayMgPerKg) 2 else 1 }
+                fun mass(value: Double) = massNumbers.format(value / uiState.graphMassDivisor)
+                val intakeLabel = if (uiState.displayMgPerKg) R.string.model_intake_mgkg else R.string.analytics_intake_value
+                val activeLabel = if (uiState.displayMgPerKg) R.string.model_active_mgkg else R.string.analytics_exposure_value
+                val toleranceLabel = if (uiState.displayMgPerKg) R.string.model_tolerance_mgkg else R.string.analytics_tolerance_value
                 fun dateLabel(point: IntakePoint): String {
                     val start = point.startDate.format(dateFormat)
                     val end = point.endDate.format(dateFormat)
@@ -119,7 +124,7 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(dateLabel(selected), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(stringResource(R.string.analytics_intake_value, numbers.format(selected.averageMg)),
+                        Text(stringResource(intakeLabel, mass(selected.averageMg)),
                             style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
 
                     }
@@ -159,7 +164,7 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                             onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
                             description = stringResource(R.string.analytics_intake_plot_description),
                             showTolerance = false, scrollState = scrollState, viewportSlots = pageSize,
-                            firstSlotOffset = offset - first, fixedAxisWidth = axisWidth,
+                            firstSlotOffset = offset - first, fixedAxisWidth = axisWidth, massDivisor = uiState.graphMassDivisor,
                         )
                         if (stacked && categories.isNotEmpty()) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -169,7 +174,7 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Box(Modifier.size(10.dp).background(colors[index],
                                             shape = androidx.compose.foundation.shape.CircleShape))
-                                        val value = numbers.format(selected.sourceAverageMg[categories[index]] ?: 0.0)
+                                        val value = mass(selected.sourceAverageMg[categories[index]] ?: 0.0)
                                         Text("$label: $value", style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
@@ -195,11 +200,11 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                             // Daily intake (mg/day) and mean active mass (mg) are different quantities.
                             Text(stringResource(R.string.analytics_exposure_title), style = MaterialTheme.typography.titleMedium)
                             selected.meanActiveMg?.let { value ->
-                                Text(stringResource(R.string.analytics_exposure_value, numbers.format(value)),
+                                Text(stringResource(activeLabel, mass(value)),
                                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             }
                             selected.toleranceMg?.let { value ->
-                                ToleranceLegend(stringResource(R.string.analytics_tolerance_value, numbers.format(value)), toleranceColor)
+                                ToleranceLegend(stringResource(toleranceLabel, mass(value)), toleranceColor)
                             }
                             IntakePlot(points = visible, selectedIndex = selectedIndex - page.first,
                                 maxMg = points.maxOf { maxOf(it.meanActiveMg ?: 0.0, it.toleranceMg ?: 0.0) },
@@ -207,7 +212,7 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                                 onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
                                 description = stringResource(R.string.analytics_exposure_title),
                                 valueOf = { it.meanActiveMg }, showTolerance = true, plotHeight = 150.dp, scrollState = scrollState,
-                                viewportSlots = pageSize, firstSlotOffset = offset - first, fixedAxisWidth = axisWidth)
+                                viewportSlots = pageSize, firstSlotOffset = offset - first, fixedAxisWidth = axisWidth, massDivisor = uiState.graphMassDivisor)
                         }
                         TextButton(onClick = { showValues = !showValues }) {
                             Text(stringResource(if (showValues) R.string.analytics_intake_hide_values else R.string.analytics_intake_show_values))
@@ -226,14 +231,14 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                                     Text(dateLabel(point), modifier = Modifier.weight(1f),
                                         style = MaterialTheme.typography.bodySmall)
                                     Column(horizontalAlignment = Alignment.End) {
-                                        Text(stringResource(R.string.analytics_intake_value, numbers.format(point.averageMg)),
+                                        Text(stringResource(intakeLabel, mass(point.averageMg)),
                                             style = MaterialTheme.typography.bodyMedium)
                                         point.aboveToleranceHours?.let { value ->
                                             Text(stringResource(R.string.analytics_above_value, numbers.format(value)),
                                                 style = MaterialTheme.typography.labelSmall, color = toleranceColor)
                                         }
                                         if (toleranceVisible) point.toleranceMg?.let { value ->
-                                            Text(stringResource(R.string.analytics_tolerance_value, numbers.format(value)),
+                                            Text(stringResource(toleranceLabel, mass(value)),
                                                 style = MaterialTheme.typography.labelSmall, color = toleranceColor)
                                         }
                                     }

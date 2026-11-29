@@ -46,7 +46,7 @@ class ExposureFeedbackTest {
         assertEquals(60.0, ExposureFeedback.sleepReference(60.0, null), 0.0)
         assertEquals(10.0, ExposureFeedback.sleepReference(10.0, 1000.0), 0.0)
         assertEquals(ExposureFeedback.sleepAnchorMg, ExposureFeedback.sleepReference(60.0, 1000.0), 1e-9)
-        assertTrue(ExposureFeedback.sleepReference(60.0, 0.0) < ExposureFeedback.sleepReference(60.0, 20.0))
+        assertEquals(ExposureFeedback.sleepReference(60.0, 0.0), ExposureFeedback.sleepReference(60.0, 20.0), 0.0)
         assertEquals(0.0, ExposureFeedback.sleepReference(0.0, 20.0), 0.0)
     }
 

@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import com.uc.caffeine.R
 import com.uc.caffeine.data.DerivedOnboardingProfile
+import com.uc.caffeine.data.OnboardingExposureDraft
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
@@ -125,24 +126,20 @@ enum class MedicationEffect {
 
 enum class Medication(
     @StringRes val labelRes: Int,
-    val halfLifeDeltaMinutes: Int,
     val effect: MedicationEffect,
 ) {
-    None(R.string.medication_none, 0, MedicationEffect.None),
-    Cimetidine(R.string.medication_cimetidine, 45, MedicationEffect.Inhibitor),
-    // Modelled through HormonalStatus.ORAL_CONTRACEPTIVES rather than a flat delta.
-    OralContraceptives(R.string.medication_oral_contraceptives, 0, MedicationEffect.Inhibitor),
-    Ciprofloxacin(R.string.medication_ciprofloxacin, 120, MedicationEffect.Inhibitor),
-    Fluvoxamine(R.string.medication_fluvoxamine, 180, MedicationEffect.Inhibitor),
-    OtherCyp1A2Inhibitor(R.string.medication_other_cyp1a2, 60, MedicationEffect.Inhibitor),
+    None(R.string.medication_none, MedicationEffect.None),
+    Cimetidine(R.string.medication_cimetidine, MedicationEffect.Inhibitor),
+    OralContraceptives(R.string.medication_oral_contraceptives, MedicationEffect.Inhibitor),
+    Ciprofloxacin(R.string.medication_ciprofloxacin, MedicationEffect.Inhibitor),
+    Fluvoxamine(R.string.medication_fluvoxamine, MedicationEffect.Inhibitor),
+    OtherCyp1A2Inhibitor(R.string.medication_other_cyp1a2, MedicationEffect.Inhibitor),
 
-    // Enzyme-inducing anticonvulsants roughly double caffeine clearance;
-    // rifampicin and phenobarbital are more moderate CYP1A2 inducers.
-    Carbamazepine(R.string.medication_carbamazepine, -120, MedicationEffect.Inducer),
-    Phenytoin(R.string.medication_phenytoin, -120, MedicationEffect.Inducer),
-    Phenobarbital(R.string.medication_phenobarbital, -60, MedicationEffect.Inducer),
-    Rifampicin(R.string.medication_rifampicin, -60, MedicationEffect.Inducer),
-    OtherCyp1A2Inducer(R.string.medication_other_cyp1a2_inducer, -60, MedicationEffect.Inducer),
+    Carbamazepine(R.string.medication_carbamazepine, MedicationEffect.Inducer),
+    Phenytoin(R.string.medication_phenytoin, MedicationEffect.Inducer),
+    Phenobarbital(R.string.medication_phenobarbital, MedicationEffect.Inducer),
+    Rifampicin(R.string.medication_rifampicin, MedicationEffect.Inducer),
+    OtherCyp1A2Inducer(R.string.medication_other_cyp1a2_inducer, MedicationEffect.Inducer),
     ;
 
     companion object {
@@ -175,10 +172,10 @@ data class OnboardingAnswers(
 
     fun isBasicInfoComplete(): Boolean = ageBucket != null
 
-    fun isSleepComplete(): Boolean = hasInsomnia != null
+    fun isSleepComplete(): Boolean = true
 
     fun isLifestyleComplete(): Boolean {
-        return smokingHabit != null && heavyAlcohol != null && heavyCaffeine != null
+        return smokingHabit != null
     }
 
     fun isMedicalComplete(): Boolean = liverDisease != null && medications.isNotEmpty()
@@ -225,6 +222,7 @@ data class OnboardingUiState(
     val legalAcknowledged: Boolean = false,
     val isSaving: Boolean = false,
     val isCelebrating: Boolean = false,
+    val exposureDraft: OnboardingExposureDraft = OnboardingExposureDraft(),
 ) {
     fun currentProfile(): DerivedOnboardingProfile? {
         return when {
@@ -242,7 +240,7 @@ data class OnboardingUiState(
             OnboardingDestination.Lifestyle -> answers.isLifestyleComplete()
             OnboardingDestination.Medical -> answers.isMedicalComplete()
             OnboardingDestination.Notifications, OnboardingDestination.PlusIntro -> true
-            OnboardingDestination.ProfileReady -> currentProfile() != null && legalAcknowledged && !isSaving
+            OnboardingDestination.ProfileReady -> currentProfile() != null && exposureDraft.isValid() && legalAcknowledged && !isSaving
         }
     }
 }

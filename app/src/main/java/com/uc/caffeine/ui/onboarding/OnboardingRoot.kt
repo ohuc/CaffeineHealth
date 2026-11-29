@@ -55,6 +55,7 @@ fun OnboardingRoot(
     onExit: (() -> Unit)? = null,
     onFinished: (() -> Unit)? = null,
     viewModel: OnboardingViewModel = viewModel(),
+    adaptiveAvailable: Boolean = true,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val backStack = rememberNavBackStack(OnboardingDestination.Intro)
@@ -250,6 +251,8 @@ fun OnboardingRoot(
                             displaySettings = displaySettings,
                             progress = progress(destination),
                             onBack = { backStack.removeLastOrNull() },
+                            onExposureDraftChanged = viewModel::updateExposureDraft,
+                            adaptiveAvailable = adaptiveAvailable,
                             onOpenLegalSheet = viewModel::showLegalSheet,
                             onDismissLegalSheet = viewModel::hideLegalSheet,
                             onLegalAcknowledgedChanged = viewModel::setLegalAcknowledged,

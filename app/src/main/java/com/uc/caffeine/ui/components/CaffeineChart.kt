@@ -294,9 +294,9 @@ fun CaffeineChart(
         spacing = TIMELINE_AXIS_SPACING_UNITS,
         userSettings = userSettings,
     )
-    val yAxisFormatter = remember {
+    val yAxisFormatter = remember(userSettings.graphMassDivisor) {
         CartesianValueFormatter { _, value, _ ->
-            if (value.roundToInt() == 0) "​" else "${value.roundToInt()}"
+            if (value == 0.0) "​" else if (userSettings.displayMgPerKg) String.format(Locale.getDefault(), "%.2f", value / userSettings.graphMassDivisor) else "${value.roundToInt()}"
         }
     }
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
@@ -322,7 +322,7 @@ fun CaffeineChart(
     }
     val thresholdDecoration = rememberThresholdLineDecoration(
         thresholdLevel = shownChartData.thresholdLevel,
-        label = stringResource(if (tolerance.isNotEmpty()) R.string.adaptive_sleep_label else R.string.analytics_sleep_threshold),
+        label = stringResource(R.string.adaptive_sleep_label),
     )
     val nowLineColor = colorScheme.onSurface.copy(alpha = 0.48f)
     val currentTimeDecoration = remember(nowLineColor) {
@@ -664,9 +664,10 @@ fun CaffeineChart(
 
         val viewedDay = currentDay.plusDays(dayOffsetFromToday)
         val viewedTolerance = shownChartData.toleranceDays[viewedDay]
-        if (tolerance.isNotEmpty()) {
+        if (tolerance.isNotEmpty() || sleepCurve.isNotEmpty() || userSettings.displayMgPerKg) {
             Column(Modifier.align(Alignment.TopStart).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                ToleranceLegend(stringResource(R.string.home_tolerance_legend), toleranceColor)
+                Text(stringResource(if (userSettings.displayMgPerKg) R.string.model_unit_mgkg else R.string.unit_mg), style = MaterialTheme.typography.labelSmall)
+                if (tolerance.isNotEmpty()) ToleranceLegend(stringResource(R.string.home_tolerance_legend), toleranceColor)
                 if (sleepCurve.isNotEmpty()) Text(stringResource(R.string.adaptive_sleep_label),
                     style = MaterialTheme.typography.labelSmall, color = SleepReferenceColor)
             }
@@ -845,8 +846,8 @@ private fun CaffeineChartStatus(
     }
     val shownLevel = point?.level ?: currentCaffeineLevel
     val statusDescription = stringResource(
-        R.string.chart_status_cd,
-        String.format(locale, "%.1f", currentCaffeineLevel),
+        if (userSettings.displayMgPerKg) R.string.model_chart_status_cd else R.string.chart_status_cd,
+        String.format(locale, if (userSettings.displayMgPerKg) "%.2f" else "%.1f", currentCaffeineLevel / userSettings.graphMassDivisor),
         sleepText,
     )
 
@@ -861,7 +862,8 @@ private fun CaffeineChartStatus(
         horizontalAlignment = Alignment.End,
     ) {
         RollingCaffeineCounter(
-            value = shownLevel,
+            value = shownLevel / userSettings.graphMassDivisor,
+            normalized = userSettings.displayMgPerKg,
             modifier = Modifier.align(Alignment.End),
         )
         Text(
@@ -909,10 +911,11 @@ private fun TimelineJumpButton(
 @Composable
 private fun RollingCaffeineCounter(
     value: Double,
+    normalized: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     // Locale.US keeps ASCII digits and a "." separator so each digit can roll independently.
-    val formattedString = String.format(Locale.US, "%.1f", value)
+    val formattedString = String.format(Locale.US, if (normalized) "%.2f" else "%.1f", value)
     val counterStyle = TextStyle(
         fontSize = 26.sp,
         fontWeight = FontWeight.Bold,
@@ -949,7 +952,7 @@ private fun RollingCaffeineCounter(
 
         Spacer(modifier = Modifier.width(4.dp))
 
-        Text(text = stringResource(R.string.unit_mg), style = counterStyle)
+        Text(text = stringResource(if (normalized) R.string.model_unit_mgkg else R.string.unit_mg), style = counterStyle)
     }
 }
 

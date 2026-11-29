@@ -4,17 +4,15 @@ import com.uc.caffeine.data.model.DEFAULT_CONSUMPTION_DURATION_MINUTES
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
-import kotlin.math.roundToInt
 
 /**
- * CYP1A2 rs762551 genotype — affects caffeine metabolism speed.
- * A/A is the "fast metabolizer" reference genotype.
+ * Optional CYP1A2 rs762551 genotype. Research context only.
  */
-enum class Cyp1a2Genotype(val label: String, val clearanceFactor: Double) {
-    NOT_SET("Not set", 1.0),
-    AA("A/A — fast metabolizer", 1.0),
-    AC("A/C — intermediate", 0.78),
-    CC("C/C — slow metabolizer", 0.63),
+enum class Cyp1a2Genotype(val label: String) {
+    NOT_SET("Not set"),
+    AA("A/A"),
+    AC("A/C"),
+    CC("C/C"),
     ;
 
     companion object {
@@ -24,13 +22,12 @@ enum class Cyp1a2Genotype(val label: String, val clearanceFactor: Double) {
 }
 
 /**
- * AHR rs2066853 genotype — affects CYP1A2 expression level.
- * G/G is the normal-expression reference genotype.
+ * Optional AHR rs2066853 genotype. Research context only.
  */
-enum class AhrGenotype(val label: String, val clearanceFactor: Double) {
-    NOT_SET("Not set", 1.0),
-    GG("G/G — normal", 1.0),
-    A_CARRIER("G/A or A/A — reduced", 0.78),
+enum class AhrGenotype(val label: String) {
+    NOT_SET("Not set"),
+    GG("G/G"),
+    A_CARRIER("G/A or A/A"),
     ;
 
     companion object {
@@ -40,15 +37,14 @@ enum class AhrGenotype(val label: String, val clearanceFactor: Double) {
 }
 
 /**
- * Hormonal status that modulates caffeine clearance.
- * Pregnancy progressively suppresses CYP1A2; oral contraceptives inhibit it.
+ * Hormonal context can affect clearance; no fixed multiplier is applied.
  */
-enum class HormonalStatus(val label: String, val clearanceFactor: Double) {
-    NONE("None", 1.0),
-    ORAL_CONTRACEPTIVES("Hormonal contraceptives", 0.48),
-    PREGNANT_FIRST("Pregnant — 1st trimester", 0.73),
-    PREGNANT_SECOND("Pregnant — 2nd trimester", 0.48),
-    PREGNANT_THIRD("Pregnant — 3rd trimester", 0.28),
+enum class HormonalStatus(val label: String) {
+    NONE("None"),
+    ORAL_CONTRACEPTIVES("Hormonal contraceptives"),
+    PREGNANT_FIRST("Pregnant — 1st trimester"),
+    PREGNANT_SECOND("Pregnant — 2nd trimester"),
+    PREGNANT_THIRD("Pregnant — 3rd trimester"),
     ;
 
     companion object {
@@ -77,16 +73,12 @@ const val MAX_RECENT_SERVINGS = 5
  */
 data class UserSettings(
     /**
-     * Caffeine half-life in minutes.
-     * Default: 300 (5 hours) - typical for most adults
-     * Range: 180-420 (3-7 hours) based on genetics and metabolism
+     * Legacy backup field. Ignored by the automatic predictive model.
      */
     val halfLifeMinutes: Int = 300,
     
     /**
-     * Threshold for safe sleep level in mg.
-     * Default: 60mg - research shows 60mg better threshold
-     * Users can adjust based on personal sensitivity
+     * Legacy backup field. Ignored by the automatic sleep reference.
      */
     val sleepThresholdMg: Int = 60,
     
@@ -213,6 +205,10 @@ data class UserSettings(
     val coachToleranceSeedMg: Int = 0,
     val exposureFeedback: String = "",
     val coachDailyCeilingMg: Int = 400,
+    val displayMgPerKg: Boolean = false,
+    val adora2aGenotype: String = "NOT_SET",
+    // Runtime-only, never persisted/exported: selected predictive parameter, not measured PK.
+    val selectedHalfLifeMinutes: Int? = null,
 
     /**
      * How many recent servings the Add screen offers as one-tap shortcuts.
@@ -240,20 +236,23 @@ data class UserSettings(
     val drinkDurationMinutes: Map<String, Int> = emptyMap(),
 ) {
     /**
-     * Combined clearance factor from optional genetic and hormonal modifiers.
-     * Values < 1.0 mean slower clearance (longer half-life).
-     */
-    val clearanceFactor: Double
-        get() = cyp1a2Genotype.clearanceFactor *
-                ahrGenotype.clearanceFactor *
-                hormonalStatus.clearanceFactor
-
-    /**
-     * Effective half-life after applying genetic and hormonal modifiers.
-     * Use this for all PK calculations instead of [halfLifeMinutes] directly.
+     * Automatic predictive hyperparameter, or the population prior until selected.
      */
     val effectiveHalfLifeMinutes: Int
-        get() = (halfLifeMinutes / clearanceFactor).roundToInt()
+        get() = selectedHalfLifeMinutes ?: 300
+
+    val bodyWeightKg: Double
+        get() = (if (profileFactors.weightUnit == "Pounds") profileFactors.weightValue / 2.2046226218
+            else profileFactors.weightValue.toDouble()).coerceIn(30.0, 220.0)
+
+    val graphMassDivisor: Double get() = if (displayMgPerKg) bodyWeightKg else 1.0
+
+    // Legacy coefficients retained for backup/source compatibility only; not used by PK.
+    val hasPkContext: Boolean get() = hormonalStatus != HormonalStatus.NONE ||
+        profileFactors.smokingHabit?.let { it != "None" } == true ||
+        profileFactors.liverDisease?.let { it != "None" } == true ||
+        profileFactors.medications.any { it != "None" }
+
 
     val effectiveSleepTimeHour: Int
         get() = if (hcSleepEnabled && hcSleepTimeHour != null) hcSleepTimeHour else sleepTimeHour

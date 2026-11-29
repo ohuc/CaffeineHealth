@@ -20,11 +20,12 @@ object CaffeineExposureTolerance {
     private const val TAU_MS = 7.0 * 24 * 60 * 60_000
     private const val HOUR_MS = 3_600_000.0
 
-    internal data class Sample(val time: Long, val activeMg: Double, val referenceMg: Double)
+    internal data class Sample(val time: Long, val activeMg: Double, val referenceMg: Double, val sleepFactor: Double = 1.0, val feedbackLearningActive: Boolean = false)
     data class Daily(val aboveHours: Double, val atOrBelowHours: Double,
         val meanActiveMg: Double, val meanReferenceMg: Double)
 
-    internal class Timeline(private val samples: List<Sample>) {
+    internal class Timeline(private val samples: List<Sample>,
+        internal val trainedState: Map<String, Any> = emptyMap()) {
         fun at(time: Long): Sample {
             val i = samples.binarySearchBy(time) { it.time }
             if (i >= 0) return samples[i]
@@ -34,7 +35,8 @@ object CaffeineExposureTolerance {
             val a = samples[next - 1]; val b = samples[next]
             val f = (time - a.time).toDouble() / (b.time - a.time)
             return Sample(time, a.activeMg + f * (b.activeMg - a.activeMg),
-                a.referenceMg + f * (b.referenceMg - a.referenceMg))
+                a.referenceMg + f * (b.referenceMg - a.referenceMg),
+                a.sleepFactor + f * (b.sleepFactor - a.sleepFactor), a.feedbackLearningActive)
         }
 
         /** Duration upper bound if extra active mass were instantly available for the whole interval. */
@@ -96,22 +98,24 @@ object CaffeineExposureTolerance {
     }
 
     private data class Cache(val entries: List<ConsumptionEntry>, val zone: ZoneId, val halfLife: Int,
-        val seed: Int, val feedback: List<ExposureFeedback>, val start: Long, val end: Long, val timeline: Timeline)
+        val seed: Int, val weightKg: Double, val feedback: List<ExposureFeedback>, val start: Long, val end: Long, val timeline: Timeline)
     private var cache: Cache? = null
 
     /** Cache immutable snapshots through the end of the last requested local day. */
     @Synchronized
     internal fun timeline(entries: List<ConsumptionEntry>, zone: ZoneId, halfLifeMinutes: Int,
-        seedMgPerDay: Int, from: Long, through: Long, feedback: List<ExposureFeedback> = emptyList()): Timeline {
+        seedMgPerDay: Int, from: Long, through: Long, feedback: List<ExposureFeedback> = emptyList(), weightKg: Double = 60.0): Timeline {
         val halfLife = halfLifeMinutes.coerceAtLeast(1)
-        val sorted = entries.sortedBy { it.startedAtMillis }
+        val sorted = entries.sortedWith(compareBy<ConsumptionEntry> { it.startedAtMillis }
+            .thenBy { it.caffeineMg }.thenBy { it.absorptionRate }.thenBy { it.durationMinutes })
         val first = sorted.firstOrNull()?.startedAtMillis
         fun midnight(t: Long) = Instant.ofEpochMilli(t).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
-        val requestedStart = midnight(minOf(from, first ?: from))
+        val observations = feedback.sortedBy { it.timeMillis }.distinctBy { it.timeMillis }
+        val requestedStart = midnight(minOf(from, first ?: from, observations.firstOrNull()?.timeMillis ?: from))
         val requestedEnd = Instant.ofEpochMilli(through).atZone(zone).toLocalDate().plusDays(1)
             .atStartOfDay(zone).toInstant().toEpochMilli()
         val compatible = cache?.takeIf { c ->
-            c.entries == sorted && c.zone == zone && c.halfLife == halfLife && c.seed == seedMgPerDay && c.feedback == feedback
+            c.entries == sorted && c.zone == zone && c.halfLife == halfLife && c.seed == seedMgPerDay && c.weightKg == weightKg && c.feedback == feedback
         }
         if (compatible != null && compatible.start <= requestedStart && compatible.end >= requestedEnd) {
             return compatible.timeline
@@ -138,26 +142,40 @@ object CaffeineExposureTolerance {
             return CaffeineCalculator.calculateCurrentLevel(active, time, halfLife)
         }
         val samples = ArrayList<Sample>()
+        val network = FeedbackSequenceModel(zone, weightKg)
+        val sleep = SleepFeedbackModel(zone, weightKg)
+        val legacy = observations.filter { it.legacy }
         var t = start
         var a = level(t)
         var baseline = seed
-        samples.add(Sample(t, a, baseline * ExposureFeedback.multiplier(feedback, t)))
+        var feedbackCursor = 0
+        fun sample(time: Long, activeMg: Double): Sample {
+            // Make an observation available only after the sample at its exact timestamp.
+            val correction = if (network.learned) 1 + network.correctionAt(time)
+                else ExposureFeedback.multiplier(legacy, time)
+            val result = Sample(time, activeMg, baseline * correction, sleep.factorAt(time), network.learned)
+            while (feedbackCursor < observations.size && observations[feedbackCursor].timeMillis <= time) {
+                val item = observations[feedbackCursor++]
+                network.observe(item, activeMg, baseline)
+                if (item.sleepStartMillis > 0) {
+                    val bedtimeMg = CaffeineCalculator.calculateCurrentLevel(sorted, item.sleepStartMillis, halfLife)
+                    sleep.observe(item, bedtimeMg)
+                }
+            }
+            return result
+        }
+        samples.add(sample(t, a))
         val adaptFrom = first?.let { midnight(it) }
-        val feedbackTimes = feedback.map { it.timeMillis }.distinct().sorted()
-        var feedbackCursor = feedbackTimes.indexOfFirst { it > start }.let { if (it < 0) feedbackTimes.size else it }
         while (t < end) {
-            // Include exact logged start times to prevent interpolating a future dose
-            // backwards into the preceding sampling interval. Keep the regular grid fixed.
             val nextGrid = t - Math.floorMod(t, STEP_MS) + STEP_MS
             val next = minOf(nextGrid, end, adaptFrom?.takeIf { it > t } ?: Long.MAX_VALUE,
                 sorted.getOrNull(cursor)?.startedAtMillis ?: Long.MAX_VALUE,
-                feedbackTimes.getOrNull(feedbackCursor) ?: Long.MAX_VALUE)
+                observations.getOrNull(feedbackCursor)?.timeMillis ?: Long.MAX_VALUE)
             val b = level(next)
             if (adaptFrom != null && t >= adaptFrom) baseline = advance(baseline, a, b, next - t)
-            samples.add(Sample(next, b, baseline * ExposureFeedback.multiplier(feedback, next)))
-            if (feedbackTimes.getOrNull(feedbackCursor) == next) feedbackCursor++
+            samples.add(sample(next, b))
             t = next; a = b
         }
-        return Timeline(samples).also { cache = Cache(sorted, zone, halfLife, seedMgPerDay, feedback.toList(), start, end, it) }
+        return Timeline(samples, linkedMapOf("effect" to network.checkpoint(), "sleep" to sleep.checkpoint())).also { cache = Cache(sorted, zone, halfLife, seedMgPerDay, weightKg, feedback.toList(), start, end, it) }
     }
 }

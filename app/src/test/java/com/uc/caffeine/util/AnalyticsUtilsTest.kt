@@ -202,8 +202,8 @@ class AnalyticsUtilsTest {
             ),
             presets = presets,
             settings = UserSettings(
-                halfLifeMinutes = 60,
-                sleepThresholdMg = 60,
+                selectedHalfLifeMinutes = 180,
+                sleepThresholdMg = 60, // legacy field ignored
                 sleepTimeHour = 23,
                 sleepTimeMinute = 0,
                 timeZoneId = "UTC", useSystemTimeZone = false,

@@ -42,6 +42,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uc.caffeine.LocalAppScaffoldPadding
 import com.uc.caffeine.R
 import com.uc.caffeine.data.ImportMode
+import com.uc.caffeine.data.BackupFormat
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.uc.caffeine.ui.components.SettingsActionRow
 import com.uc.caffeine.ui.components.SettingsPageScaffold
 import com.uc.caffeine.ui.components.rememberAppHaptics
@@ -62,7 +64,6 @@ internal fun MyDataSettingsScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val haptics = rememberAppHaptics()
-    val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
     val myDataState by viewModel.myDataState.collectAsStateWithLifecycle()
     val pendingImportJson by viewModel.pendingImportJson.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -86,22 +87,28 @@ internal fun MyDataSettingsScreen(
         }
     }
 
+    var exporting by remember { mutableStateOf(false) }
+    var exportVersion by rememberSaveable { mutableStateOf(1) }
+    var importVersion by rememberSaveable { mutableStateOf(1) }
+    val wrongFormatText = stringResource(R.string.model_backup_wrong_format)
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
+            val format = if (exportVersion == 2) BackupFormat.TRAINED_MODEL else BackupFormat.LEGACY
+            exporting = true
             coroutineScope.launch {
                 try {
-                    val json = viewModel.createBackupJson(userSettings)
+                    val json = viewModel.createBackupJson(format)
                     withContext(Dispatchers.IO) {
-                        context.contentResolver.openOutputStream(uri)?.use { stream ->
+                        requireNotNull(context.contentResolver.openOutputStream(uri)).use { stream ->
                             stream.write(json.toByteArray(Charsets.UTF_8))
                         }
                     }
                     viewModel.onExportSuccess()
                 } catch (e: Exception) {
                     viewModel.onExportError(exportFailedTemplate.format(e.message ?: unknownErrorText))
-                }
+                } finally { exporting = false }
             }
         }
     }
@@ -117,7 +124,9 @@ internal fun MyDataSettingsScreen(
                     }
                     if (json != null) {
                         withContext(Dispatchers.Main) {
-                            viewModel.prepareBackupImport(json)
+                            if (org.json.JSONObject(json).optInt("version") == importVersion) {
+                                viewModel.prepareBackupImport(json)
+                            } else viewModel.onExportError(wrongFormatText)
                         }
                     } else {
                         withContext(Dispatchers.Main) { viewModel.onExportError(couldNotReadFileText) }
@@ -148,14 +157,17 @@ internal fun MyDataSettingsScreen(
     val appPadding = LocalAppScaffoldPadding.current
     Box(modifier = Modifier.fillMaxSize()) {
         MyDataSettingsContent(
-            isWorking = myDataState is MyDataUiState.Working,
-            onExportClick = {
+            isWorking = exporting || myDataState is MyDataUiState.Working,
+            onExportClick = { format ->
                 haptics.toggle()
+                exportVersion = format.version
                 val date = LocalDate.now()
-                exportLauncher.launch("caffeine_backup_$date.json")
+                val suffix = if (format == BackupFormat.TRAINED_MODEL) "model_v2" else "legacy_v1"
+                exportLauncher.launch("caffeine_backup_${suffix}_$date.json")
             },
-            onImportClick = {
+            onImportClick = { format ->
                 haptics.toggle()
+                importVersion = format.version
                 importLauncher.launch(arrayOf("application/json", "*/*"))
             },
             onBack = onBack,
@@ -176,8 +188,8 @@ internal fun MyDataSettingsScreen(
 @Composable
 private fun MyDataSettingsContent(
     isWorking: Boolean,
-    onExportClick: () -> Unit,
-    onImportClick: () -> Unit,
+    onExportClick: (BackupFormat) -> Unit,
+    onImportClick: (BackupFormat) -> Unit,
     onBack: () -> Unit,
     cloudBackup: @Composable () -> Unit = {},
 ) {
@@ -197,24 +209,42 @@ private fun MyDataSettingsContent(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 SettingsActionRow(
                     icon = Icons.Rounded.FileUpload,
-                    title = stringResource(R.string.my_data_export_title),
+                    title = stringResource(R.string.model_backup_legacy_export),
                     summary = stringResource(R.string.my_data_export_description),
-                    onClick = onExportClick,
+                    onClick = { onExportClick(BackupFormat.LEGACY) },
                     enabled = !isWorking,
                     index = 0,
                     count = 2,
                 )
                 SettingsActionRow(
                     icon = Icons.Rounded.FileDownload,
-                    title = stringResource(R.string.my_data_import_title),
+                    title = stringResource(R.string.model_backup_legacy_import),
                     summary = stringResource(R.string.my_data_import_description),
-                    onClick = onImportClick,
+                    onClick = { onImportClick(BackupFormat.LEGACY) },
                     enabled = !isWorking,
                     index = 1,
                     count = 2,
                 )
             }
 
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsActionRow(
+                    icon = Icons.Rounded.FileUpload,
+                    title = stringResource(R.string.model_backup_export),
+                    summary = stringResource(R.string.model_backup_export_description),
+                    onClick = { onExportClick(BackupFormat.TRAINED_MODEL) },
+                    enabled = !isWorking,
+                    index = 0, count = 2,
+                )
+                SettingsActionRow(
+                    icon = Icons.Rounded.FileDownload,
+                    title = stringResource(R.string.model_backup_import),
+                    summary = stringResource(R.string.model_backup_import_description),
+                    onClick = { onImportClick(BackupFormat.TRAINED_MODEL) },
+                    enabled = !isWorking,
+                    index = 1, count = 2,
+                )
+            }
             cloudBackup()
 
             if (isWorking) {

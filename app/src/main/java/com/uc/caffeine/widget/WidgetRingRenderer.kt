@@ -101,5 +101,7 @@ internal object WidgetRingRenderer {
 }
 
 /** Fraction of the ring filled: the active level against the sleep threshold, as on Home. */
-internal fun ringProgress(currentMg: Double, thresholdMg: Int): Float =
+internal fun ringProgress(currentMg: Double, thresholdMg: Int): Float = ringProgress(currentMg, thresholdMg.toDouble())
+
+internal fun ringProgress(currentMg: Double, thresholdMg: Double): Float =
     if (thresholdMg > 0) (currentMg / thresholdMg).toFloat().coerceIn(0f, 1f) else 0f

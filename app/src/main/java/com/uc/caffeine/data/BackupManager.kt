@@ -1,13 +1,15 @@
 package com.uc.caffeine.data
 
-import com.uc.caffeine.data.dao.ConsumptionLogDao
-import com.uc.caffeine.data.dao.DrinkPresetDao
-import com.uc.caffeine.data.dao.DrinkUnitDao
+import androidx.room.withTransaction
 import com.uc.caffeine.data.model.ConsumptionEntry
 import com.uc.caffeine.data.model.DEFAULT_CONSUMPTION_DURATION_MINUTES
 import com.uc.caffeine.data.model.DrinkPreset
 import com.uc.caffeine.data.model.DrinkUnit
 import com.uc.caffeine.util.coerceReleaseMinutes
+import com.uc.caffeine.util.TrainedModelArchive
+import com.uc.caffeine.util.MAX_BACKUP_BYTES
+import java.time.ZoneId
+import kotlin.math.abs
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
@@ -15,20 +17,24 @@ import java.time.Instant
 import java.time.LocalTime
 
 enum class ImportMode { MERGE, REPLACE }
+enum class BackupFormat(val version: Int) { LEGACY(1), TRAINED_MODEL(2) }
 
 class BackupManager(
-    private val logDao: ConsumptionLogDao,
-    private val presetDao: DrinkPresetDao,
-    private val unitDao: DrinkUnitDao,
+    private val database: CaffeineDatabase,
     private val settingsRepo: SettingsRepository,
 ) {
-    suspend fun createBackup(settings: UserSettings): String {
+    private val logDao = database.consumptionLogDao()
+    private val presetDao = database.drinkPresetDao()
+    private val unitDao = database.drinkUnitDao()
+
+    suspend fun createBackup(settings: UserSettings, format: BackupFormat = BackupFormat.LEGACY): String {
         val entries = logDao.getAllEntriesOnce()
         val customPresets = presetDao.getCustomPresets()
 
         val root = JSONObject()
-        root.put("version", 1)
-        root.put("exportedAt", Instant.now().toString())
+        val now = Instant.now()
+        root.put("version", format.version)
+        root.put("exportedAt", now.toString())
 
         val logArray = JSONArray()
         for (entry in entries) {
@@ -82,6 +88,8 @@ class BackupManager(
             put("coachToleranceSeedMg", settings.coachToleranceSeedMg)
             put("exposureFeedback", settings.exposureFeedback)
             put("coachDailyCeilingMg", settings.coachDailyCeilingMg)
+            put("displayMgPerKg", settings.displayMgPerKg)
+            put("adora2aGenotype", settings.adora2aGenotype)
             put("recentServingsCount", settings.recentServingsCount)
             put("defaultDurationMinutes", settings.defaultDurationMinutes)
             put("categoryDurationMinutes", JSONObject(settings.categoryDurationMinutes.toMap()))
@@ -128,30 +136,77 @@ class BackupManager(
         }
         root.put("customDrinks", customArray)
 
-        return root.toString(2)
+        if (format == BackupFormat.TRAINED_MODEL) {
+            root.put("trainedModel", modelJson(TrainedModelArchive.capture(entries, settings, now.toEpochMilli())))
+        }
+        return root.toString(2).also {
+            if (format == BackupFormat.TRAINED_MODEL) require(it.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_BYTES) {
+                "Backup exceeds the import size limit"
+            }
+        }
     }
 
     suspend fun restoreBackup(json: String, mode: ImportMode) {
         val root = JSONObject(json)
         val version = root.optInt("version", 0)
-        require(version == 1) { "Unsupported backup version: $version" }
-
-        if (mode == ImportMode.REPLACE) {
-            logDao.deleteAll()
-            presetDao.deleteCustomPresets()
+        require(version == 1 || version == 2) { "Unsupported backup version: $version" }
+        val entries = parseEntries(root)
+        val settingsObj = root.optJSONObject("settings")
+        val imported = settingsObj?.let(::parseSettings)
+        val customs = parseCustomDrinks(root)
+        if (version == 2) {
+            require(imported != null && root.optJSONArray("consumptionLog") != null && root.optJSONArray("customDrinks") != null) { "Incomplete model backup" }
+            // Validate before deleting or changing any local records. The saved zone is used for
+            // replay, even when the receiving device currently has a different system zone.
+            val checkpoint = root.getJSONObject("trainedModel")
+            require(checkpoint.getString("algorithm") == TrainedModelArchive.ALGORITHM) { "Unsupported model algorithm" }
+            val at = checkpoint.getLong("asOfMillis")
+            require(at > 0 && at <= System.currentTimeMillis() + 24 * 3_600_000L) { "Invalid model checkpoint time" }
+            val zone = ZoneId.of(checkpoint.getString("zoneId"))
+            val expected = TrainedModelArchive.capture(entries,
+                imported.copy(useSystemTimeZone = false, timeZoneId = zone.id), at)
+            require(modelMatches(expected, checkpoint)) { "Model checkpoint does not match backup observations" }
         }
 
-        val existingKeys = if (mode == ImportMode.MERGE) {
-            logDao.getAllEntriesOnce().map { "${it.startedAtMillis}|${it.drinkName}" }.toSet()
-        } else emptySet()
+        database.withTransaction {
+            if (mode == ImportMode.REPLACE) {
+                logDao.deleteAll()
+                presetDao.deleteCustomPresets()
+            }
+            val existing = if (mode == ImportMode.MERGE) logDao.getAllEntriesOnce() else emptyList()
+            fun key(entry: ConsumptionEntry) = entry.startedAtMillis to entry.drinkName
+            val remaining = existing.groupingBy(::key).eachCount().toMutableMap()
+            for (entry in entries) {
+                val count = remaining[key(entry)] ?: 0
+                if (count > 0) {
+                    // Legacy merge keeps its existing behavior. Model backups preserve the
+                    // multiplicity of same-time drinks without duplicating edited local rows.
+                    if (version == 2) remaining[key(entry)] = count - 1
+                    continue
+                }
+                logDao.logDrink(entry)
+            }
+            val existingCustomIds = if (mode == ImportMode.MERGE) presetDao.getCustomPresets().map { it.itemId }.toSet() else emptySet()
+            for ((preset, units) in customs) {
+                if (preset.itemId in existingCustomIds) continue
+                val drinkId = presetDao.insertAndGetId(preset).toInt()
+                for (unit in units) unitDao.insert(unit.copy(drinkId = drinkId))
+            }
+        }
+        if (imported != null && settingsObj != null) {
+            settingsRepo.importSettings(imported, mergeExposureFeedback = mode == ImportMode.MERGE,
+                hasDailyCeiling = settingsObj.has("coachDailyCeilingMg"),
+                hasDisplayUnit = settingsObj.has("displayMgPerKg"), hasAdora2a = settingsObj.has("adora2aGenotype"))
+        }
+        // Predictions are rebuilt by deterministic replay from the restored history. In merge
+        // mode this deliberately learns from both histories instead of overwriting local weights.
+    }
 
+    private fun parseEntries(root: JSONObject): List<ConsumptionEntry> {
         val logArray = root.optJSONArray("consumptionLog") ?: JSONArray()
-        for (i in 0 until logArray.length()) {
+        return (0 until logArray.length()).map { i ->
             val obj = logArray.getJSONObject(i)
-            val key = "${obj.getLong("startedAtMillis")}|${obj.getString("drinkName")}"
-            if (key in existingKeys) continue
-            logDao.logDrink(
-                ConsumptionEntry(
+            ConsumptionEntry(
                     drinkName = obj.getString("drinkName"),
                     caffeineMg = obj.getInt("caffeineMg"),
                     emoji = obj.optString("emoji", "☕"),
@@ -165,81 +220,76 @@ class BackupManager(
                     durationMinutes = obj.optInt("durationMinutes", 10),
                     healthConnectRecordId = obj.optString("healthConnectRecordId").takeIf { it.isNotEmpty() },
                 )
-            )
         }
+    }
 
-        val settingsObj = root.optJSONObject("settings")
-        if (settingsObj != null) {
-            val pf = ProfileFactors(
-                ageBucket = settingsObj.optString("profileAgeBucket").takeIf { it.isNotEmpty() },
-                weightValue = settingsObj.optInt("profileWeightValue", 60),
-                weightUnit = settingsObj.optString("profileWeightUnit", "Kilograms"),
-                hasInsomnia = if (settingsObj.has("profileHasInsomnia")) settingsObj.getBoolean("profileHasInsomnia") else null,
-                smokingHabit = settingsObj.optString("profileSmokingHabit").takeIf { it.isNotEmpty() },
-                heavyAlcohol = if (settingsObj.has("profileHeavyAlcohol")) settingsObj.getBoolean("profileHeavyAlcohol") else null,
-                heavyCaffeine = if (settingsObj.has("profileHeavyCaffeine")) settingsObj.getBoolean("profileHeavyCaffeine") else null,
-                liverDisease = settingsObj.optString("profileLiverDisease").takeIf { it.isNotEmpty() },
-                medications = settingsObj.optJSONArray("profileMedications")?.let { arr ->
-                    (0 until arr.length()).map { arr.getString(it) }.toSet()
-                } ?: emptySet(),
-            )
-            val imported = UserSettings(
-                halfLifeMinutes = settingsObj.optInt("halfLifeMinutes", 300),
-                sleepThresholdMg = settingsObj.optInt("sleepThresholdMg", 60),
-                absorptionRateMinutes = settingsObj.optInt("absorptionRateMinutes", 45),
-                sleepTimeHour = settingsObj.optInt("sleepTimeHour", 23),
-                sleepTimeMinute = settingsObj.optInt("sleepTimeMinute", 0),
-                themeMode = ThemeMode.fromStorage(settingsObj.optString("themeMode")),
-                useDynamicColor = settingsObj.optBoolean("useDynamicColor", true),
-                expressiveBlur = settingsObj.optBoolean("expressiveBlur", true),
-                stickyHomeChart = settingsObj.optBoolean("stickyHomeChart", false),
-                use24HourClock = settingsObj.optBoolean("use24HourClock", false),
-                dateFormat = AppDateFormat.fromStorage(settingsObj.optString("dateFormat")),
-                useSystemTimeZone = settingsObj.optBoolean("useSystemTimeZone", true),
-                timeZoneId = settingsObj.optString("timeZoneId").ifEmpty { java.time.ZoneId.systemDefault().id },
-                cyp1a2Genotype = Cyp1a2Genotype.fromStorage(settingsObj.optString("cyp1a2Genotype")),
-                ahrGenotype = AhrGenotype.fromStorage(settingsObj.optString("ahrGenotype")),
-                hormonalStatus = HormonalStatus.fromStorage(settingsObj.optString("hormonalStatus")),
-                hcSleepMode = HcSleepMode.fromStorage(settingsObj.optString("hcSleepMode")),
-                profileFactors = pf,
-                caffeineCoachEnabled = settingsObj.optBoolean("caffeineCoachEnabled", true),
-                coachToleranceEnabled = settingsObj.optBoolean("coachToleranceEnabled", false),
-                coachToleranceSeedMg = settingsObj.optInt("coachToleranceSeedMg", 0),
-                exposureFeedback = settingsObj.optString("exposureFeedback", ""),
-                coachDailyCeilingMg = settingsObj.optInt("coachDailyCeilingMg", 400).coerceIn(0, 400),
-                recentServingsCount = settingsObj.optInt("recentServingsCount", DEFAULT_RECENT_SERVINGS),
-                defaultDurationMinutes = settingsObj.optInt(
-                    "defaultDurationMinutes",
-                    DEFAULT_CONSUMPTION_DURATION_MINUTES,
-                ),
-                categoryDurationMinutes = settingsObj.optJSONObject("categoryDurationMinutes").toDurationMap(),
-                drinkDurationMinutes = settingsObj.optJSONObject("drinkDurationMinutes").toDurationMap(),
-                weeklySleepRotaEnabled = settingsObj.optBoolean("weeklySleepRotaEnabled", false),
-                weeklySleepRota = settingsObj.optJSONObject("weeklySleepRota")?.let { obj ->
-                    buildMap {
-                        obj.keys().forEach { key ->
-                            val day = runCatching { DayOfWeek.valueOf(key) }.getOrNull() ?: return@forEach
-                            val parts = obj.optString(key).split(":", limit = 2)
-                            val hour = parts.getOrNull(0)?.toIntOrNull()?.takeIf { it in 0..23 } ?: return@forEach
-                            val minute = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 0..59 } ?: return@forEach
-                            put(day, LocalTime.of(hour, minute))
-                        }
+    private fun parseSettings(settingsObj: JSONObject): UserSettings {
+        val pf = ProfileFactors(
+            ageBucket = settingsObj.optString("profileAgeBucket").takeIf { it.isNotEmpty() },
+            weightValue = settingsObj.optInt("profileWeightValue", 60),
+            weightUnit = settingsObj.optString("profileWeightUnit", "Kilograms"),
+            hasInsomnia = if (settingsObj.has("profileHasInsomnia")) settingsObj.getBoolean("profileHasInsomnia") else null,
+            smokingHabit = settingsObj.optString("profileSmokingHabit").takeIf { it.isNotEmpty() },
+            heavyAlcohol = if (settingsObj.has("profileHeavyAlcohol")) settingsObj.getBoolean("profileHeavyAlcohol") else null,
+            heavyCaffeine = if (settingsObj.has("profileHeavyCaffeine")) settingsObj.getBoolean("profileHeavyCaffeine") else null,
+            liverDisease = settingsObj.optString("profileLiverDisease").takeIf { it.isNotEmpty() },
+            medications = settingsObj.optJSONArray("profileMedications")?.let { arr ->
+                (0 until arr.length()).map { arr.getString(it) }.toSet()
+            } ?: emptySet(),
+        )
+        return UserSettings(
+            halfLifeMinutes = settingsObj.optInt("halfLifeMinutes", 300),
+            sleepThresholdMg = settingsObj.optInt("sleepThresholdMg", 60),
+            absorptionRateMinutes = settingsObj.optInt("absorptionRateMinutes", 45),
+            sleepTimeHour = settingsObj.optInt("sleepTimeHour", 23),
+            sleepTimeMinute = settingsObj.optInt("sleepTimeMinute", 0),
+            themeMode = ThemeMode.fromStorage(settingsObj.optString("themeMode")),
+            useDynamicColor = settingsObj.optBoolean("useDynamicColor", true),
+            expressiveBlur = settingsObj.optBoolean("expressiveBlur", true),
+            stickyHomeChart = settingsObj.optBoolean("stickyHomeChart", false),
+            use24HourClock = settingsObj.optBoolean("use24HourClock", false),
+            dateFormat = AppDateFormat.fromStorage(settingsObj.optString("dateFormat")),
+            useSystemTimeZone = settingsObj.optBoolean("useSystemTimeZone", true),
+            timeZoneId = settingsObj.optString("timeZoneId").ifEmpty { java.time.ZoneId.systemDefault().id },
+            cyp1a2Genotype = Cyp1a2Genotype.fromStorage(settingsObj.optString("cyp1a2Genotype")),
+            ahrGenotype = AhrGenotype.fromStorage(settingsObj.optString("ahrGenotype")),
+            hormonalStatus = HormonalStatus.fromStorage(settingsObj.optString("hormonalStatus")),
+            hcSleepMode = HcSleepMode.fromStorage(settingsObj.optString("hcSleepMode")),
+            profileFactors = pf,
+            caffeineCoachEnabled = settingsObj.optBoolean("caffeineCoachEnabled", true),
+            coachToleranceEnabled = settingsObj.optBoolean("coachToleranceEnabled", false),
+            coachToleranceSeedMg = settingsObj.optInt("coachToleranceSeedMg", 0),
+            exposureFeedback = settingsObj.optString("exposureFeedback", ""),
+            displayMgPerKg = settingsObj.optBoolean("displayMgPerKg", false),
+            adora2aGenotype = settingsObj.optString("adora2aGenotype", "NOT_SET"),
+            coachDailyCeilingMg = settingsObj.optInt("coachDailyCeilingMg", 400).coerceIn(0, 400),
+            recentServingsCount = settingsObj.optInt("recentServingsCount", DEFAULT_RECENT_SERVINGS),
+            defaultDurationMinutes = settingsObj.optInt(
+                "defaultDurationMinutes",
+                DEFAULT_CONSUMPTION_DURATION_MINUTES,
+            ),
+            categoryDurationMinutes = settingsObj.optJSONObject("categoryDurationMinutes").toDurationMap(),
+            drinkDurationMinutes = settingsObj.optJSONObject("drinkDurationMinutes").toDurationMap(),
+            weeklySleepRotaEnabled = settingsObj.optBoolean("weeklySleepRotaEnabled", false),
+            weeklySleepRota = settingsObj.optJSONObject("weeklySleepRota")?.let { obj ->
+                buildMap {
+                    obj.keys().forEach { key ->
+                        val day = runCatching { DayOfWeek.valueOf(key) }.getOrNull() ?: return@forEach
+                        val parts = obj.optString(key).split(":", limit = 2)
+                        val hour = parts.getOrNull(0)?.toIntOrNull()?.takeIf { it in 0..23 } ?: return@forEach
+                        val minute = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 0..59 } ?: return@forEach
+                        put(day, LocalTime.of(hour, minute))
                     }
-                } ?: emptyMap(),
-            )
-            settingsRepo.importSettings(imported, mergeExposureFeedback = mode == ImportMode.MERGE,
-                hasDailyCeiling = settingsObj.has("coachDailyCeilingMg"))
-        }
+                }
+            } ?: emptyMap(),
+        )
+    }
 
-        val existingCustomIds = if (mode == ImportMode.MERGE) {
-            presetDao.getCustomPresets().map { it.itemId }.toSet()
-        } else emptySet()
-
+    private fun parseCustomDrinks(root: JSONObject): List<Pair<DrinkPreset, List<DrinkUnit>>> {
         val customArray = root.optJSONArray("customDrinks") ?: JSONArray()
-        for (i in 0 until customArray.length()) {
+        return (0 until customArray.length()).map { i ->
             val obj = customArray.getJSONObject(i)
             val itemId = obj.optString("itemId", "")
-            if (itemId in existingCustomIds) continue
             val preset = DrinkPreset(
                 itemId = itemId,
                 name = obj.getString("name"),
@@ -257,21 +307,19 @@ class BackupManager(
                 releaseMinutes = obj.optInt("releaseMinutes", 0).takeIf { it > 0 }
                     ?.let(::coerceReleaseMinutes),
             )
-            val drinkId = presetDao.insertAndGetId(preset).toInt()
             val unitsArray = obj.optJSONArray("units") ?: JSONArray()
-            for (j in 0 until unitsArray.length()) {
+            val units = (0 until unitsArray.length()).map { j ->
                 val u = unitsArray.getJSONObject(j)
-                unitDao.insert(
-                    DrinkUnit(
-                        drinkId = drinkId,
+                DrinkUnit(
+                        drinkId = 0,
                         unitKey = u.getString("unitKey"),
                         caffeineMg = u.getDouble("caffeineMg"),
                         milliliters = if (u.isNull("milliliters")) null else u.optDouble("milliliters"),
                         grams = if (u.isNull("grams")) null else u.optDouble("grams"),
                         isDefault = u.optBoolean("isDefault", false),
-                    )
                 )
             }
+            preset to units
         }
     }
 }
@@ -284,4 +332,23 @@ private fun JSONObject?.toDurationMap(): Map<String, Int> {
             put(key, minutes)
         }
     }
+}
+
+/** JSON objects have no meaningful key order. All checkpoint fields must match the replay. */
+private fun modelJson(value: Any): Any = when (value) {
+    is Map<*, *> -> JSONObject().apply { value.forEach { (k, v) -> put(k as String, modelJson(requireNotNull(v))) } }
+    is List<*> -> JSONArray().apply { value.forEach { put(modelJson(requireNotNull(it))) } }
+    else -> value
+}
+
+internal fun modelMatches(expected: Any, actual: Any?): Boolean = when (expected) {
+    is Map<*, *> -> actual is JSONObject && actual.length() == expected.size && expected.all { (key, value) ->
+        value != null && modelMatches(value, actual.opt(key as String))
+    }
+    is List<*> -> actual is JSONArray && actual.length() == expected.size && expected.indices.all { i ->
+        expected[i]?.let { modelMatches(it, actual.opt(i)) } ?: false
+    }
+    is Double -> actual is Number && actual.toDouble().isFinite() && abs(expected - actual.toDouble()) <= 1e-9 * maxOf(1.0, abs(expected))
+    is Number -> actual is Number && actual.toLong() == expected.toLong() && actual.toDouble() == expected.toDouble()
+    else -> expected == actual
 }

@@ -872,12 +872,13 @@ private fun DeleteLoggedEntryDialog(
 private fun SleepForecastCard(
     caffeineAtBedtimeMg: Double,
     userSettings: UserSettings,
+    sleepReferenceMg: Double,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val (containerColor, contentColor) = when {
-        caffeineAtBedtimeMg < userSettings.sleepThresholdMg ->
+        caffeineAtBedtimeMg <= sleepReferenceMg ->
             colorScheme.primaryContainer to colorScheme.onPrimaryContainer
-        caffeineAtBedtimeMg < userSettings.sleepThresholdMg * 1.5 ->
+        caffeineAtBedtimeMg < sleepReferenceMg * 1.5 ->
             colorScheme.tertiaryContainer to colorScheme.onTertiaryContainer
         else -> colorScheme.errorContainer to colorScheme.onErrorContainer
     }
@@ -897,8 +898,8 @@ private fun SleepForecastCard(
         ) {
             Icon(
                 imageVector = when {
-                    caffeineAtBedtimeMg < userSettings.sleepThresholdMg -> Icons.Default.CheckCircle
-                    caffeineAtBedtimeMg < userSettings.sleepThresholdMg * 1.5 -> Icons.Default.Warning
+                    caffeineAtBedtimeMg <= sleepReferenceMg -> Icons.Default.CheckCircle
+                    caffeineAtBedtimeMg < sleepReferenceMg * 1.5 -> Icons.Default.Warning
                     else -> Icons.Default.Cancel
                 },
                 contentDescription = null,
@@ -913,9 +914,9 @@ private fun SleepForecastCard(
                 )
                 Text(
                     text = when {
-                        caffeineAtBedtimeMg < userSettings.sleepThresholdMg ->
+                        caffeineAtBedtimeMg <= sleepReferenceMg ->
                             stringResource(R.string.sleep_forecast_safe, formatBedtime(userSettings))
-                        caffeineAtBedtimeMg < userSettings.sleepThresholdMg * 1.5 ->
+                        caffeineAtBedtimeMg < sleepReferenceMg * 1.5 ->
                             stringResource(R.string.sleep_forecast_may_affect, caffeineAtBedtimeMg.toInt())
                         else ->
                             stringResource(R.string.sleep_forecast_disruption, caffeineAtBedtimeMg.toInt())

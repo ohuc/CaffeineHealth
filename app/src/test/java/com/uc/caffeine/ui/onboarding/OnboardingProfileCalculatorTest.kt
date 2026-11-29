@@ -8,7 +8,7 @@ import org.junit.Test
 class OnboardingProfileCalculatorTest {
 
     @Test
-    fun calculateProfile_usesMetricWeightAndLifestyleAdjustments() {
+    fun calculateProfile_doesNotApplyArbitraryLifestyleCoefficients() {
         val profile = OnboardingProfileCalculator.calculateProfile(
             OnboardingAnswers(
                 ageBucket = AgeBucket.Under65,
@@ -24,14 +24,14 @@ class OnboardingProfileCalculatorTest {
             ),
         )
 
-        assertEquals(285, profile.halfLifeMinutes)
-        assertEquals(83, profile.sleepThresholdMg)
+        assertEquals(300, profile.halfLifeMinutes)
+        assertEquals(32, profile.sleepThresholdMg)
         assertEquals(22, profile.sleepTimeHour)
         assertEquals(45, profile.sleepTimeMinute)
     }
 
     @Test
-    fun calculateProfile_convertsImperialWeightAndAppliesAgeAndSleepSensitivity() {
+    fun calculateProfile_ignoresObsoleteAgeAndSleepCoefficients() {
         val profile = OnboardingProfileCalculator.calculateProfile(
             OnboardingAnswers(
                 ageBucket = AgeBucket.Over65,
@@ -47,12 +47,12 @@ class OnboardingProfileCalculatorTest {
             ),
         )
 
-        assertEquals(360, profile.halfLifeMinutes)
-        assertEquals(55, profile.sleepThresholdMg)
+        assertEquals(300, profile.halfLifeMinutes)
+        assertEquals(32, profile.sleepThresholdMg)
     }
 
     @Test
-    fun calculateProfile_usesLargestMedicationAdjustmentOnly() {
+    fun calculateProfile_doesNotInferHalfLifeFromMedication() {
         val profile = OnboardingProfileCalculator.calculateProfile(
             OnboardingAnswers(
                 ageBucket = AgeBucket.Under65,
@@ -72,12 +72,12 @@ class OnboardingProfileCalculatorTest {
             ),
         )
 
-        assertEquals(480, profile.halfLifeMinutes)
-        assertEquals(60, profile.sleepThresholdMg)
+        assertEquals(300, profile.halfLifeMinutes)
+        assertEquals(32, profile.sleepThresholdMg)
     }
 
     @Test
-    fun calculateProfile_clampsHalfLifeAndThresholdToSafeBounds() {
+    fun calculateProfile_doesNotInventSafeBounds() {
         val profile = OnboardingProfileCalculator.calculateProfile(
             OnboardingAnswers(
                 ageBucket = AgeBucket.Over65,
@@ -93,8 +93,8 @@ class OnboardingProfileCalculatorTest {
             ),
         )
 
-        assertEquals(600, profile.halfLifeMinutes)
-        assertEquals(20, profile.sleepThresholdMg)
+        assertEquals(300, profile.halfLifeMinutes)
+        assertEquals(32, profile.sleepThresholdMg)
     }
 
     @Test
@@ -117,16 +117,16 @@ class OnboardingProfileCalculatorTest {
     }
 
     @Test
-    fun calculateProfile_inducerShortensHalfLife() {
+    fun calculateProfile_inducerDoesNotAssignHalfLife() {
         val profile = OnboardingProfileCalculator.calculateProfile(
             baselineAnswers(medications = setOf(Medication.Rifampicin)),
         )
 
-        assertEquals(240, profile.halfLifeMinutes)
+        assertEquals(300, profile.halfLifeMinutes)
     }
 
     @Test
-    fun calculateProfile_usesLargestInducerAdjustmentOnly() {
+    fun calculateProfile_multipleInducersDoNotAssignHalfLife() {
         val profile = OnboardingProfileCalculator.calculateProfile(
             baselineAnswers(
                 medications = setOf(
@@ -137,11 +137,11 @@ class OnboardingProfileCalculatorTest {
             ),
         )
 
-        assertEquals(180, profile.halfLifeMinutes)
+        assertEquals(300, profile.halfLifeMinutes)
     }
 
     @Test
-    fun calculateProfile_combinesStrongestInhibitorAndStrongestInducer() {
+    fun calculateProfile_doesNotCombineFixedCoefficients() {
         val profile = OnboardingProfileCalculator.calculateProfile(
             baselineAnswers(
                 medications = setOf(
@@ -152,19 +152,7 @@ class OnboardingProfileCalculatorTest {
             ),
         )
 
-        // 300 base + 180 (fluvoxamine) − 60 (rifampicin)
-        assertEquals(420, profile.halfLifeMinutes)
-    }
-
-    @Test
-    fun medicationEffects_signMatchesDirection() {
-        Medication.entries.forEach { medication ->
-            when (medication.effect) {
-                MedicationEffect.None -> assertEquals(0, medication.halfLifeDeltaMinutes)
-                MedicationEffect.Inhibitor -> assertTrue(medication.halfLifeDeltaMinutes >= 0)
-                MedicationEffect.Inducer -> assertTrue(medication.halfLifeDeltaMinutes < 0)
-            }
-        }
+        assertEquals(300, profile.halfLifeMinutes)
     }
 
     private fun baselineAnswers(medications: Set<Medication>) = OnboardingAnswers(
