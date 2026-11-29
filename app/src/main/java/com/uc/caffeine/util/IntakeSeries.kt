@@ -8,7 +8,9 @@ import java.time.temporal.TemporalAdjusters
 data class DailyCaffeineIntake(
     val date: LocalDate,
     val sourceMg: Map<String, Double>,
-    val toleranceMgPerDay: Double? = null,
+    val toleranceMg: Double? = null,
+    val aboveToleranceHours: Double? = null,
+    val meanActiveMg: Double? = null,
 )
 
 internal enum class IntakeAggregation { DAY, WEEK, MONTH }
@@ -18,7 +20,9 @@ internal data class IntakePoint(
     val endDate: LocalDate,
     val loggedDays: Int,
     val sourceAverageMg: Map<String, Double>,
-    val toleranceMgPerDay: Double? = null,
+    val toleranceMg: Double? = null,
+    val aboveToleranceHours: Double? = null,
+    val meanActiveMg: Double? = null,
 ) {
     val averageMg: Double get() = sourceAverageMg.values.sum()
 }
@@ -44,8 +48,9 @@ internal fun buildIntakeSeries(
         endDate = bucket.last().date,
         loggedDays = loggedDays,
         sourceAverageMg = totals.mapValues { it.value / bucket.size },
-        toleranceMgPerDay = bucket.mapNotNull { it.toleranceMgPerDay }
-            .takeIf { it.isNotEmpty() }?.average(),
+        toleranceMg = bucket.mapNotNull { it.toleranceMg }.takeIf { it.isNotEmpty() }?.average(),
+        aboveToleranceHours = bucket.mapNotNull { it.aboveToleranceHours }.takeIf { it.isNotEmpty() }?.average(),
+        meanActiveMg = bucket.mapNotNull { it.meanActiveMg }.takeIf { it.isNotEmpty() }?.average(),
     )
 }
 

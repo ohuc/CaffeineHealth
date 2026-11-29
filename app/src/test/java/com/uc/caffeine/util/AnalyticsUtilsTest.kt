@@ -277,13 +277,22 @@ class AnalyticsUtilsTest {
         val settings = UserSettings(timeZoneId = "UTC", useSystemTimeZone = false,
             coachToleranceEnabled = true, coachToleranceSeedMg = 100)
         val now = Instant.parse("2026-04-09T12:00:00Z").toEpochMilli()
-        val expected = CaffeineTolerance.toleranceMgPerDay(entries, now, java.time.ZoneId.of("UTC"), 100)
+        val zone = java.time.ZoneId.of("UTC")
+        val date = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val expected = CaffeineExposureTolerance.timeline(entries, zone, settings.effectiveHalfLifeMinutes, 100,
+            date.atStartOfDay(zone).toInstant().toEpochMilli(), now).day(date, zone, now)!!
         val state = buildAnalyticsUiState(entries, emptyList(), settings, AnalyticsRange.TODAY, now, includeTolerance = true)
-        assertEquals(expected, state.dailyIntake.single().toleranceMgPerDay!!, 1e-10)
+        assertEquals(expected.meanReferenceMg, state.dailyIntake.single().toleranceMg!!, 1e-10)
+        assertEquals(expected.aboveHours, state.dailyIntake.single().aboveToleranceHours!!, 1e-10)
+        assertEquals(expected.meanActiveMg, state.dailyIntake.single().meanActiveMg!!, 1e-10)
+        val home = ChartDataGenerator.generateChartData(entries, settings, now, includeTolerance = true)
+        assertEquals(expected.aboveHours, home.toleranceDays.getValue(date).aboveHours, 1e-9)
+        assertEquals(home.dataPoints.size, home.toleranceMg.size)
+        assertTrue(ChartDataGenerator.generateChartData(entries, settings, now).toleranceMg.isEmpty())
         assertEquals(900.0, state.dailyIntake.single().sourceMg.values.sum(), 0.0)
-        assertEquals(null, buildAnalyticsUiState(entries, emptyList(), settings, AnalyticsRange.TODAY, now).dailyIntake.single().toleranceMgPerDay)
+        assertEquals(null, buildAnalyticsUiState(entries, emptyList(), settings, AnalyticsRange.TODAY, now).dailyIntake.single().toleranceMg)
         assertEquals(null, buildAnalyticsUiState(entries, emptyList(), settings.copy(coachToleranceEnabled = false),
-            AnalyticsRange.TODAY, now, includeTolerance = true).dailyIntake.single().toleranceMgPerDay)
+            AnalyticsRange.TODAY, now, includeTolerance = true).dailyIntake.single().toleranceMg)
     }
 
     @Test

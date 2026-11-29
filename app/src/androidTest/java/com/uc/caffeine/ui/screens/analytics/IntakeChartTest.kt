@@ -7,11 +7,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.uc.caffeine.ui.components.HomeToleranceChart
 import com.uc.caffeine.ui.theme.CaffeineTheme
 import com.uc.caffeine.util.AnalyticsUiState
 import com.uc.caffeine.util.DailyCaffeineIntake
@@ -25,8 +23,8 @@ class IntakeChartTest {
 
     private val firstDay = LocalDate.parse("2026-04-06")
     private val days = listOf(
-        DailyCaffeineIntake(firstDay, mapOf("coffee" to 100.0), 120.0),
-        DailyCaffeineIntake(firstDay.plusDays(1), emptyMap(), 115.0),
+        DailyCaffeineIntake(firstDay, mapOf("coffee" to 100.0), 120.0, 5.0, 110.0),
+        DailyCaffeineIntake(firstDay.plusDays(1), emptyMap(), 115.0, 2.0, 60.0),
     )
 
     @Test
@@ -40,18 +38,10 @@ class IntakeChartTest {
         }
         composeRule.onNodeWithText("Day").performScrollTo().performClick()
         composeRule.onNodeWithText("0 mg/day").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Tolerance: 115 mg/day").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Estimated tolerance").performScrollTo().performClick()
-        composeRule.onNodeWithText("Tolerance: 115 mg/day").assertDoesNotExist()
+        composeRule.onNodeWithText("Tolerance estimate: 115 mg").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Show exposure and tolerance").performScrollTo().performClick()
+        composeRule.onNodeWithText("Tolerance estimate: 115 mg").assertDoesNotExist()
+        composeRule.onNodeWithText("2 h/day above").performScrollTo().assertIsDisplayed()
     }
 
-    @Test
-    fun homeToleranceShowsLatestDateAndCanSelectPreviousDate() {
-        composeRule.setContent {
-            CaffeineTheme(dynamicColor = false) { HomeToleranceChart(days) }
-        }
-        composeRule.onNodeWithText("115 mg/day").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Earlier").performClick()
-        composeRule.onNodeWithText("120 mg/day").assertIsDisplayed()
-    }
 }

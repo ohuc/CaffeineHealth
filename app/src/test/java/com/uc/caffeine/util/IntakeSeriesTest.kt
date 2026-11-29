@@ -84,16 +84,18 @@ class IntakeSeriesTest {
     @Test
     fun toleranceIsAveragedSeparatelyFromIntakeIncludingZeroLogDays() {
         val days = listOf(
-            day("2026-04-06", "coffee" to 180.0).copy(toleranceMgPerDay = 100.0),
-            day("2026-04-07").copy(toleranceMgPerDay = 120.0),
-            day("2026-04-08").copy(toleranceMgPerDay = 80.0),
+            day("2026-04-06", "coffee" to 180.0).copy(toleranceMg = 100.0, aboveToleranceHours = 12.0, meanActiveMg = 90.0),
+            day("2026-04-07").copy(toleranceMg = 120.0, aboveToleranceHours = 3.0, meanActiveMg = 60.0),
+            day("2026-04-08").copy(toleranceMg = 80.0, aboveToleranceHours = 0.0, meanActiveMg = 30.0),
         )
         for (aggregation in listOf(IntakeAggregation.WEEK, IntakeAggregation.MONTH)) {
             val point = buildIntakeSeries(days, aggregation).single()
             assertEquals(60.0, point.averageMg, 1e-9)
-            assertEquals(100.0, point.toleranceMgPerDay!!, 1e-9)
+            assertEquals(100.0, point.toleranceMg!!, 1e-9)
+            assertEquals(5.0, point.aboveToleranceHours!!, 1e-9)
+            assertEquals(60.0, point.meanActiveMg!!, 1e-9)
         }
-        assertEquals(null, buildIntakeSeries(listOf(day("2026-04-07")), IntakeAggregation.DAY).single().toleranceMgPerDay)
+        assertEquals(null, buildIntakeSeries(listOf(day("2026-04-07")), IntakeAggregation.DAY).single().toleranceMg)
     }
 
     @Test

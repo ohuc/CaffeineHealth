@@ -98,7 +98,6 @@ import com.uc.caffeine.data.UserSettings
 import com.uc.caffeine.data.model.ConsumptionEntry
 import com.uc.caffeine.data.model.DrinkUnit
 import com.uc.caffeine.ui.components.CaffeineChart
-import com.uc.caffeine.ui.components.HomeToleranceChart
 import com.uc.caffeine.ui.components.CaffeineCircularView
 import com.uc.caffeine.ui.components.CaffeineCoachChip
 import com.uc.caffeine.ui.components.CaffeineCoachSheet
@@ -195,8 +194,6 @@ fun HomeScreen(
     val liveNowMillis by viewModel.liveCurrentTimeMillis.collectAsStateWithLifecycle()
     val bedtimeForecast by viewModel.caffeineAtBedtime.collectAsStateWithLifecycle()
     val chartData by viewModel.chartData.collectAsStateWithLifecycle()
-    val toleranceHistory by viewModel.homeToleranceHistory.collectAsStateWithLifecycle()
-    var showHomeTolerance by rememberSaveable { mutableStateOf(false) }
     val isConsumptionEntriesLoading by viewModel.isConsumptionEntriesLoading.collectAsStateWithLifecycle()
     val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
     val groupedConsumptionEntries by viewModel.groupedConsumptionEntries.collectAsStateWithLifecycle()
@@ -273,7 +270,7 @@ fun HomeScreen(
         }
     }
 
-    val homeToleranceAvailable = coachAllowed && userSettings.coachToleranceEnabled && toleranceHistory.isNotEmpty()
+    val homeToleranceAvailable = coachAllowed && userSettings.coachToleranceEnabled && chartData.toleranceMg.isNotEmpty()
     val chartHeight = (if (homeToleranceAvailable && userSettings.homeViewMode == HomeViewMode.GRAPH) 348.dp else 300.dp) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
     // The chart card's height comes from the caller: fixed in the phone list, filling the pane
     // in a side-by-side or tabletop layout.
@@ -300,17 +297,7 @@ fun HomeScreen(
                     ) { viewMode ->
                         when (viewMode) {
                             HomeViewMode.GRAPH -> Column(Modifier.fillMaxSize()) {
-                                if (homeToleranceAvailable) {
-                                    AdaptiveConnectedButtonGroup(itemCount = 2, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { index, shapes ->
-                                        ToggleButton(checked = showHomeTolerance == (index == 1), shapes = shapes,
-                                            onCheckedChange = { if (it) { haptics.toggle(); showHomeTolerance = index == 1 } }) {
-                                            Text(stringResource(if (index == 0) R.string.home_active_caffeine_chart else R.string.home_tolerance_chart))
-                                        }
-                                    }
-                                }
-                                if (homeToleranceAvailable && showHomeTolerance) {
-                                    HomeToleranceChart(toleranceHistory, Modifier.weight(1f))
-                                } else CaffeineChart(
+                                CaffeineChart(
                                     chartData = chartData,
                                     modelProducer = viewModel.chartModelProducer,
                                     userSettings = userSettings,

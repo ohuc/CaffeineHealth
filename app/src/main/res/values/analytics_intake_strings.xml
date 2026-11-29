@@ -16,14 +16,20 @@
     <string name="analytics_intake_page">%1$d–%2$d of %3$d</string>
     <string name="analytics_intake_earlier">Earlier</string>
     <string name="analytics_intake_later">Later</string>
-    <string name="analytics_tolerance_show">Estimated tolerance</string>
-    <string name="analytics_tolerance_value">Tolerance: %1$s mg/day</string>
-    <string name="analytics_tolerance_explanation">Dashed line: estimated tolerance baseline, averaged over the period (mg/day). It is not a measured caffeine level.</string>
+    <string name="analytics_tolerance_show">Show exposure and tolerance</string>
+    <string name="analytics_tolerance_value">Tolerance estimate: %1$s mg</string>
+    <string name="analytics_tolerance_explanation">Dashed line: modeled exposure reference (mg), not a measured tolerance or safety limit.</string>
     <string name="analytics_intake_logged_days">%1$d / %2$d days logged</string>
     <string name="analytics_intake_no_logs">No consumption logged in this period</string>
     <string name="analytics_intake_plot_description">Caffeine intake history in milligrams per day. Use Show values to read individual dates.</string>
-    <string name="home_active_caffeine_chart">Active caffeine</string>
-    <string name="home_tolerance_chart">Tolerance</string>
-    <string name="home_tolerance_chart_description">Estimated tolerance history in milligrams per day. Select a date using Earlier or Later.</string>
-    <string name="home_tolerance_explanation">Estimated daily-intake baseline · Last 14 days · Today’s intake is excluded</string>
+    <string name="home_tolerance_legend">Est. tolerance (mg)</string>
+    <string name="home_tolerance_above">Above: %1$s h</string>
+    <string name="home_tolerance_below">At/below: %1$s h</string>
+    <string name="home_tolerance_elapsed">%1$s · so far</string>
+    <string name="analytics_above_title">Time above estimated tolerance</string>
+    <string name="analytics_above_value">%1$s h/day above</string>
+    <string name="analytics_above_description">Average daily hours above the modeled exposure reference</string>
+    <string name="analytics_above_explanation">Average over calendar days, including days without new logs. Today includes elapsed time only. Above the reference does not mean unsafe; below does not mean safe.</string>
+    <string name="analytics_exposure_title">Mean active caffeine and estimated tolerance (mg)</string>
+    <string name="analytics_exposure_value">Mean active caffeine: %1$s mg</string>
 </resources>

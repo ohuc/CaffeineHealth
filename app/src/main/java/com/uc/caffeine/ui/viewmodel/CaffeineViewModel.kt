@@ -52,7 +52,6 @@ import com.uc.caffeine.util.buildAnalyticsUiState
 import com.uc.caffeine.util.CategoryUtils
 import com.uc.caffeine.util.ChartData
 import com.uc.caffeine.util.ChartDataGenerator
-import com.uc.caffeine.util.DailyCaffeineIntake
 import com.uc.caffeine.util.ConsumptionContributionDetail
 import com.uc.caffeine.util.groupConsumptionEntriesByLocalDate
 import com.uc.caffeine.util.nextStartOfDayMillis
@@ -565,31 +564,18 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         initialValue = CaffeineTrend.STEADY,
     )
 
-    /** Recent tolerance history for the Home chart (mg/day, not active caffeine mg). */
-    val homeToleranceHistory: StateFlow<List<DailyCaffeineIntake>> = combine(
-        allConsumptionEntries, userSettings, chartTickerFlow, accessSnapshot,
-    ) { entries, settings, now, _ ->
-        if (!settings.coachToleranceEnabled || !distributionServices.featureAccess.canUse(ProFeature.Coach)) {
-            emptyList()
-        } else {
-            val zone = settings.resolvedZoneId()
-            val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-            val dates = (13L downTo 0L).map { today.minusDays(it) }
-            CaffeineTolerance.dailyToleranceMgPerDay(entries, dates, zone, settings.coachToleranceSeedMg)
-                .map { (date, value) -> DailyCaffeineIntake(date, emptyMap(), value) }
-        }
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     // Reactive all-history caffeine curve data for charting
     val chartData: StateFlow<ChartData> = combine(
         allConsumptionEntries,
         chartTickerFlow,
-        userSettings
-    ) { entries, currentTime, settings ->
+        userSettings,
+        accessSnapshot,
+    ) { entries, currentTime, settings, _ ->
         ChartDataGenerator.generateChartData(
             entries = entries,
             settings = settings,
-            currentTime = currentTime
+            currentTime = currentTime,
+            includeTolerance = distributionServices.featureAccess.canUse(ProFeature.Coach),
         )
     }.flowOn(Dispatchers.Default)
     .stateIn(

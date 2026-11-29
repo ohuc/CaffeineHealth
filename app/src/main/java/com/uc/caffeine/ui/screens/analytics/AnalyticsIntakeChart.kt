@@ -65,7 +65,7 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
     // Keep selection when the ticker updates values, reset when the date range changes.
     val dateKeys = remember(points) { points.map { it.startDate to it.endDate } }
     var selectedIndex by remember(dateKeys, aggregation) { mutableStateOf(points.lastIndex) }
-    val toleranceAvailable = points.any { it.toleranceMgPerDay != null }
+    val toleranceAvailable = points.any { it.toleranceMg != null }
     val toleranceVisible = toleranceAvailable && showTolerance
     val toleranceColor = MaterialTheme.colorScheme.tertiary
     val categories = uiState.sourceCategoryKeys
@@ -121,11 +121,6 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                             style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                         Text(stringResource(R.string.analytics_intake_unit), style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (toleranceVisible) {
-                            selected.toleranceMgPerDay?.let { value ->
-                                ToleranceLegend(stringResource(R.string.analytics_tolerance_value, numbers.format(value)), toleranceColor)
-                            }
-                        }
                         if (selected.loggedDays == 0) {
                             Text(stringResource(R.string.analytics_intake_no_logs), style = MaterialTheme.typography.bodySmall)
                         } else {
@@ -148,14 +143,14 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                         IntakePlot(
                             points = visible,
                             selectedIndex = selectedIndex - page.first,
-                            maxMg = points.maxOf { maxOf(it.averageMg, if (toleranceVisible) it.toleranceMgPerDay ?: 0.0 else 0.0) },
+                            maxMg = points.maxOf { it.averageMg },
                             aggregation = aggregation,
                             stacked = stacked,
                             categories = categories,
                             colors = colors,
                             onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
                             description = stringResource(R.string.analytics_intake_plot_description),
-                            showTolerance = toleranceVisible,
+                            showTolerance = false,
                         )
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween) {
@@ -184,7 +179,39 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                                 }
                             }
                         }
+                        if (toleranceAvailable) {
+                            Text(stringResource(R.string.analytics_above_title), style = MaterialTheme.typography.titleMedium)
+                            selected.aboveToleranceHours?.let { value ->
+                                Text(stringResource(R.string.analytics_above_value, numbers.format(value)),
+                                    style = MaterialTheme.typography.titleLarge, color = toleranceColor)
+                            }
+                            val maxHours = points.maxOf { it.aboveToleranceHours ?: 0.0 }
+                            IntakePlot(points = visible, selectedIndex = selectedIndex - page.first,
+                                maxMg = maxHours, aggregation = aggregation, stacked = false,
+                                categories = emptyList(), colors = emptyList(),
+                                onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
+                                description = stringResource(R.string.analytics_above_description),
+                                valueOf = { it.aboveToleranceHours }, axisStep = if (maxHours <= 24.0) 6.0 else kotlin.math.ceil(maxHours / 4.0),
+                                curveColor = toleranceColor, plotHeight = 150.dp)
+                            Text(stringResource(R.string.analytics_above_explanation),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         if (toleranceVisible) {
+                            // Daily intake (mg/day) and mean active mass (mg) are different quantities.
+                            Text(stringResource(R.string.analytics_exposure_title), style = MaterialTheme.typography.titleMedium)
+                            selected.meanActiveMg?.let { value ->
+                                Text(stringResource(R.string.analytics_exposure_value, numbers.format(value)),
+                                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            }
+                            selected.toleranceMg?.let { value ->
+                                ToleranceLegend(stringResource(R.string.analytics_tolerance_value, numbers.format(value)), toleranceColor)
+                            }
+                            IntakePlot(points = visible, selectedIndex = selectedIndex - page.first,
+                                maxMg = points.maxOf { maxOf(it.meanActiveMg ?: 0.0, it.toleranceMg ?: 0.0) },
+                                aggregation = aggregation, stacked = false, categories = emptyList(), colors = emptyList(),
+                                onSelect = { if (selectedIndex != page.first + it) haptics.toggle(); selectedIndex = page.first + it },
+                                description = stringResource(R.string.analytics_exposure_title),
+                                valueOf = { it.meanActiveMg }, showTolerance = true, plotHeight = 150.dp)
                             ToleranceLegend(stringResource(R.string.analytics_tolerance_explanation), toleranceColor)
                         }
                         Text(stringResource(R.string.analytics_intake_explanation),
@@ -208,7 +235,11 @@ internal fun AnalyticsIntakeChart(uiState: AnalyticsUiState) {
                                     Column(horizontalAlignment = Alignment.End) {
                                         Text(stringResource(R.string.analytics_intake_value, numbers.format(point.averageMg)),
                                             style = MaterialTheme.typography.bodyMedium)
-                                        if (toleranceVisible) point.toleranceMgPerDay?.let { value ->
+                                        point.aboveToleranceHours?.let { value ->
+                                            Text(stringResource(R.string.analytics_above_value, numbers.format(value)),
+                                                style = MaterialTheme.typography.labelSmall, color = toleranceColor)
+                                        }
+                                        if (toleranceVisible) point.toleranceMg?.let { value ->
                                             Text(stringResource(R.string.analytics_tolerance_value, numbers.format(value)),
                                                 style = MaterialTheme.typography.labelSmall, color = toleranceColor)
                                         }

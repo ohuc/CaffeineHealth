@@ -134,13 +134,14 @@ fun buildAnalyticsUiState(
         Instant.ofEpochMilli(it.startedAtMillis).atZone(zoneId).toLocalDate()
     }
     val chartDates = datesInWindow.filter { !it.isAfter(today) }
-    val toleranceByDate = if (includeTolerance && settings.coachToleranceEnabled) {
-        CaffeineTolerance.dailyToleranceMgPerDay(
-            entries, chartDates, zoneId, settings.coachToleranceSeedMg,
-        )
-    } else emptyMap()
+    val tolerance = if (includeTolerance && settings.coachToleranceEnabled && chartDates.isNotEmpty()) {
+        CaffeineExposureTolerance.timeline(entries, zoneId, settings.effectiveHalfLifeMinutes,
+            settings.coachToleranceSeedMg, chartDates.first().atStartOfDay(zoneId).toInstant().toEpochMilli(), nowMillis)
+    } else null
     val dailyIntake = chartDates.map { date ->
-        DailyCaffeineIntake(date, buildSourceTotals(entriesByDate[date].orEmpty(), presetByItemId), toleranceByDate[date])
+        val day = tolerance?.day(date, zoneId, nowMillis)
+        DailyCaffeineIntake(date, buildSourceTotals(entriesByDate[date].orEmpty(), presetByItemId),
+            day?.meanReferenceMg, day?.aboveHours, day?.meanActiveMg)
     }
     val sortedSourceTotals = sourceTotals.entries.sortedWith(
         compareBy<Map.Entry<String, Double>>(

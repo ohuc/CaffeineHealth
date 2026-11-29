@@ -13,8 +13,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -46,14 +46,17 @@ internal fun IntakePlot(
     showIntake: Boolean = true,
     showTolerance: Boolean = false,
     plotHeight: Dp = 192.dp,
+    valueOf: (IntakePoint) -> Double? = { it.averageMg },
+    axisStep: Double? = null,
+    curveColor: Color? = null,
+
 ) {
     // Same scale and slot geometry for both modes, including zero-log days.
-    val tick = intakeAxisStep(maxMg)
+    val tick = axisStep ?: intakeAxisStep(maxMg)
     val upper = tick * 4.0
-    val lineColor = MaterialTheme.colorScheme.primary
+    val lineColor = curveColor ?: MaterialTheme.colorScheme.primary
     val toleranceColor = MaterialTheme.colorScheme.tertiary
     val latestOnSelect by rememberUpdatedState(onSelect)
-    val selectionColor = MaterialTheme.colorScheme.secondaryContainer
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val baselineColor = MaterialTheme.colorScheme.outline
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -97,28 +100,38 @@ internal fun IntakePlot(
             fun x(index: Int) = (index + 0.5f) * slot
             fun y(mg: Double): Float = bottom - (bottom - top) * (mg / upper).toFloat()
             val selectedX = x(selectedIndex)
-            drawRoundRect(selectionColor.copy(alpha = 0.55f),
-                topLeft = Offset(selectedX - slot / 2f + 1.dp.toPx(), top),
-                size = Size((slot - 2.dp.toPx()).coerceAtLeast(0f), bottom - top),
-                cornerRadius = CornerRadius(8.dp.toPx()))
+            val selectionDash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
+            drawLine(baselineColor.copy(alpha = 0.6f), Offset(selectedX, top), Offset(selectedX, bottom),
+                strokeWidth = 1.dp.toPx(), pathEffect = selectionDash)
             for (i in 0..4) {
                 drawLine(if (i == 0) baselineColor else gridColor,
                     Offset(0f, y(tick * i)), Offset(size.width, y(tick * i)),
                     strokeWidth = if (i == 0) 1.dp.toPx() else 0.5.dp.toPx())
             }
             if (showIntake && !stacked && points.size > 1) {
-                val area = Path().apply {
-                    moveTo(x(0), bottom)
-                    points.forEachIndexed { index, point -> lineTo(x(index), y(point.averageMg)) }
-                    lineTo(x(points.lastIndex), bottom)
-                    close()
+                // Match Home's fading area fill; linear interpolation avoids inventing overshoot.
+                val area = Path()
+                var last: Int? = null
+                points.forEachIndexed { index, point ->
+                    val value = valueOf(point)
+                    if (value == null) {
+                        last?.let { area.lineTo(x(it), bottom); area.close() }
+                        last = null
+                    } else {
+                        if (last == null) area.moveTo(x(index), bottom)
+                        area.lineTo(x(index), y(value))
+                        last = index
+                    }
                 }
-                drawPath(area, lineColor.copy(alpha = 0.09f))
+                last?.let { area.lineTo(x(it), bottom); area.close() }
+                drawPath(area, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.40f), Color.Transparent),
+                    startY = top, endY = bottom))
             }
             var previous: Offset? = null
             if (showIntake) points.forEachIndexed { index, point ->
                 val centerX = x(index)
-                val value = point.averageMg
+                val value = valueOf(point)
+                if (value == null) { previous = null; return@forEachIndexed }
                 if (stacked) {
                     var sum = 0.0
                     val barWidth = minOf(slot * 0.64f, 40.dp.toPx())
@@ -146,13 +159,13 @@ internal fun IntakePlot(
                 val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
                 var last: Offset? = null
                 points.forEachIndexed { index, point ->
-                    val value = point.toleranceMgPerDay
+                    val value = point.toleranceMg
                     if (value == null) {
                         last = null // never connect across an unavailable estimate
                     } else {
                         val position = Offset(x(index), y(value))
                         last?.let { drawLine(toleranceColor, it, position, strokeWidth = 2.dp.toPx(), pathEffect = dash) }
-                        if (index == selectedIndex || last == null && (points.getOrNull(index + 1)?.toleranceMgPerDay == null)) {
+                        if (index == selectedIndex || last == null && (points.getOrNull(index + 1)?.toleranceMg == null)) {
                             drawCircle(toleranceColor, radius = 4.dp.toPx(), center = position)
                         }
                         last = position
