@@ -2,13 +2,17 @@ package com.uc.caffeine
 
 import android.app.Application
 import android.content.Context
+import com.uc.caffeine.data.DailyLocalBackup
+import com.uc.caffeine.data.SettingsRepository
 import com.uc.caffeine.monetization.DistributionServices
 import com.uc.caffeine.monetization.FlavorServices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class CaffeineApplication : Application() {
@@ -23,11 +27,17 @@ class CaffeineApplication : Application() {
         if (getProcessName() != packageName) return
         com.uc.caffeine.util.AppLocale.migrateToPlatform(this)
         distributionServices
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        scope.launch {
             distributionServices.featureAccess.snapshots
                 .distinctUntilChangedBy { listOf(it.source, it.expired, it.verification) }
                 .drop(1)
                 .collect { com.uc.caffeine.widget.CaffeineWidgetUpdater.update(this@CaffeineApplication) }
+        }
+        scope.launch {
+            SettingsRepository(this@CaffeineApplication).dailyBackupStatus.map { it.enabled }
+                .distinctUntilChanged()
+                .collect { enabled -> DailyLocalBackup.updateSchedule(this@CaffeineApplication, enabled) }
         }
     }
 }

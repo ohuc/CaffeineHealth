@@ -71,13 +71,18 @@ including the Limited Use requirements.
 location **you** choose. What happens to that file afterwards, for example if you save it to a
 cloud drive, is up to you and the service you pick.
 
+Model-inclusive v2 exports also include feedback, the local model checkpoint, and available custom
+drink images. If you turn on **Daily local backups**, the app saves this format in
+**Downloads/CaffeineHealth Backups** and keeps its seven newest automatic copies. The files are
+unencrypted and stay in Downloads when you turn the feature off. You can remove them in your file manager.
+
 ### Google Drive backup (Google Play edition, optional)
 
 If you turn on **My data → Google Drive backup**, or choose **Restore from Google Drive** during
 setup, you sign in with Google and allow the app to use a private app-data folder in **your own**
 Google Drive. The app can see only the files it creates there, not the rest of your Drive.
 
-- **What is stored:** the same backup file as a manual export: drink history, custom drinks, your
+- **What is stored:** the legacy JSON v1 backup: drink history, custom drinks, your
   caffeine and sleep profile answers, and settings. It is uploaded once a day while backup is on,
   and when you tap **Back up now**. Only the newest copy is kept.
 - **Who can access it:** you, through the app. The file sits in your Google account under

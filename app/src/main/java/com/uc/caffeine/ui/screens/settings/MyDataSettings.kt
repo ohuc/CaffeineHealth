@@ -43,9 +43,12 @@ import com.uc.caffeine.LocalAppScaffoldPadding
 import com.uc.caffeine.R
 import com.uc.caffeine.data.ImportMode
 import com.uc.caffeine.data.BackupFormat
+import com.uc.caffeine.data.DailyBackupProblem
+import com.uc.caffeine.data.DailyBackupStatus
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.uc.caffeine.ui.components.SettingsActionRow
 import com.uc.caffeine.ui.components.SettingsPageScaffold
+import com.uc.caffeine.ui.components.SettingsSwitchRow
 import com.uc.caffeine.ui.components.rememberAppHaptics
 import com.uc.caffeine.ui.theme.CaffeineSurfaceDefaults
 import com.uc.caffeine.ui.viewmodel.CaffeineViewModel
@@ -65,6 +68,7 @@ internal fun MyDataSettingsScreen(
     val coroutineScope = rememberCoroutineScope()
     val haptics = rememberAppHaptics()
     val myDataState by viewModel.myDataState.collectAsStateWithLifecycle()
+    val dailyBackupStatus by viewModel.dailyBackupStatus.collectAsStateWithLifecycle()
     val pendingImportJson by viewModel.pendingImportJson.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -158,6 +162,8 @@ internal fun MyDataSettingsScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         MyDataSettingsContent(
             isWorking = exporting || myDataState is MyDataUiState.Working,
+            dailyBackupStatus = dailyBackupStatus,
+            onDailyBackupChanged = viewModel::updateDailyBackupEnabled,
             onExportClick = { format ->
                 haptics.toggle()
                 exportVersion = format.version
@@ -188,6 +194,8 @@ internal fun MyDataSettingsScreen(
 @Composable
 private fun MyDataSettingsContent(
     isWorking: Boolean,
+    dailyBackupStatus: DailyBackupStatus,
+    onDailyBackupChanged: (Boolean) -> Unit,
     onExportClick: (BackupFormat) -> Unit,
     onImportClick: (BackupFormat) -> Unit,
     onBack: () -> Unit,
@@ -244,6 +252,27 @@ private fun MyDataSettingsContent(
                     enabled = !isWorking,
                     index = 1, count = 2,
                 )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SettingsSwitchRow(
+                    title = stringResource(R.string.daily_local_backup_title),
+                    summary = stringResource(R.string.daily_local_backup_summary),
+                    checked = dailyBackupStatus.enabled,
+                    onCheckedChange = onDailyBackupChanged,
+                )
+                dailyBackupStatus.problem?.let { problem ->
+                    Text(
+                        text = stringResource(
+                            when (problem) {
+                                DailyBackupProblem.TOO_LARGE -> R.string.daily_local_backup_too_large
+                                DailyBackupProblem.STORAGE -> R.string.daily_local_backup_storage_error
+                            },
+                        ),
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
             cloudBackup()
 

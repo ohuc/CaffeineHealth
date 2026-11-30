@@ -125,7 +125,7 @@ internal object CloudBackup {
             withContext(Dispatchers.IO) {
                 val database = CaffeineDatabase.getDatabase(context)
                 val settings = SettingsRepository(context)
-                val json = BackupManager(database, settings).createBackup(settings.settingsFlow.first())
+                val json = BackupManager(database, settings, context.filesDir).createBackup(settings.settingsFlow.first())
                 DriveBackupClient(accessToken).upload(json)
             }
         }

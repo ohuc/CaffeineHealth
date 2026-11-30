@@ -793,7 +793,11 @@
     <string name="model_backup_legacy_import">Import legacy JSON (v1)</string>
     <string name="model_backup_export">Export data and trained model (v2)</string>
     <string name="model_backup_import">Import data and trained model (v2)</string>
-    <string name="model_backup_export_description">Includes feedback history and both trained recurrent models. Contains personal health information.</string>
+    <string name="model_backup_export_description">Includes feedback, trained models and available custom drink images. Contains personal health information.</string>
+    <string name="daily_local_backup_title">Daily local backups</string>
+    <string name="daily_local_backup_summary">Save v2 JSON in Downloads/CaffeineHealth Backups. Keep the seven newest automatic backups. These files contain personal health information.</string>
+    <string name="daily_local_backup_too_large">The daily backup exceeded the 10 MiB limit. Previous backups were kept.</string>
+    <string name="daily_local_backup_storage_error">Could not complete daily backup or remove old copies. The app will retry.</string>
     <string name="model_backup_import_description">Verify the saved model against the observations, then restore or merge and retrain.</string>
     <string name="model_backup_wrong_format">Wrong backup format. Select the corresponding legacy or model import option.</string>
 </resources>

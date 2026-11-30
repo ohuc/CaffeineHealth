@@ -1,24 +1,81 @@
 package com.uc.caffeine.data
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uc.caffeine.data.model.ConsumptionEntry
+import com.uc.caffeine.data.model.DrinkPreset
 import com.uc.caffeine.util.ExposureFeedback
 import com.uc.caffeine.util.TrainedModelArchive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import kotlin.io.path.createTempDirectory
 
 @RunWith(AndroidJUnit4::class)
 class TrainedModelBackupTest {
+    @Test fun v2RestoresCustomImagesForPresetsAndHistoryToTheReceivingDevice() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val source = Room.inMemoryDatabaseBuilder(context, CaffeineDatabase::class.java).build()
+        val target = Room.inMemoryDatabaseBuilder(context, CaffeineDatabase::class.java).build()
+        val repo = SettingsRepository(InstrumentationRegistry.getInstrumentation().context)
+        val settings = repo.settingsFlow.first()
+        val sandbox = createTempDirectory(context.cacheDir.toPath(), "image-backup").toFile()
+        try {
+            val sourceDir = File(sandbox, "source")
+            val targetDir = File(sandbox, "target")
+            val photos = File(sourceDir, CUSTOM_DRINK_IMAGE_DIRECTORY).apply { mkdirs() }
+            val image = File(photos, "test.png")
+            val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+            image.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+            val original = image.readBytes()
+            source.drinkPresetDao().insertAndGetId(
+                DrinkPreset(itemId = "custom-photo", name = "Custom photo", isCustom = true, imageName = image.path),
+            )
+            source.consumptionLogDao().logDrink(
+                ConsumptionEntry(drinkName = "Custom photo", caffeineMg = 80, emoji = "",
+                    presetItemId = "custom-photo", imageName = image.path, startedAtMillis = 1000),
+            )
+            val exporter = BackupManager(source, repo, sourceDir)
+            assertFalse(JSONObject(exporter.createBackup(settings)).has("customDrinkImages"))
+            val archive = exporter.createBackup(settings, BackupFormat.TRAINED_MODEL)
+            assertEquals(1, JSONObject(archive).getJSONObject("customDrinkImages").length())
+            assertTrue(image.delete())
+            val importer = BackupManager(target, repo, targetDir)
+            importer.restoreBackup(archive, ImportMode.REPLACE)
+            val restored = target.drinkPresetDao().getCustomPresets().single().imageName
+            assertEquals(restored, target.consumptionLogDao().getAllEntriesOnce().single().imageName)
+            assertEquals(File(targetDir, CUSTOM_DRINK_IMAGE_DIRECTORY).canonicalFile, File(restored).canonicalFile.parentFile)
+            assertArrayEquals(original, File(restored).readBytes())
+
+            val malformed = JSONObject(archive)
+            malformed.getJSONObject("customDrinkImages").put(image.path, "AA==")
+            assertTrue(runCatching { importer.restoreBackup(malformed.toString(), ImportMode.REPLACE) }.isFailure)
+            assertEquals(restored, target.drinkPresetDao().getCustomPresets().single().imageName)
+            importer.restoreBackup(archive, ImportMode.MERGE)
+            assertEquals(restored, target.drinkPresetDao().getCustomPresets().single().imageName)
+            importer.restoreBackup(archive, ImportMode.REPLACE)
+            assertEquals(restored, target.drinkPresetDao().getCustomPresets().single().imageName)
+            assertEquals(1, File(targetDir, CUSTOM_DRINK_IMAGE_DIRECTORY).listFiles()?.size)
+        } finally {
+            repo.importSettings(settings)
+            source.close()
+            target.close()
+            sandbox.deleteRecursively()
+        }
+    }
+
     @Test fun legacyAndModelArchivesRoundTripAndTamperedModelIsRejectedBeforeReplace() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val db = Room.inMemoryDatabaseBuilder(context, CaffeineDatabase::class.java).build()
@@ -35,7 +92,7 @@ class TrainedModelBackupTest {
                 ExposureFeedback(now - 3*hour, 1, legacy = false))
             val settings = UserSettings(useSystemTimeZone = false, timeZoneId = "UTC",
                 coachToleranceEnabled = true, exposureFeedback = ExposureFeedback.encode(feedback))
-            val manager = BackupManager(db, repo)
+            val manager = BackupManager(db, repo, context.filesDir)
             val legacy = JSONObject(manager.createBackup(settings))
             assertEquals(1, legacy.getInt("version"))
             assertFalse(legacy.has("trainedModel"))

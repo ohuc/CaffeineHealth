@@ -11,6 +11,15 @@ const val MAX_BACKUP_BYTES = 10 * 1024 * 1024
 class BackupTooLargeException : IOException("Backup exceeds the size limit")
 
 fun readBackupJson(stream: InputStream, maxBytes: Int = MAX_BACKUP_BYTES): String {
+    val text = Charsets.UTF_8.newDecoder()
+        .onMalformedInput(CodingErrorAction.REPORT)
+        .onUnmappableCharacter(CodingErrorAction.REPORT)
+        .decode(ByteBuffer.wrap(readBackupBytes(stream, maxBytes))).toString()
+    if (!text.trimStart().startsWith('{')) throw IOException("Select a JSON backup")
+    return text
+}
+
+internal fun readBackupBytes(stream: InputStream, maxBytes: Int): ByteArray {
     require(maxBytes > 0)
     val output = ByteArrayOutputStream(minOf(maxBytes, 8192))
     val buffer = ByteArray(minOf(maxBytes + 1, 8192))
@@ -22,10 +31,5 @@ fun readBackupJson(stream: InputStream, maxBytes: Int = MAX_BACKUP_BYTES): Strin
         if (total > maxBytes) throw BackupTooLargeException()
         output.write(buffer, 0, count)
     }
-    val text = Charsets.UTF_8.newDecoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(output.toByteArray())).toString()
-    if (!text.trimStart().startsWith('{')) throw IOException("Select a JSON backup")
-    return text
+    return output.toByteArray()
 }

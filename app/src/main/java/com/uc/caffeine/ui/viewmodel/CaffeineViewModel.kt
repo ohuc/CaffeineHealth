@@ -11,6 +11,7 @@ import com.uc.caffeine.data.HealthConnectManager
 import com.uc.caffeine.data.LastNightSleep
 import com.uc.caffeine.data.CaffeineDatabase
 import com.uc.caffeine.data.Cyp1a2Genotype
+import com.uc.caffeine.data.DailyBackupStatus
 import com.uc.caffeine.data.HormonalStatus
 import com.uc.caffeine.data.NewFeature
 import com.uc.caffeine.data.ProfileFactors
@@ -158,10 +159,16 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     private val settingsRepo = SettingsRepository(application)
     val healthConnectManager = HealthConnectManager(application)
 
-    private val backupManager = com.uc.caffeine.data.BackupManager(db, settingsRepo)
+    private val backupManager = com.uc.caffeine.data.BackupManager(db, settingsRepo, application.filesDir)
 
     private val _myDataState = MutableStateFlow<MyDataUiState>(MyDataUiState.Idle)
     val myDataState: StateFlow<MyDataUiState> = _myDataState.asStateFlow()
+    internal val dailyBackupStatus = settingsRepo.dailyBackupStatus
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DailyBackupStatus())
+
+    internal fun updateDailyBackupEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepo.setDailyBackupEnabled(enabled) }
+    }
     // A backup can be much larger than the saved-instance-state Bundle. Keep the pending
     // import in the ViewModel while the owner chooses merge/replace across window changes.
     private val _pendingImportJson = MutableStateFlow<String?>(null)
@@ -1393,7 +1400,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     suspend fun copyCustomDrinkImage(uri: Uri): String? {
         return withContext(Dispatchers.IO) {
             try {
-                val dir = File(getApplication<Application>().filesDir, "custom_drinks")
+                val dir = File(getApplication<Application>().filesDir, com.uc.caffeine.data.CUSTOM_DRINK_IMAGE_DIRECTORY)
                 dir.mkdirs()
                 val file = File(dir, "${System.currentTimeMillis()}.jpg")
                 getApplication<Application>().contentResolver.openInputStream(uri)?.use { input ->

@@ -91,6 +91,34 @@ object SettingsKeys {
  */
 class SettingsRepository(private val context: Context) {
 
+    // Device-local scheduling preferences are deliberately outside imported UserSettings.
+    private val dailyBackupEnabled = booleanPreferencesKey("daily_local_backup_enabled")
+    private val dailyBackupProblem = stringPreferencesKey("daily_local_backup_problem")
+
+    internal val dailyBackupStatus: Flow<DailyBackupStatus> = context.dataStore.data.map { prefs ->
+        DailyBackupStatus(
+            enabled = prefs[dailyBackupEnabled] ?: false,
+            problem = DailyBackupProblem.entries.firstOrNull { it.name == prefs[dailyBackupProblem] },
+        )
+    }
+
+    internal suspend fun setDailyBackupEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[dailyBackupEnabled] = enabled
+            prefs.remove(dailyBackupProblem)
+        }
+    }
+
+    internal suspend fun setDailyBackupProblem(problem: DailyBackupProblem?) {
+        context.dataStore.edit { prefs ->
+            if (prefs[dailyBackupEnabled] == true && problem != null) {
+                prefs[dailyBackupProblem] = problem.name
+            } else {
+                prefs.remove(dailyBackupProblem)
+            }
+        }
+    }
+
     val defaultSettings = UserSettings(
         use24HourClock = DateFormat.is24HourFormat(context),
         dateFormat = AppDateFormat.fromLocale(Locale.getDefault()),

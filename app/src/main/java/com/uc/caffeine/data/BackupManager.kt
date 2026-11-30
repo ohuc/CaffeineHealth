@@ -7,7 +7,9 @@ import com.uc.caffeine.data.model.DrinkPreset
 import com.uc.caffeine.data.model.DrinkUnit
 import com.uc.caffeine.util.coerceReleaseMinutes
 import com.uc.caffeine.util.TrainedModelArchive
+import com.uc.caffeine.util.BackupTooLargeException
 import com.uc.caffeine.util.MAX_BACKUP_BYTES
+import java.io.File
 import java.time.ZoneId
 import kotlin.math.abs
 import org.json.JSONArray
@@ -22,14 +24,19 @@ enum class BackupFormat(val version: Int) { LEGACY(1), TRAINED_MODEL(2) }
 class BackupManager(
     private val database: CaffeineDatabase,
     private val settingsRepo: SettingsRepository,
+    filesDir: File,
 ) {
     private val logDao = database.consumptionLogDao()
     private val presetDao = database.drinkPresetDao()
     private val unitDao = database.drinkUnitDao()
+    private val imageArchive = CustomDrinkImageArchive(filesDir)
 
     suspend fun createBackup(settings: UserSettings, format: BackupFormat = BackupFormat.LEGACY): String {
-        val entries = logDao.getAllEntriesOnce()
-        val customPresets = presetDao.getCustomPresets()
+        val (entries, customs) = database.withTransaction {
+            logDao.getAllEntriesOnce() to presetDao.getCustomPresets().map { preset ->
+                preset to unitDao.getUnitsForDrink(preset.id)
+            }
+        }
 
         val root = JSONObject()
         val now = Instant.now()
@@ -104,8 +111,7 @@ class BackupManager(
         root.put("settings", settingsObj)
 
         val customArray = JSONArray()
-        for (preset in customPresets) {
-            val units = unitDao.getUnitsForDrink(preset.id)
+        for ((preset, units) in customs) {
             val presetObj = JSONObject().apply {
                 put("itemId", preset.itemId)
                 put("name", preset.name)
@@ -138,10 +144,12 @@ class BackupManager(
 
         if (format == BackupFormat.TRAINED_MODEL) {
             root.put("trainedModel", modelJson(TrainedModelArchive.capture(entries, settings, now.toEpochMilli())))
+            val images = imageArchive.capture(imageReferences(entries, customs))
+            if (images.length() > 0) root.put("customDrinkImages", images)
         }
         return root.toString(2).also {
-            if (format == BackupFormat.TRAINED_MODEL) require(it.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_BYTES) {
-                "Backup exceeds the import size limit"
+            if (format == BackupFormat.TRAINED_MODEL && it.toByteArray(Charsets.UTF_8).size > MAX_BACKUP_BYTES) {
+                throw BackupTooLargeException()
             }
         }
     }
@@ -168,38 +176,60 @@ class BackupManager(
             require(modelMatches(expected, checkpoint)) { "Model checkpoint does not match backup observations" }
         }
 
-        database.withTransaction {
-            if (mode == ImportMode.REPLACE) {
-                logDao.deleteAll()
-                presetDao.deleteCustomPresets()
-            }
-            val existing = if (mode == ImportMode.MERGE) logDao.getAllEntriesOnce() else emptyList()
-            fun key(entry: ConsumptionEntry) = entry.startedAtMillis to entry.drinkName
-            val remaining = existing.groupingBy(::key).eachCount().toMutableMap()
-            for (entry in entries) {
-                val count = remaining[key(entry)] ?: 0
-                if (count > 0) {
-                    // Legacy merge keeps its existing behavior. Model backups preserve the
-                    // multiplicity of same-time drinks without duplicating edited local rows.
-                    if (version == 2) remaining[key(entry)] = count - 1
-                    continue
+        val images = if (version == 2 && root.has("customDrinkImages")) {
+            imageArchive.parse(root.getJSONObject("customDrinkImages"), imageReferences(entries, customs))
+        } else null
+        // If cancellation reaches the caller while Room is committing, the new paths may
+        // already be in use. Only remove files when the transaction body failed.
+        var finishedWrites = false
+        try {
+            database.withTransaction {
+                if (mode == ImportMode.REPLACE) {
+                    logDao.deleteAll()
+                    presetDao.deleteCustomPresets()
                 }
-                logDao.logDrink(entry)
+                val existing = if (mode == ImportMode.MERGE) logDao.getAllEntriesOnce() else emptyList()
+                fun key(entry: ConsumptionEntry) = entry.startedAtMillis to entry.drinkName
+                val remaining = existing.groupingBy(::key).eachCount().toMutableMap()
+                for (entry in entries) {
+                    val count = remaining[key(entry)] ?: 0
+                    if (count > 0) {
+                        // Legacy merge keeps its existing behavior. Model backups preserve the
+                        // multiplicity of same-time drinks without duplicating edited local rows.
+                        if (version == 2) remaining[key(entry)] = count - 1
+                        continue
+                    }
+                    logDao.logDrink(entry.copy(imageName = images?.resolve(entry.imageName) ?: entry.imageName))
+                }
+                val existingCustomIds = if (mode == ImportMode.MERGE) {
+                    presetDao.getCustomPresets().map { it.itemId }.toSet()
+                } else emptySet()
+                for ((preset, units) in customs) {
+                    if (preset.itemId in existingCustomIds) continue
+                    val restored = preset.copy(imageName = images?.resolve(preset.imageName) ?: preset.imageName)
+                    val drinkId = presetDao.insertAndGetId(restored).toInt()
+                    for (unit in units) unitDao.insert(unit.copy(drinkId = drinkId))
+                }
+                finishedWrites = true
             }
-            val existingCustomIds = if (mode == ImportMode.MERGE) presetDao.getCustomPresets().map { it.itemId }.toSet() else emptySet()
-            for ((preset, units) in customs) {
-                if (preset.itemId in existingCustomIds) continue
-                val drinkId = presetDao.insertAndGetId(preset).toInt()
-                for (unit in units) unitDao.insert(unit.copy(drinkId = drinkId))
-            }
+        } finally {
+            if (!finishedWrites) images?.discard()
         }
-        if (imported != null && settingsObj != null) {
+        if (imported != null) {
             settingsRepo.importSettings(imported, mergeExposureFeedback = mode == ImportMode.MERGE,
                 hasDailyCeiling = settingsObj.has("coachDailyCeilingMg"),
                 hasDisplayUnit = settingsObj.has("displayMgPerKg"), hasAdora2a = settingsObj.has("adora2aGenotype"))
         }
         // Predictions are rebuilt by deterministic replay from the restored history. In merge
         // mode this deliberately learns from both histories instead of overwriting local weights.
+    }
+
+    private fun imageReferences(
+        entries: List<ConsumptionEntry>,
+        customs: List<Pair<DrinkPreset, List<DrinkUnit>>>,
+    ): Set<String> = buildSet {
+        customs.forEach { (preset, _) -> add(preset.imageName) }
+        entries.forEach { entry -> add(entry.imageName) }
     }
 
     private fun parseEntries(root: JSONObject): List<ConsumptionEntry> {
