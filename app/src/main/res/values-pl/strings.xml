@@ -20,4 +20,11 @@
     <string name="settings_look_feel_title">Wygląd i styl</string>
     <string name="settings_look_feel_summary">Motyw, kolory, układ ekranu głównego, czas i data</string>
     <string name="settings_connections_title">Połączenia i dane</string>
+    <string name="settings_connections_summary">Health Connect, automatyzacja, eksport i import</string>
+    <string name="settings_developer_title">Ustawienia programisty</string>
+    <string name="settings_appearance_title">Wygląd</string>
+    <string name="settings_appearance_summary">Tryb motywu i dynamiczny kolor</string>
+    <string name="settings_language_title">Język</string>
+    <string name="settings_language_summary">Wybierz swój język</string>
+    <string name="settings_date_time_title">Data i czas</string>
 </resources>
