@@ -1,6 +1,7 @@
 package com.uc.caffeine.data
 
 import android.content.Context
+import android.net.Uri
 import android.text.format.DateFormat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
@@ -14,18 +15,24 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.uc.caffeine.util.CaffeineTolerance
 import com.uc.caffeine.util.coerceConsumptionDuration
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Locale
+import java.util.UUID
 
 // Extension property to create DataStore
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_settings")
 // Android's backup rules allowlist user_settings only. A restored profile should not enable exports.
 private val Context.dailyBackupStore: DataStore<Preferences> by preferencesDataStore(name = "daily_local_backup")
+private val dailyBackupFolderChanges = Mutex()
 
 object SettingsKeys {
     val HALF_LIFE_MINUTES = intPreferencesKey("half_life_minutes")
@@ -96,11 +103,18 @@ class SettingsRepository(private val context: Context) {
     // Device-local scheduling preferences are deliberately outside imported UserSettings.
     private val dailyBackupEnabled = booleanPreferencesKey("daily_local_backup_enabled")
     private val dailyBackupProblem = stringPreferencesKey("daily_local_backup_problem")
+    private val dailyBackupFolderUri = stringPreferencesKey("daily_local_backup_folder_uri")
+    private val dailyBackupFolderName = stringPreferencesKey("daily_local_backup_folder_name")
+    private val dailyBackupWriterId = stringPreferencesKey("daily_local_backup_writer_id")
 
     internal val dailyBackupStatus: Flow<DailyBackupStatus> = context.dailyBackupStore.data.map { prefs ->
         DailyBackupStatus(
             enabled = prefs[dailyBackupEnabled] ?: false,
             problem = DailyBackupProblem.entries.firstOrNull { it.name == prefs[dailyBackupProblem] },
+            folder = prefs[dailyBackupFolderUri]?.let { uri ->
+                DailyBackupFolder(uri, prefs[dailyBackupFolderName].orEmpty(),
+                    UUID.fromString(checkNotNull(prefs[dailyBackupWriterId])))
+            },
         )
     }
 
@@ -111,12 +125,49 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    internal suspend fun setDailyBackupProblem(problem: DailyBackupProblem?) {
+    internal suspend fun setDailyBackupProblem(folder: DailyBackupFolder?, problem: DailyBackupProblem?) {
         context.dailyBackupStore.edit { prefs ->
-            if (prefs[dailyBackupEnabled] == true && problem != null) {
-                prefs[dailyBackupProblem] = problem.name
-            } else {
-                prefs.remove(dailyBackupProblem)
+            if (prefs[dailyBackupEnabled] != true || prefs[dailyBackupFolderUri] != folder?.uri) return@edit
+            if (problem == null) prefs.remove(dailyBackupProblem)
+            else prefs[dailyBackupProblem] = problem.name
+        }
+    }
+
+    internal suspend fun changeDailyBackupFolder(tree: Uri?) = dailyBackupFolderChanges.withLock {
+        val store = context.dailyBackupStore
+        val previous = store.data.first()[dailyBackupFolderUri]?.let(Uri::parse)
+        val resolver = context.contentResolver
+        val hadGrant = tree != null && resolver.persistedUriPermissions.any { it.uri == tree }
+        // Keep the saved destination and its persisted grant consistent if the screen is closed.
+        withContext(NonCancellable) {
+            var acquired = false
+            try {
+                val name = tree?.let {
+                    resolver.takePersistableUriPermission(it, BACKUP_FOLDER_PERMISSION_FLAGS)
+                    acquired = true
+                    backupFolderName(resolver, it)
+                }
+                store.edit { prefs ->
+                    if (tree != null && name != null) {
+                        prefs[dailyBackupFolderUri] = tree.toString()
+                        prefs[dailyBackupFolderName] = name
+                        if (prefs[dailyBackupWriterId] == null) {
+                            prefs[dailyBackupWriterId] = UUID.randomUUID().toString()
+                        }
+                    } else {
+                        prefs.remove(dailyBackupFolderUri)
+                        prefs.remove(dailyBackupFolderName)
+                    }
+                    prefs.remove(dailyBackupProblem)
+                }
+            } catch (failure: Exception) {
+                if (tree != null && acquired && !hadGrant) {
+                    runCatching { resolver.releasePersistableUriPermission(tree, BACKUP_FOLDER_PERMISSION_FLAGS) }
+                }
+                throw failure
+            }
+            if (previous != null && previous != tree) {
+                runCatching { resolver.releasePersistableUriPermission(previous, BACKUP_FOLDER_PERMISSION_FLAGS) }
             }
         }
     }

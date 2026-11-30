@@ -35,9 +35,14 @@ class CaffeineApplication : Application() {
                 .collect { com.uc.caffeine.widget.CaffeineWidgetUpdater.update(this@CaffeineApplication) }
         }
         scope.launch {
-            SettingsRepository(this@CaffeineApplication).dailyBackupStatus.map { it.enabled }
+            var previous: Pair<Boolean, String?>? = null
+            SettingsRepository(this@CaffeineApplication).dailyBackupStatus.map { it.enabled to it.folder?.uri }
                 .distinctUntilChanged()
-                .collect { enabled -> DailyLocalBackup.updateSchedule(this@CaffeineApplication, enabled) }
+                .collect { destination ->
+                    val restart = previous?.first == true && previous?.second != destination.second
+                    DailyLocalBackup.updateSchedule(this@CaffeineApplication, destination.first, restart)
+                    previous = destination
+                }
         }
     }
 }

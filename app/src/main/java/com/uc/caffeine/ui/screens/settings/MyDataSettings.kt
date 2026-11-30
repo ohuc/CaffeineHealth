@@ -1,5 +1,9 @@
 package com.uc.caffeine.ui.screens.settings
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +17,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -36,6 +42,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,6 +51,7 @@ import com.uc.caffeine.LocalAppScaffoldPadding
 import com.uc.caffeine.R
 import com.uc.caffeine.data.ImportMode
 import com.uc.caffeine.data.BackupFormat
+import com.uc.caffeine.data.BACKUP_FOLDER_PERMISSION_FLAGS
 import com.uc.caffeine.data.DailyBackupProblem
 import com.uc.caffeine.data.DailyBackupStatus
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -95,6 +104,11 @@ internal fun MyDataSettingsScreen(
     var exportVersion by rememberSaveable { mutableStateOf(1) }
     var importVersion by rememberSaveable { mutableStateOf(1) }
     val wrongFormatText = stringResource(R.string.model_backup_wrong_format)
+    val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.data?.let(viewModel::changeDailyBackupFolder)
+        }
+    }
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -164,6 +178,19 @@ internal fun MyDataSettingsScreen(
             isWorking = exporting || myDataState is MyDataUiState.Working,
             dailyBackupStatus = dailyBackupStatus,
             onDailyBackupChanged = viewModel::updateDailyBackupEnabled,
+            onChooseFolder = {
+                folderLauncher.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                    addFlags(
+                        BACKUP_FOLDER_PERMISSION_FLAGS or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                            Intent.FLAG_GRANT_PREFIX_URI_PERMISSION,
+                    )
+                    putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                    dailyBackupStatus.folder?.let {
+                        putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse(it.uri))
+                    }
+                })
+            },
+            onUseDefaultFolder = { viewModel.changeDailyBackupFolder(null) },
             onExportClick = { format ->
                 haptics.toggle()
                 exportVersion = format.version
@@ -196,6 +223,8 @@ private fun MyDataSettingsContent(
     isWorking: Boolean,
     dailyBackupStatus: DailyBackupStatus,
     onDailyBackupChanged: (Boolean) -> Unit,
+    onChooseFolder: () -> Unit,
+    onUseDefaultFolder: () -> Unit,
     onExportClick: (BackupFormat) -> Unit,
     onImportClick: (BackupFormat) -> Unit,
     onBack: () -> Unit,
@@ -214,58 +243,87 @@ private fun MyDataSettingsContent(
                 .padding(bottom = bottomPadding + 24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsActionRow(
-                    icon = Icons.Rounded.FileUpload,
-                    title = stringResource(R.string.model_backup_legacy_export),
-                    summary = stringResource(R.string.my_data_export_description),
-                    onClick = { onExportClick(BackupFormat.LEGACY) },
-                    enabled = !isWorking,
-                    index = 0,
-                    count = 2,
-                )
-                SettingsActionRow(
-                    icon = Icons.Rounded.FileDownload,
-                    title = stringResource(R.string.model_backup_legacy_import),
-                    summary = stringResource(R.string.my_data_import_description),
-                    onClick = { onImportClick(BackupFormat.LEGACY) },
-                    enabled = !isWorking,
-                    index = 1,
-                    count = 2,
-                )
+            BackupSection(R.string.model_backup_legacy_section) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsActionRow(
+                        icon = Icons.Rounded.FileUpload,
+                        title = stringResource(R.string.model_backup_legacy_export),
+                        summary = stringResource(R.string.my_data_export_description),
+                        onClick = { onExportClick(BackupFormat.LEGACY) },
+                        enabled = !isWorking,
+                        index = 0,
+                        count = 2,
+                    )
+                    SettingsActionRow(
+                        icon = Icons.Rounded.FileDownload,
+                        title = stringResource(R.string.model_backup_legacy_import),
+                        summary = stringResource(R.string.my_data_import_description),
+                        onClick = { onImportClick(BackupFormat.LEGACY) },
+                        enabled = !isWorking,
+                        index = 1,
+                        count = 2,
+                    )
+                }
+                cloudBackup()
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SettingsActionRow(
-                    icon = Icons.Rounded.FileUpload,
-                    title = stringResource(R.string.model_backup_export),
-                    summary = stringResource(R.string.model_backup_export_description),
-                    onClick = { onExportClick(BackupFormat.TRAINED_MODEL) },
-                    enabled = !isWorking,
-                    index = 0, count = 2,
-                )
-                SettingsActionRow(
-                    icon = Icons.Rounded.FileDownload,
-                    title = stringResource(R.string.model_backup_import),
-                    summary = stringResource(R.string.model_backup_import_description),
-                    onClick = { onImportClick(BackupFormat.TRAINED_MODEL) },
-                    enabled = !isWorking,
-                    index = 1, count = 2,
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.daily_local_backup_title),
-                    summary = stringResource(R.string.daily_local_backup_summary),
-                    checked = dailyBackupStatus.enabled,
-                    onCheckedChange = onDailyBackupChanged,
-                )
+            BackupSection(R.string.model_backup_section) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsActionRow(
+                        icon = Icons.Rounded.FileUpload,
+                        title = stringResource(R.string.model_backup_export),
+                        summary = stringResource(R.string.model_backup_export_description),
+                        onClick = { onExportClick(BackupFormat.TRAINED_MODEL) },
+                        enabled = !isWorking,
+                        index = 0,
+                        count = 2,
+                    )
+                    SettingsActionRow(
+                        icon = Icons.Rounded.FileDownload,
+                        title = stringResource(R.string.model_backup_import),
+                        summary = stringResource(R.string.model_backup_import_description),
+                        onClick = { onImportClick(BackupFormat.TRAINED_MODEL) },
+                        enabled = !isWorking,
+                        index = 1,
+                        count = 2,
+                    )
+                }
+                val folder = dailyBackupStatus.folder
+                val rowCount = if (folder == null) 2 else 3
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.daily_local_backup_title),
+                        summary = stringResource(R.string.daily_local_backup_summary),
+                        checked = dailyBackupStatus.enabled,
+                        onCheckedChange = onDailyBackupChanged,
+                        index = 0,
+                        count = rowCount,
+                    )
+                    SettingsActionRow(
+                        icon = Icons.Rounded.FolderOpen,
+                        title = stringResource(R.string.daily_local_backup_folder),
+                        summary = folder?.name ?: stringResource(R.string.daily_local_backup_default_folder),
+                        onClick = onChooseFolder,
+                        index = 1,
+                        count = rowCount,
+                    )
+                    if (folder != null) {
+                        SettingsActionRow(
+                            icon = Icons.Rounded.Restore,
+                            title = stringResource(R.string.daily_local_backup_use_default),
+                            onClick = onUseDefaultFolder,
+                            index = 2,
+                            count = rowCount,
+                        )
+                    }
+                }
                 dailyBackupStatus.problem?.let { problem ->
                     Text(
                         text = stringResource(
                             when (problem) {
                                 DailyBackupProblem.TOO_LARGE -> R.string.daily_local_backup_too_large
                                 DailyBackupProblem.STORAGE -> R.string.daily_local_backup_storage_error
+                                DailyBackupProblem.FOLDER -> R.string.daily_local_backup_selected_folder_error
                             },
                         ),
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -274,7 +332,6 @@ private fun MyDataSettingsContent(
                     )
                 }
             }
-            cloudBackup()
 
             if (isWorking) {
                 LoadingIndicator(
@@ -284,6 +341,19 @@ private fun MyDataSettingsContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun BackupSection(title: Int, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(title),
+            modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleSmall,
+        )
+        content()
     }
 }
 

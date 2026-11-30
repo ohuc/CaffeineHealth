@@ -73,8 +73,10 @@ cloud drive, is up to you and the service you pick.
 
 Model-inclusive v2 exports also include feedback, the local model checkpoint, and available custom
 drink images. If you turn on **Daily local backups**, the app saves this format in
-**Downloads/CaffeineHealth Backups** and keeps its seven newest automatic copies. The files are
-unencrypted and stay in Downloads when you turn the feature off. You can remove them in your file manager.
+**Downloads/CaffeineHealth Backups** or the local folder you select in **Model backups (v2)**.
+The app keeps its seven newest automatic copies in the active folder. The files are unencrypted
+and stay where they were saved when you switch folders or turn daily backups off. You can remove
+them in your file manager. The selected folder permission is stored on your device.
 
 ### Google Drive backup (Google Play edition, optional)
 

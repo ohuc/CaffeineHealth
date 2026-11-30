@@ -94,7 +94,7 @@ Log drinks from a curated catalog, watch your active caffeine level in real time
 - **Sleep threshold:** define the milligram level you consider safe before bed
 - **Appearance:** theme and display preferences
 - **Date & time format:** 12-hour / 24-hour clock, date format customization
-- **My Data:** opt into daily v2 JSON backups in Downloads/CaffeineHealth Backups. The app rotates the seven newest automatic copies. V2 includes available custom drink images. [Backup formats and limits](docs/model-backups.md)
+- **My Data** has separate v1 and v2 backup sections. V2 includes available custom drink images and offers opt-in daily JSON backups. Choose a local folder or keep the default **Downloads/CaffeineHealth Backups**. The app keeps its seven newest automatic copies in the active folder. [Backup formats and limits](docs/model-backups.md)
 - **Automation:** opt-in broadcast intent so Tasker, MacroDroid or an NFC tag can log drinks for you
 
 ### 🤖 Automation (Tasker, NFC tags)

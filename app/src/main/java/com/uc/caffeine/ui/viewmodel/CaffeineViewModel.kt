@@ -70,6 +70,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -168,6 +169,18 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
 
     internal fun updateDailyBackupEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepo.setDailyBackupEnabled(enabled) }
+    }
+
+    internal fun changeDailyBackupFolder(tree: Uri?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                settingsRepo.changeDailyBackupFolder(tree)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                onExportError(getApplication<Application>().getString(R.string.daily_local_backup_folder_error))
+            }
+        }
     }
     // A backup can be much larger than the saved-instance-state Bundle. Keep the pending
     // import in the ViewModel while the owner chooses merge/replace across window changes.
