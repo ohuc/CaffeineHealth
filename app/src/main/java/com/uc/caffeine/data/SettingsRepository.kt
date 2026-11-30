@@ -24,6 +24,8 @@ import java.util.Locale
 
 // Extension property to create DataStore
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_settings")
+// Android's backup rules allowlist user_settings only. A restored profile should not enable exports.
+private val Context.dailyBackupStore: DataStore<Preferences> by preferencesDataStore(name = "daily_local_backup")
 
 object SettingsKeys {
     val HALF_LIFE_MINUTES = intPreferencesKey("half_life_minutes")
@@ -95,7 +97,7 @@ class SettingsRepository(private val context: Context) {
     private val dailyBackupEnabled = booleanPreferencesKey("daily_local_backup_enabled")
     private val dailyBackupProblem = stringPreferencesKey("daily_local_backup_problem")
 
-    internal val dailyBackupStatus: Flow<DailyBackupStatus> = context.dataStore.data.map { prefs ->
+    internal val dailyBackupStatus: Flow<DailyBackupStatus> = context.dailyBackupStore.data.map { prefs ->
         DailyBackupStatus(
             enabled = prefs[dailyBackupEnabled] ?: false,
             problem = DailyBackupProblem.entries.firstOrNull { it.name == prefs[dailyBackupProblem] },
@@ -103,14 +105,14 @@ class SettingsRepository(private val context: Context) {
     }
 
     internal suspend fun setDailyBackupEnabled(enabled: Boolean) {
-        context.dataStore.edit { prefs ->
+        context.dailyBackupStore.edit { prefs ->
             prefs[dailyBackupEnabled] = enabled
             prefs.remove(dailyBackupProblem)
         }
     }
 
     internal suspend fun setDailyBackupProblem(problem: DailyBackupProblem?) {
-        context.dataStore.edit { prefs ->
+        context.dailyBackupStore.edit { prefs ->
             if (prefs[dailyBackupEnabled] == true && problem != null) {
                 prefs[dailyBackupProblem] = problem.name
             } else {
