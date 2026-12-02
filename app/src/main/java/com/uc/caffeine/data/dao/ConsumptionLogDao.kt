@@ -36,6 +36,19 @@ interface ConsumptionLogDao {
         durationMinutes: Int,
     )
 
+    /**
+     * Gives every logged entry of one drink its current picture (#70). Matches the stable preset
+     * id, never the name; caffeine, serving, name and times stay as they were logged.
+     */
+    @Query(
+        """
+        UPDATE consumption_log
+        SET imageName = :imageName, emoji = :emoji
+        WHERE presetItemId = :presetItemId AND healthConnectRecordId IS NULL
+        """
+    )
+    suspend fun updateDrinkPicture(presetItemId: String, imageName: String, emoji: String): Int
+
     @Query("DELETE FROM consumption_log WHERE id = :entryId")
     suspend fun deleteEntryById(entryId: Int)
 

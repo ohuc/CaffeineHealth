@@ -15,6 +15,7 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.units.Volume
 import com.uc.caffeine.data.model.ConsumptionEntry
+import com.uc.caffeine.util.loggedVolumeMilliliters
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
@@ -127,10 +128,26 @@ class HealthConnectManager(private val context: Context) {
         if (entry.healthConnectRecordId != null) return
         if (!hasPermission()) return
         val records = mutableListOf<Record>(entry.toNutritionRecord(zoneId))
-        if (volumeMl != null && volumeMl > 0.0 && hasHydrationWritePermission()) {
-            records.add(entry.toHydrationRecord(volumeMl, zoneId))
+        if (hasHydrationWritePermission()) {
+            val hydrationMl = volumeMl?.takeIf { it > 0.0 } ?: loggedVolumeFor(entry)
+            if (hydrationMl != null) records.add(entry.toHydrationRecord(hydrationMl, zoneId))
         }
         runCatching { c.insertRecords(records) }
+    }
+
+    /**
+     * The entry's volume when the caller did not pass one (Recents, Duplicate, the Quick Add
+     * widget), from its drink's unit or the unit key itself ("ml", "fl oz", "liter") (#68).
+     */
+    private suspend fun loggedVolumeFor(entry: ConsumptionEntry): Double? {
+        val unit = entry.presetItemId.takeIf { it.isNotBlank() }?.let { itemId ->
+            runCatching {
+                CaffeineDatabase.getDatabase(context).drinkUnitDao()
+                    .getUnitsForPresetItemId(itemId)
+                    .firstOrNull { it.unitKey == entry.unitKey }
+            }.getOrNull()
+        }
+        return loggedVolumeMilliliters(entry.quantity, entry.unitKey, unit)
     }
 
     suspend fun syncAll(entries: List<ConsumptionEntry>, zoneId: ZoneId = ZoneId.systemDefault()) {

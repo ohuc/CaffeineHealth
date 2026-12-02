@@ -814,8 +814,10 @@ private data class OnlineLookup(val barcode: String, val phase: LookupPhase)
 private data class BarcodeLink(val presetId: Int, val barcode: String)
 
 private val CustomDrinkDraftSaver = listSaver<CustomDrinkDraft, String>(
-    save = { listOf(it.name, it.category, it.unitKey, it.caffeineMg?.toString().orEmpty()) },
-    restore = { CustomDrinkDraft(it[0], it[1], it[2], it[3].toDoubleOrNull()) },
+    save = {
+        listOf(it.name, it.category, it.unitKey, it.caffeineMg?.toString().orEmpty(), it.milliliters?.toString().orEmpty())
+    },
+    restore = { CustomDrinkDraft(it[0], it[1], it[2], it[3].toDoubleOrNull(), it.getOrNull(4)?.toDoubleOrNull()) },
 )
 
 private val OnlineLookupSaver = listSaver<OnlineLookup?, String>(
@@ -1664,6 +1666,7 @@ private fun CreateCustomDrinkSheet(
                     caffeineMg = caffeine,
                     barcode = barcode,
                     releaseMinutes = releaseMinutes,
+                    packMilliliters = draft.milliliters.takeIf { selectedUnitKey == draft.unitKey },
                 )
                 onDismiss()
             },

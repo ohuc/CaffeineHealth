@@ -16,7 +16,7 @@ class OpenFoodFactsDraftTest {
             packageAmount = 250.0,
             packageUnit = "ml",
         ).toCustomDrinkDraft()
-        assertEquals(CustomDrinkDraft("Red Bull", "energy_drink", "can", 80.0), draft)
+        assertEquals(CustomDrinkDraft("Red Bull", "energy_drink", "can", 80.0, milliliters = 250.0), draft)
     }
 
     @Test
@@ -25,6 +25,7 @@ class OpenFoodFactsDraftTest {
         assertEquals("soft_drink", draft.category)
         assertEquals("bottle", draft.unitKey)
         assertEquals(150.0, draft.caffeineMg!!, 0.001)
+        assertEquals(1500.0, draft.milliliters!!, 0.001)
     }
 
     @Test

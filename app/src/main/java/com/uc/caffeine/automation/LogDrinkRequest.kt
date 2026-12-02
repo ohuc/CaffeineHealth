@@ -6,6 +6,7 @@ import com.uc.caffeine.data.model.DrinkPreset
 import com.uc.caffeine.data.model.DrinkUnit
 import com.uc.caffeine.util.MIN_SERVING_QUANTITY
 import com.uc.caffeine.util.buildPresetConsumptionEntry
+import com.uc.caffeine.util.loggedVolumeMilliliters
 import com.uc.caffeine.util.defaultDurationFor
 
 /**
@@ -202,7 +203,7 @@ fun resolveAutomationEntry(
 
     return AutomationEntryResolution.Resolved(
         entry = entry,
-        volumeMl = unit.milliliters?.let { it * entry.quantity },
+        volumeMl = loggedVolumeMilliliters(entry.quantity, unit.unitKey, unit),
     )
 }
 

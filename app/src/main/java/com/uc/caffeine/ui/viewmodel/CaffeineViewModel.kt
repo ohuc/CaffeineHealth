@@ -32,6 +32,8 @@ import com.uc.caffeine.data.model.ConsumptionEntry
 import com.uc.caffeine.util.defaultDurationFor
 import com.uc.caffeine.util.coerceReleaseMinutes
 import com.uc.caffeine.util.resolveRecentConsumptionDuration
+import com.uc.caffeine.util.loggedVolumeMilliliters
+import com.uc.caffeine.util.customUnitMilliliters
 import com.uc.caffeine.data.model.DismissedHealthConnectRecord
 import com.uc.caffeine.data.model.DrinkPreset
 import com.uc.caffeine.data.model.DrinkUnit
@@ -696,7 +698,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
             val settings = userSettings.value
             if (settings.healthConnectEnabled) {
                 val zoneId = settings.resolvedZoneId()
-                val volumeMl = defaultUnit.milliliters
+                val volumeMl = loggedVolumeMilliliters(1.0, defaultUnit.unitKey, defaultUnit)
                 runCatching { healthConnectManager.writeEntry(entry.copy(id = newId.toInt()), zoneId, volumeMl) }
             }
         }
@@ -725,7 +727,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
             val settings = userSettings.value
             if (settings.healthConnectEnabled) {
                 val zoneId = settings.resolvedZoneId()
-                val volumeMl = unit.milliliters?.let { it * quantity }
+                val volumeMl = loggedVolumeMilliliters(quantity, unit.unitKey, unit)
                 runCatching { healthConnectManager.writeEntry(entry.copy(id = newId.toInt()), zoneId, volumeMl) }
             }
         }
@@ -834,7 +836,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                     durationMinutes = coercedDuration,
                 )
                 val zoneId = settings.resolvedZoneId()
-                val volumeMl = unit.milliliters?.let { it * quantity }
+                val volumeMl = loggedVolumeMilliliters(quantity, unit.unitKey, unit)
                 runCatching { healthConnectManager.writeEntry(updatedEntry, zoneId, volumeMl) }
             }
         }
@@ -1427,6 +1429,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         caffeineMg: Double,
         barcode: String? = null,
         releaseMinutes: Int? = null,
+        packMilliliters: Double? = null,
     ) {
         viewModelScope.launch {
             val preset = DrinkPreset(
@@ -1448,7 +1451,8 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                     drinkId = presetId,
                     unitKey = unitKey,
                     caffeineMg = caffeineMg,
-                    milliliters = null,
+                    // A known volume lets Health Connect record hydration (#68).
+                    milliliters = customUnitMilliliters(unitKey, packMilliliters),
                     grams = null,
                     isDefault = true,
                 )
@@ -1476,6 +1480,10 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                 defaultCaffeineMg = caffeineMg.toInt(),
                 releaseMinutes = releaseMinutes?.let(::coerceReleaseMinutes),
             )
+            // Keep a scanned pack's volume while the serving stays the same kind of container.
+            val previousMilliliters = unitDao.getUnitsForDrink(preset.id)
+                .firstOrNull { it.unitKey == unitKey }
+                ?.milliliters
             presetDao.update(updated)
             unitDao.deleteUnitsForDrink(preset.id)
             unitDao.insert(
@@ -1483,7 +1491,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                     drinkId = preset.id,
                     unitKey = unitKey,
                     caffeineMg = caffeineMg,
-                    milliliters = null,
+                    milliliters = customUnitMilliliters(unitKey, previousMilliliters),
                     grams = null,
                     isDefault = true,
                 )
@@ -1494,6 +1502,13 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
                 preset.itemId in userSettings.value.drinkDurationMinutes
             ) {
                 settingsRepo.setDrinkDurationMinutes(preset.itemId, null)
+            }
+            // A new picture or emoji also shows on everything already logged for this drink (#70).
+            if (
+                preset.itemId.isNotBlank() &&
+                (preset.imageName != updated.imageName || preset.emoji != updated.emoji)
+            ) {
+                logDao.updateDrinkPicture(preset.itemId, updated.imageName, updated.emoji)
             }
             triggerWidgetRefresh()
         }

@@ -167,6 +167,8 @@ data class CustomDrinkDraft(
     val category: String = "coffee",
     val unitKey: String = "cup",
     val caffeineMg: Double? = null,
+    /** Pack volume of a scanned can or bottle, kept for Health Connect hydration (#68). */
+    val milliliters: Double? = null,
 )
 
 /**
@@ -185,6 +187,7 @@ fun ScannedProduct.toCustomDrinkDraft(): CustomDrinkDraft {
             category = category,
             unitKey = if (packageAmount <= 500.0 && (category == "energy_drink" || category == "soft_drink")) "can" else "bottle",
             caffeineMg = perUnit?.times(packageAmount),
+            milliliters = packageAmount,
         )
         unit != null -> CustomDrinkDraft(name, category, unit, perUnit)
         else -> CustomDrinkDraft(name = name, category = category)
