@@ -1,0 +1,9 @@
+- Trends: your daily average by day, week or month, split by source
+- Gram amounts for instant coffee, matcha, powders and tea bags
+- New photos across the drink catalogue
+- Hydration from your own drinks and quick logs now reaches Health Connect
+- Changing a custom drink's picture updates your past logs
+- Choose the app font
+- Coach never suggests going past 400 mg in a day
+- Fixes for widgets, clipped tiles, the ring label and Dynamic widget colours
+- Polish and updated translations
