@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Cable
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -87,17 +88,11 @@ internal fun SettingsListScreen(
     onLookAndFeelClick: () -> Unit,
     onConnectionsClick: () -> Unit,
     onLanguageClick: () -> Unit,
-    onWhatsNewSeen: () -> Unit,
+    onAboutClick: () -> Unit,
     distributionUi: DistributionUi,
     onDistributionClick: () -> Unit,
-    onDeveloperClick: () -> Unit,
     selectedCategory: String? = null,
 ) {
-    val haptics = rememberAppHaptics()
-    val context = LocalContext.current
-    var showWhatsNewSheet by rememberSaveable { mutableStateOf(false) }
-    var showImageCredits by rememberSaveable { mutableStateOf(false) }
-
     val personal = listOf(
         SettingsNavItem(
             title = stringResource(R.string.settings_caffeine_profile_title),
@@ -130,7 +125,7 @@ internal fun SettingsListScreen(
             selected = selectedCategory == "connections",
         ),
     )
-    val language = listOf(
+    val general = listOf(
         SettingsNavItem(
             title = stringResource(R.string.settings_language_title),
             summary = stringResource(R.string.settings_language_summary),
@@ -138,10 +133,14 @@ internal fun SettingsListScreen(
             onClick = onLanguageClick,
             selected = selectedCategory == "language",
         ),
+        SettingsNavItem(
+            title = stringResource(R.string.settings_about_title),
+            summary = stringResource(R.string.settings_about_summary, BuildConfig.VERSION_NAME),
+            icon = Icons.Rounded.Info,
+            onClick = onAboutClick,
+            selected = selectedCategory == "about",
+        ),
     )
-    val brand = distributionUi.aboutBrand()
-    val appIconPainter = rememberDrawablePainter(brand.icon)
-
     SettingsPageScaffold(title = stringResource(R.string.settings_title)) { bottomPadding ->
         LazyColumn(
             modifier = Modifier
@@ -153,135 +152,7 @@ internal fun SettingsListScreen(
             item { distributionUi.SettingsEntry(onDistributionClick) }
             item { SettingsNavGroup(personal) }
             item { SettingsNavGroup(app) }
-            item { SettingsNavGroup(language) }
-
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    SettingsSectionLabel(stringResource(R.string.settings_about_title))
-                    SegmentedListItem(
-                        onClick = {},
-                        leadingContent = {
-                            Image(
-                                painter = appIconPainter,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .pointerInput(distributionUi.hasDeveloperSettings) {
-                                        // Hidden developer page: double-tap the app icon.
-                                        if (distributionUi.hasDeveloperSettings) {
-                                            detectTapGestures(onDoubleTap = { haptics.toggle(); onDeveloperClick() })
-                                        }
-                                    },
-                            )
-                        },
-                        supportingContent = {
-                            Column {
-                                Text(stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME))
-                                Text(stringResource(R.string.distribution_edition_label))
-                            }
-                        },
-                        trailingContent = {
-                            FilledTonalIconButton(
-                                onClick = {
-                                    haptics.toggle()
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ohuc/CaffeineHealth")),
-                                    )
-                                },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_github),
-                                    contentDescription = stringResource(R.string.settings_about_github_cd),
-                                )
-                            }
-                        },
-                        verticalAlignment = Alignment.CenterVertically,
-                        shapes = segmentedListItemShapes(0, 4),
-                        colors = settingsRowColors(),
-                    ) {
-                        Text(brand.name, style = MaterialTheme.typography.titleMediumEmphasized)
-                    }
-                    SegmentedListItem(
-                        onClick = {
-                            haptics.toggle()
-                            showWhatsNewSheet = true
-                        },
-                        leadingContent = { Icon(Icons.Rounded.NewReleases, contentDescription = null) },
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_whats_new_summary, BuildConfig.VERSION_NAME), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        },
-                        trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
-                        verticalAlignment = Alignment.CenterVertically,
-                        shapes = segmentedListItemShapes(1, 4),
-                        colors = settingsRowColors(),
-                    ) {
-                        Text(stringResource(R.string.settings_whats_new_title), style = MaterialTheme.typography.titleMediumEmphasized)
-                    }
-                    val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
-                    SegmentedListItem(
-                        onClick = {
-                            haptics.toggle()
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyPolicyUrl)))
-                        },
-                        leadingContent = { Icon(Icons.Rounded.PrivacyTip, contentDescription = null) },
-                        supportingContent = { Text(stringResource(R.string.privacy_policy_summary), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        trailingContent = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) },
-                        verticalAlignment = Alignment.CenterVertically,
-                        shapes = segmentedListItemShapes(2, 4),
-                        colors = settingsRowColors(),
-                    ) {
-                        Text(stringResource(R.string.privacy_policy_title), style = MaterialTheme.typography.titleMediumEmphasized)
-                    }
-                    SettingsActionRow(
-                        icon = Icons.Rounded.PhotoLibrary,
-                        title = stringResource(R.string.settings_image_credits_title),
-                        summary = stringResource(R.string.settings_image_credits_summary),
-                        onClick = { showImageCredits = true },
-                        index = 3,
-                        count = 4,
-                    )
-                }
-            }
+            item { SettingsNavGroup(general) }
         }
     }
-
-    if (showWhatsNewSheet) {
-        WhatsNewSheet(
-            onDismiss = {
-                showWhatsNewSheet = false
-                onWhatsNewSeen()
-            },
-        )
-    }
-
-    if (showImageCredits) {
-        ImageCreditsDialog(onDismiss = { showImageCredits = false })
-    }
-}
-
-/** CC BY-SA attribution for the Open Food Facts drink photos, read from assets/image_credits.md. */
-@Composable
-private fun ImageCreditsDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val credits = remember(context) {
-        runCatching {
-            context.assets.open("image_credits.md").bufferedReader().use { it.readText() }
-        }.getOrDefault("")
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_image_credits_title)) },
-        text = {
-            Text(
-                text = credits,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
-        },
-    )
 }

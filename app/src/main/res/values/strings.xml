@@ -61,6 +61,8 @@
     <string name="automation_disabled_toast">Caffeine Health: automation is off. Turn it on in Settings → Automation.</string>
     <string name="automation_error_toast">Caffeine Health couldn\'t log that: %1$s</string>
     <string name="settings_about_title">About</string>
+    <string name="settings_about_summary">Version %1$s, what\'s new and privacy</string>
+    <string name="settings_about_source_code">Source code</string>
     <string name="settings_whats_new_title">What\'s New</string>
     <string name="settings_whats_new_summary">See what\'s new in v%s</string>
     <string name="settings_about_version">v%s</string>
@@ -783,6 +785,12 @@
     <string name="appearance_color_palette_ocean">Ocean</string>
     <string name="appearance_color_palette_sakura">Sakura</string>
     <string name="appearance_font_label">Font</string>
+    <string name="appearance_font_mixed_summary">Montserrat headings, Google Sans Flex titles, Inter text</string>
+    <string name="appearance_font_classic_summary">Instrument Serif headings, Montserrat text</string>
+    <string name="appearance_font_system_summary">Your phone\'s font</string>
+    <string name="appearance_font_single_summary">One typeface throughout</string>
+    <string name="appearance_font_preview_title">Flat white</string>
+    <string name="appearance_font_preview_body">Headings, numbers and text change with the font you pick.</string>
     <string name="appearance_font_mixed">Mixed</string>
     <string name="appearance_font_classic">Classic</string>
     <string name="appearance_font_system">System</string>

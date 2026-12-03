@@ -49,6 +49,8 @@ private enum class SettingsDestination : NavKey {
     Automation,
     LookAndFeel,
     Connections,
+    About,
+    Font,
     Developer,
 }
 
@@ -121,16 +123,16 @@ fun SettingsScreen(
                         onLookAndFeelClick = { nestedBackStack.openPane(SettingsDestination.LookAndFeel) },
                         onConnectionsClick = { nestedBackStack.openPane(SettingsDestination.Connections) },
                         onLanguageClick = { nestedBackStack.openPane(SettingsDestination.Language) },
-                        onWhatsNewSeen = viewModel::markWhatsNewSeen,
+                        onAboutClick = { nestedBackStack.openPane(SettingsDestination.About) },
                         distributionUi = viewModel.distributionServices.distributionUi,
                         onDistributionClick = { viewModel.openPlus() },
-                        onDeveloperClick = { nestedBackStack.openPane(SettingsDestination.Developer) },
                         selectedCategory = when (nestedBackStack.getOrNull(1)) {
                             SettingsDestination.CaffeineProfile -> "profile"
                             SettingsDestination.Notifications -> "notifications"
                             SettingsDestination.LookAndFeel -> "appearance"
                             SettingsDestination.Connections -> "connections"
                             SettingsDestination.Language -> "language"
+                            SettingsDestination.About -> "about"
                             else -> null
                         },
                     )
@@ -162,6 +164,19 @@ fun SettingsScreen(
                             }
                         },
                         onMyDataClick = { nestedBackStack.add(SettingsDestination.MyData) },
+                        onBack = { nestedBackStack.removeLastOrNull() },
+                    )
+
+                    SettingsDestination.About -> AboutSettingsScreen(
+                        distributionUi = viewModel.distributionServices.distributionUi,
+                        onWhatsNewSeen = viewModel::markWhatsNewSeen,
+                        onDeveloperClick = { nestedBackStack.add(SettingsDestination.Developer) },
+                        onBack = { nestedBackStack.removeLastOrNull() },
+                    )
+
+                    SettingsDestination.Font -> FontSettingsScreen(
+                        selectedFont = userSettings.appFont,
+                        onFontChange = viewModel::updateAppFont,
                         onBack = { nestedBackStack.removeLastOrNull() },
                     )
 
@@ -203,7 +218,7 @@ fun SettingsScreen(
                         onHomeViewModeChange = viewModel::updateHomeViewMode,
                         onStickyHomeChartChange = viewModel::updateStickyHomeChart,
                         onColorPaletteChange = viewModel::updateColorPalette,
-                        onAppFontChange = viewModel::updateAppFont,
+                        onFontClick = { nestedBackStack.add(SettingsDestination.Font) },
                         onRecentServingsCountChange = viewModel::updateRecentServingsCount,
                         onBack = { nestedBackStack.removeLastOrNull() },
                     )
