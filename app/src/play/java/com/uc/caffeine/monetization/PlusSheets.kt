@@ -67,6 +67,7 @@ internal fun PlusSheet(
                 onClick = { haptics.toggle(); hideThen(onPrimary) },
                 shapes = ButtonDefaults.shapesFor(height),
                 contentPadding = ButtonDefaults.contentPaddingFor(height),
+                colors = ButtonDefaults.buttonColors(containerColor = plusColors.accent, contentColor = plusColors.onAccent),
                 modifier = Modifier.fillMaxWidth().heightIn(min = height),
             ) { Text(primaryLabel, style = ButtonDefaults.textStyleFor(height)) }
             TextButton(
@@ -128,10 +129,10 @@ private fun ThreeDaysHero() {
                 Box(
                     Modifier
                         .size(44.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+                        .background(plusColors.container, MaterialShapes.Cookie9Sided.toShape()),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = plusColors.onContainer)
                 }
                 Text(
                     stringResource(R.string.plus_trial_day, index + 1),

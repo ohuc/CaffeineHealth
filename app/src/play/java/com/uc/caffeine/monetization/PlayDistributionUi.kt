@@ -67,11 +67,11 @@ internal class PlayDistributionUi(
             shapes = segmentedListItemShapes(0, 1),
             colors = ListItemDefaults.segmentedColors(
                 containerColor = CaffeineSurfaceDefaults.groupedListContainerColor,
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                selectedLeadingContentColor = MaterialTheme.colorScheme.primary,
-                selectedSupportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                selectedTrailingContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedContainerColor = plusColors.container,
+                selectedContentColor = plusColors.onContainer,
+                selectedLeadingContentColor = plusColors.accent,
+                selectedSupportingContentColor = plusColors.onContainer.copy(alpha = 0.85f),
+                selectedTrailingContentColor = plusColors.onContainer,
             ),
             modifier = Modifier.heightIn(min = 72.dp),
         ) {
@@ -178,7 +178,8 @@ internal class PlayDistributionUi(
             Spacer(Modifier.height(12.dp))
             Surface(
                 shape = RoundedCornerShape(28.dp),
-                color = if (problem) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+                color = if (problem) MaterialTheme.colorScheme.errorContainer else plusColors.container,
+                contentColor = if (problem) MaterialTheme.colorScheme.onErrorContainer else plusColors.onContainer,
             ) {
                 Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

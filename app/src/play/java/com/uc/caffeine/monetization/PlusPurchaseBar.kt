@@ -81,6 +81,7 @@ private fun PlusPrimaryAction(cta: PlusCta, activityAvailable: Boolean, onPrimar
     val height = ButtonDefaults.MediumContainerHeight
     Button(onClick = onPrimary, enabled = cta == PlusCta.RefreshToContinue || (cta is PlusCta.Subscribe && activityAvailable),
         shapes = ButtonDefaults.shapesFor(height), contentPadding = ButtonDefaults.contentPaddingFor(height),
+        colors = ButtonDefaults.buttonColors(containerColor = plusColors.accent, contentColor = plusColors.onAccent),
         modifier = modifier.heightIn(min = height).semantics { stateDescription = label }) {
         if (cta is PlusCta.Disabled && cta.progress && motion) {
             LoadingIndicator(Modifier.size(22.dp))

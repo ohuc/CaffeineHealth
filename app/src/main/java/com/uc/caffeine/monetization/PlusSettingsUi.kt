@@ -56,11 +56,11 @@ fun PlusDivider(label: String, onClick: (() -> Unit)?, modifier: Modifier = Modi
             }
             val pillModifier = if (fullWidth) Modifier.fillMaxWidth() else Modifier.widthIn(max = maxWidth - 48.dp)
             if (onClick != null) Button(onClick = { haptics.toggle(); onClick() }, shapes = ButtonDefaults.shapes(),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                colors = ButtonDefaults.buttonColors(containerColor = plusColors.container,
+                    contentColor = plusColors.onContainer),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), modifier = pillModifier.heightIn(min = 48.dp), content = content)
-            else Surface(pillModifier.heightIn(min = 48.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+            else Surface(pillModifier.heightIn(min = 48.dp), shape = CircleShape, color = plusColors.container,
+                contentColor = plusColors.onContainer) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, content = content)
             }
         }

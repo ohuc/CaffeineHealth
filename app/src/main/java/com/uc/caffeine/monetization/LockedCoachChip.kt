@@ -53,7 +53,7 @@ fun LockedCoachChip(
         onClick = onClick,
         shapes = ButtonDefaults.shapes(),
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = lerp(colorScheme.surfaceContainerHigh, colorScheme.primaryContainer, highlight.value),
+            containerColor = lerp(colorScheme.surfaceContainerHigh, plusColors.container, highlight.value),
             contentColor = colorScheme.onSurface,
         ),
         contentPadding = PaddingValues(start = 6.dp, end = 12.dp),

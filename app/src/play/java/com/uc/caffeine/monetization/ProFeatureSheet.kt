@@ -70,10 +70,10 @@ private fun FeatureHero(feature: ProFeature) {
             Modifier
                 .size(96.dp)
                 .align(Alignment.Center)
-                .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie12Sided.toShape()),
+                .background(plusColors.container, MaterialShapes.Cookie12Sided.toShape()),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(feature.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            Icon(feature.icon, contentDescription = null, tint = plusColors.onContainer,
                 modifier = Modifier.size(44.dp))
         }
         PlusBadge(size = 36.dp, modifier = Modifier.align(Alignment.BottomEnd))

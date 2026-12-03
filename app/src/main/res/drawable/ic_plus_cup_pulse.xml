@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Caffeine Health+ mark, pulse layer: the heartbeat line inside the cup. Same frame as ic_plus_cup. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group
+        android:translateX="-31"
+        android:translateY="-30">
+        <path
+            android:pathData="M42,57 L49.5,57 L52.5,49 L56,65.5 L59.5,57 L66,57"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

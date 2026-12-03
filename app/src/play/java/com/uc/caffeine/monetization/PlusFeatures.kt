@@ -21,6 +21,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,54 +44,93 @@ private val plusBenefits = listOf(
     PlusBenefit(ProFeature.ExtendedAnalytics, R.string.plus_feature_analytics, R.string.plus_benefit_analytics_summary),
 )
 
+/** A benefit's icon in a rounded well: Crema for Plus benefits, neutral for the Free tier. */
 @Composable
-internal fun PlusFeatureIcon(icon: ImageVector) {
-    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+internal fun PlusFeatureIcon(icon: ImageVector, plus: Boolean = true) {
+    val colors = plusColors
+    Surface(shape = RoundedCornerShape(14.dp),
+        color = if (plus) colors.container else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (plus) colors.onContainer else MaterialTheme.colorScheme.onSecondaryContainer) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(22.dp)) }
     }
 }
 
 /**
- * What Plus adds, in two calm cards: the Coach with its illustrative sample grouped in one inset
- * panel, then every other benefit as a quiet icon row. No tiles of uneven height, no shape cycling.
+ * What Plus adds, as a bento: the Coach leads in a Crema tile with its illustrative sample, then
+ * the other five benefits as even tiles, two per row with Analytics full width at the end. Below
+ * 300dp of width or above 1.3x font scale every tile takes the full width.
  */
 @Composable
 internal fun PlusFeatureShowcase() {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                PlusBenefitLine(plusBenefits.first(), Modifier.padding(start = 4.dp, top = 4.dp, end = 4.dp))
-                // Inner radius = card radius (28) − card padding (16).
-                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(R.string.plus_coach_sample_label), style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        PlusCoachArt(Modifier.height(96.dp))
-                        PlusSampleChip()
-                        Text(stringResource(R.string.plus_coach_sample_note), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val plus = plusColors
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val oneColumn = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.3f
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Surface(shape = RoundedCornerShape(28.dp), color = plus.container, contentColor = plus.onContainer) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    PlusBenefitLine(plusBenefits.first(), Modifier.padding(start = 4.dp, top = 4.dp, end = 4.dp),
+                        supportingColor = plus.onContainer.copy(alpha = 0.85f), iconOnAccent = true)
+                    // Inner radius = card radius (28) − card padding (16).
+                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(stringResource(R.string.plus_coach_sample_label), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            PlusCoachArt(Modifier.height(96.dp))
+                            PlusSampleChip()
+                            Text(stringResource(R.string.plus_coach_sample_note), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
-        }
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                plusBenefits.drop(1).forEach { PlusBenefitLine(it) }
+            val rest = plusBenefits.drop(1)
+            if (oneColumn) {
+                rest.forEach { PlusBenefitTile(it, wide = true, modifier = Modifier.fillMaxWidth()) }
+            } else {
+                rest.dropLast(1).chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { PlusBenefitTile(it, wide = false, modifier = Modifier.weight(1f).fillMaxHeight()) }
+                    }
+                }
+                PlusBenefitTile(rest.last(), wide = true, modifier = Modifier.fillMaxWidth())
             }
         }
     }
 }
 
 @Composable
-private fun PlusBenefitLine(benefit: PlusBenefit, modifier: Modifier = Modifier) {
+private fun PlusBenefitTile(benefit: PlusBenefit, wide: Boolean, modifier: Modifier = Modifier) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier) {
+        if (wide) PlusBenefitLine(benefit, Modifier.padding(16.dp))
+        else Column(Modifier.padding(16.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PlusFeatureIcon(benefit.feature.icon)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(benefit.title), style = MaterialTheme.typography.titleMediumEmphasized)
+                Text(stringResource(benefit.summary), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlusBenefitLine(
+    benefit: PlusBenefit,
+    modifier: Modifier = Modifier,
+    supportingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    iconOnAccent: Boolean = false,
+) {
     Row(modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        PlusFeatureIcon(benefit.feature.icon)
+        if (iconOnAccent) {
+            val plus = plusColors
+            Surface(shape = RoundedCornerShape(14.dp), color = plus.accent, contentColor = plus.onAccent) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Icon(benefit.feature.icon, null, Modifier.size(22.dp)) }
+            }
+        } else PlusFeatureIcon(benefit.feature.icon)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(benefit.title), style = MaterialTheme.typography.titleMediumEmphasized)
-            Text(stringResource(benefit.summary), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(benefit.summary), style = MaterialTheme.typography.bodyMedium, color = supportingColor)
         }
     }
 }
@@ -118,7 +159,7 @@ internal fun PlusFreeTier() {
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PlusFeatureIcon(Icons.Rounded.Check)
+                PlusFeatureIcon(Icons.Rounded.Check, plus = false)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(R.string.plus_free_card_title), style = MaterialTheme.typography.titleMediumEmphasized,
                         modifier = Modifier.semantics { heading() })
@@ -165,7 +206,7 @@ internal fun PlusIncludedList() {
                     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         PlusFeatureIcon(benefit.feature.icon)
                         Text(stringResource(benefit.title), style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.weight(1f))
-                        Icon(Icons.Rounded.Check, stringResource(R.string.plus_included_check), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Rounded.Check, stringResource(R.string.plus_included_check), Modifier.size(20.dp), tint = plusColors.accent)
                     }
                 }
             }

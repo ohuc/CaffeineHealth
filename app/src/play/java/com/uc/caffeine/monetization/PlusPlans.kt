@@ -18,12 +18,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uc.caffeine.R
+import com.uc.caffeine.ui.components.rememberAppHaptics
 import com.uc.caffeine.ui.components.shimmerEffect
 
 @Composable
@@ -44,11 +47,91 @@ internal fun PlusPlanCards(plans: PlusPlans, selectedId: String?, onSelect: (Str
                             if (motion) Modifier.shimmerEffect(shape) else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)))
                     }
                 }
-                is PlusPlans.Ready -> Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(PlanGap)) {
-                    current.plans.forEachIndexed { index, plan ->
-                        PlusPlanCard(plan, index, current.plans.size, plan.id == selectedId, current.enabled) { onSelect(plan.id) }
+                is PlusPlans.Ready -> BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    // Three toggles fit side by side on phones; large text or a very narrow window
+                    // falls back to the stacked connected cards so labels never truncate.
+                    val toggles = current.plans.size in 2..3 && LocalDensity.current.fontScale <= 1.3f && maxWidth >= 300.dp
+                    if (toggles) PlusPlanToggle(current.plans, selectedId, current.enabled, onSelect)
+                    else Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(PlanGap)) {
+                        current.plans.forEachIndexed { index, plan ->
+                            PlusPlanCard(plan, index, current.plans.size, plan.id == selectedId, current.enabled) { onSelect(plan.id) }
+                        }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Plans as an M3 Expressive connected button group (Monthly / Yearly / Lifetime) whose checked
+ * button morphs to a full pill, then one Crema price card for the selected plan. The full
+ * renewal terms stay in the purchase bar right above the buy button.
+ */
+@Composable
+private fun PlusPlanToggle(plans: List<StorePlan>, selectedId: String?, enabled: Boolean, onSelect: (String) -> Unit) {
+    val plus = plusColors
+    val haptics = rememberAppHaptics()
+    val selected = plans.firstOrNull { it.id == selectedId }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+            plans.forEachIndexed { index, plan ->
+                val checked = plan.id == selectedId
+                ToggleButton(
+                    checked = checked,
+                    onCheckedChange = { if (!checked) { haptics.toggle(); onSelect(plan.id) } },
+                    enabled = enabled,
+                    shapes = when (index) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        plans.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                    colors = ToggleButtonDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        checkedContainerColor = plus.accent,
+                        checkedContentColor = plus.onAccent,
+                    ),
+                    modifier = Modifier.weight(if (plan.duration == PlanDuration.YEARLY) 1.2f else 1f).heightIn(min = 56.dp)
+                        .semantics { role = Role.RadioButton },
+                ) {
+                    Text(stringResource(plan.duration.plusLabelResource()), style = MaterialTheme.typography.labelLargeEmphasized,
+                        textAlign = TextAlign.Center, maxLines = 1)
+                }
+            }
+        }
+        selected?.let { PlusPriceCard(it) }
+    }
+}
+
+@Composable
+private fun PlusPriceCard(plan: StorePlan) {
+    val plus = plusColors
+    val motion = LocalPlusMotionEnabled.current
+    val fadeInSpec = if (motion) MaterialTheme.motionScheme.defaultEffectsSpec<Float>() else snap()
+    val fadeOutSpec = if (motion) MaterialTheme.motionScheme.fastEffectsSpec<Float>() else snap()
+    val sizeSpec = if (motion) MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntSize>() else snap()
+    Surface(shape = RoundedCornerShape(28.dp), color = plus.container, contentColor = plus.onContainer,
+        modifier = Modifier.fillMaxWidth()) {
+        AnimatedContent(plan, contentKey = { it.id },
+            transitionSpec = {
+                (fadeIn(fadeInSpec) togetherWith fadeOut(fadeOutSpec)) using SizeTransform { _, _ -> sizeSpec }
+            }, label = "plus_price_card") { current ->
+            Column(Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(horizontal = 20.dp, vertical = 16.dp)
+                .semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(current.localizedPrice, style = MaterialTheme.typography.headlineSmallEmphasized)
+                    if (current.duration == PlanDuration.YEARLY) {
+                        Surface(shape = CircleShape, color = plus.accent, contentColor = plus.onAccent) {
+                            Text(stringResource(R.string.plus_best_value), style = MaterialTheme.typography.labelMediumEmphasized,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
+                        }
+                    }
+                }
+                Text(stringResource(current.duration.plusCaptionResource()), style = MaterialTheme.typography.bodyMedium,
+                    color = plus.onContainer.copy(alpha = 0.85f))
             }
         }
     }
@@ -83,9 +166,9 @@ private fun PlusPlanCard(plan: StorePlan, index: Int, count: Int, selected: Bool
     val top by animateDpAsState(planTopRadius(index, selected), spatial, label = "plus_plan_top")
     val bottom by animateDpAsState(planBottomRadius(index, count, selected), spatial, label = "plus_plan_bottom")
     val container by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        if (selected) plusColors.container else MaterialTheme.colorScheme.surfaceContainerHigh,
         if (motion) MaterialTheme.motionScheme.defaultEffectsSpec() else snap(), label = "plus_plan_color")
-    val foreground = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val foreground = if (selected) plusColors.onContainer else MaterialTheme.colorScheme.onSurface
     val supporting = if (selected) foreground else MaterialTheme.colorScheme.onSurfaceVariant
     val priceStyle = MaterialTheme.typography.titleLargeEmphasized
     val measurer = rememberTextMeasurer()
@@ -104,7 +187,7 @@ private fun PlusPlanCard(plan: StorePlan, index: Int, count: Int, selected: Bool
                         itemVerticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(plan.duration.plusLabelResource()), style = MaterialTheme.typography.titleMediumEmphasized)
                         if (plan.duration == PlanDuration.YEARLY) {
-                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                            Surface(shape = CircleShape, color = plusColors.accent, contentColor = plusColors.onAccent) {
                                 Text(stringResource(R.string.plus_best_value), style = MaterialTheme.typography.labelMediumEmphasized,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
                             }
@@ -125,7 +208,8 @@ internal fun PlusFreeDayRow(onStart: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.plus_free_day_card_title), style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        FilledTonalButton(onClick = onStart, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+        FilledTonalButton(onClick = onStart, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = plusColors.container, contentColor = plusColors.onContainer)) {
             Text(stringResource(R.string.plus_trial_try), textAlign = TextAlign.Center)
         }
         Text(stringResource(R.string.plus_trial_terms), style = MaterialTheme.typography.bodySmall,

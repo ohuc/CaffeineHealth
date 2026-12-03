@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Caffeine Health+ mark, cup layer: the Pulse Cup outline from the Plus launcher artwork,
+    centred and cropped to the drawing. Drawn under ic_plus_cup_pulse, each tinted in code.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group
+        android:translateX="-31"
+        android:translateY="-30">
+        <path
+            android:pathData="M36.5,41 L39.5,68.5 C40,72.5 42.5,74.5 46.5,74.5 L61.5,74.5 C65.5,74.5 68,72.5 68.5,68.5 L71.5,41 Z"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M70.7,47 L73.5,47 C79,47 81.5,50 81.5,54 C81.5,58 79,61 73.5,61 L69.2,61"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
