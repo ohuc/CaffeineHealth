@@ -83,7 +83,7 @@ private fun SeparationKitPreview(@PreviewParameter(SeparationPaletteProvider::cl
 private fun AppearanceSeparationPreview(@PreviewParameter(SeparationPreviewProvider::class) case: SeparationPreviewCase) {
     SeparationPreviewTheme(case) {
         AppearanceSettingsScreen(UserSettings(colorPalette = if (case.saved) AppColorPalette.MATCHA else AppColorPalette.DYNAMIC,
-            expressiveBlur = case.saved, themeMode = if (case.dark) ThemeMode.DARK else ThemeMode.LIGHT), {}, {}, {}, {}, {}, {})
+            expressiveBlur = case.saved, themeMode = if (case.dark) ThemeMode.DARK else ThemeMode.LIGHT), {}, {}, {}, {})
     }
 }
 
@@ -93,7 +93,7 @@ private fun AppearanceSeparationPreview(@PreviewParameter(SeparationPreviewProvi
 private fun AppearancePalettePreview(@PreviewParameter(SeparationPaletteProvider::class) case: SeparationPreviewCase) {
     SeparationPreviewTheme(case) {
         AppearanceSettingsScreen(UserSettings(colorPalette = case.palette, expressiveBlur = true,
-            themeMode = if (case.dark) ThemeMode.DARK else ThemeMode.LIGHT), {}, {}, {}, {}, {}, {})
+            themeMode = if (case.dark) ThemeMode.DARK else ThemeMode.LIGHT), {}, {}, {}, {})
     }
 }
 

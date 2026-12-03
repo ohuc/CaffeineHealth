@@ -85,12 +85,9 @@ import com.uc.caffeine.ui.theme.colorSchemeForPalette
 internal fun AppearanceSettingsScreen(
     userSettings: UserSettings,
     onThemeModeChange: (ThemeMode) -> Unit,
-    onHomeViewModeChange: (HomeViewMode) -> Unit,
     onColorPaletteChange: (AppColorPalette) -> Unit,
-    onRecentServingsCountChange: (Int) -> Unit,
     onExpressiveBlurChange: (Boolean) -> Unit,
     onBack: () -> Unit,
-    onStickyHomeChartChange: (Boolean) -> Unit = {},
     onAppFontChange: (AppFont) -> Unit = {},
 ) {
     val haptics = rememberAppHaptics()
@@ -98,10 +95,6 @@ internal fun AppearanceSettingsScreen(
         ThemeMode.SYSTEM to stringResource(R.string.appearance_theme_mode_system),
         ThemeMode.LIGHT to stringResource(R.string.appearance_theme_mode_light),
         ThemeMode.DARK to stringResource(R.string.appearance_theme_mode_dark),
-    )
-    val homeViewModes = listOf(
-        HomeViewMode.GRAPH to stringResource(R.string.appearance_home_view_graph),
-        HomeViewMode.CIRCULAR to stringResource(R.string.appearance_home_view_circular),
     )
     val isDark = when (userSettings.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -148,56 +141,6 @@ internal fun AppearanceSettingsScreen(
                                         if (checked && userSettings.themeMode != themeMode) {
                                             haptics.toggle()
                                             onThemeModeChange(themeMode)
-                                        }
-                                    },
-                                    shapes = shapes,
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelMedium,
-                                    )
-                                }
-                        }
-                    },
-                    colors = ListItemDefaults.colors(
-                        containerColor = CaffeineSurfaceDefaults.groupedListContainerColor,
-                    ),
-                )
-            }
-
-    }
-    val homeContent: @Composable () -> Unit = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                ListItem(
-                    content = {
-                        Text(
-                            text = stringResource(R.string.appearance_home_view_label),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    },
-                    modifier = Modifier.clip(MaterialTheme.shapes.large),
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Rounded.DonutLarge,
-                            contentDescription = null,
-                        )
-                    },
-                    supportingContent = {
-                        AdaptiveConnectedButtonGroup(
-                            itemCount = homeViewModes.size,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                        ) { index, shapes ->
-                                val (mode, label) = homeViewModes[index]
-                                ToggleButton(
-                                    checked = userSettings.homeViewMode == mode,
-                                    onCheckedChange = { checked ->
-                                        if (checked && userSettings.homeViewMode != mode) {
-                                            haptics.toggle()
-                                            onHomeViewModeChange(mode)
                                         }
                                     },
                                     shapes = shapes,
@@ -281,19 +224,7 @@ internal fun AppearanceSettingsScreen(
                 selectedFont = if (appearanceLocked) AppFont.DEFAULT else userSettings.appFont,
                 onSelect = onAppFontChange,
             )
-            homeContent()
-            SettingsSwitchRow(
-                title = stringResource(R.string.appearance_sticky_chart_label),
-                summary = stringResource(R.string.appearance_sticky_chart_summary),
-                icon = Icons.Rounded.PushPin,
-                checked = userSettings.stickyHomeChart,
-                onCheckedChange = onStickyHomeChartChange,
-            )
             if (!appearanceLocked) blurContent(false)
-            RecentServingsCountItem(
-                count = userSettings.recentServingsCount,
-                onCountChange = onRecentServingsCountChange,
-            )
             if (appearanceLocked) {
                 PlusDivider(stringResource(R.string.plus_divider_label), openPlus)
                 PaletteChoices(
@@ -388,64 +319,6 @@ private fun PaletteChoices(
             ),
         )
     }
-}
-
-@Composable
-private fun RecentServingsCountItem(
-    count: Int,
-    onCountChange: (Int) -> Unit,
-) {
-    // Local drag state so the DataStore is written once per gesture, not on every frame.
-    var displayedCount by remember(count) { mutableIntStateOf(count) }
-
-    ListItem(
-        content = {
-            Text(
-                text = stringResource(R.string.appearance_recent_servings_label),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
-        modifier = Modifier.clip(MaterialTheme.shapes.large),
-        leadingContent = {
-            Icon(
-                imageVector = Icons.Rounded.History,
-                contentDescription = null,
-            )
-        },
-        trailingContent = {
-            Text(
-                text = if (displayedCount == 0) {
-                    stringResource(R.string.appearance_recent_servings_off)
-                } else {
-                    displayedCount.toString()
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        },
-        supportingContent = {
-            Column(modifier = Modifier.padding(top = 4.dp)) {
-                Text(
-                    text = stringResource(R.string.appearance_recent_servings_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ExpressiveIntSlider(
-                    value = displayedCount,
-                    onValueChange = { displayedCount = it },
-                    onValueChangeFinished = {
-                        if (displayedCount != count) onCountChange(displayedCount)
-                    },
-                    valueRange = 0..MAX_RECENT_SERVINGS,
-                    showStepMarks = true,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-        },
-        colors = ListItemDefaults.colors(
-            containerColor = CaffeineSurfaceDefaults.groupedListContainerColor,
-        ),
-    )
 }
 
 @Composable

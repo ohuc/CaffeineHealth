@@ -26,7 +26,9 @@
     <string name="settings_connections_summary">Health Connect, automation, export and import</string>
     <string name="settings_developer_title">Developer settings</string>
     <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_appearance_summary">Theme mode and dynamic color</string>
+    <string name="settings_appearance_summary">Theme, colors and font</string>
+    <string name="settings_home_screen_title">Home screen</string>
+    <string name="settings_home_screen_summary">Chart style, pinned chart and recent servings</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_summary">Choose your language</string>
     <string name="settings_date_time_title">Date and Time</string>
@@ -800,6 +802,8 @@
     <string name="appearance_font_sans_flex" translatable="false">Google Sans Flex</string>
     <string name="appearance_font_roboto_flex" translatable="false">Roboto Flex</string>
     <string name="appearance_font_space_grotesk" translatable="false">Space Grotesk</string>
+    <string name="appearance_font_sans_flex_short" translatable="false">Sans Flex</string>
+    <string name="appearance_font_space_grotesk_short" translatable="false">Grotesk</string>
 
     <!-- Circular caffeine view -->
     <string name="home_circular_view_cd">Caffeine progress indicator</string>

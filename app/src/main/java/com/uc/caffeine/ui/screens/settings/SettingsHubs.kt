@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SettingsRemote
@@ -24,10 +25,11 @@ import com.uc.caffeine.ui.components.SettingsPageScaffold
 import com.uc.caffeine.data.UserSettings
 import com.uc.caffeine.monetization.*
 
-/** Appearance and Date & time, plus the Play app-icon choice. */
+/** Appearance, Home screen and Date & time, plus the Play app-icon choice. */
 @Composable
 internal fun LookAndFeelSettingsScreen(
     onAppearanceClick: () -> Unit,
+    onHomeScreenClick: () -> Unit,
     onDateTimeClick: () -> Unit,
     distributionUi: DistributionUi,
     onOpenPlus: () -> Unit,
@@ -41,6 +43,12 @@ internal fun LookAndFeelSettingsScreen(
                     summary = stringResource(R.string.settings_appearance_summary),
                     icon = Icons.Rounded.Palette,
                     onClick = onAppearanceClick,
+                ),
+                SettingsNavItem(
+                    title = stringResource(R.string.settings_home_screen_title),
+                    summary = stringResource(R.string.settings_home_screen_summary),
+                    icon = Icons.Rounded.Home,
+                    onClick = onHomeScreenClick,
                 ),
                 SettingsNavItem(
                     title = stringResource(R.string.settings_date_time_title),

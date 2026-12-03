@@ -41,6 +41,7 @@ private enum class SettingsDestination : NavKey {
     WeeklySleepRota,
     Duration,
     Appearance,
+    HomeScreen,
     Language,
     DateTime,
     HealthConnect,
@@ -138,6 +139,7 @@ fun SettingsScreen(
 
                     SettingsDestination.LookAndFeel -> LookAndFeelSettingsScreen(
                         onAppearanceClick = { nestedBackStack.add(SettingsDestination.Appearance) },
+                        onHomeScreenClick = { nestedBackStack.add(SettingsDestination.HomeScreen) },
                         onDateTimeClick = { nestedBackStack.add(SettingsDestination.DateTime) },
                         distributionUi = viewModel.distributionServices.distributionUi,
                         onOpenPlus = { viewModel.openPlus() },
@@ -205,15 +207,20 @@ fun SettingsScreen(
                         onBack = { nestedBackStack.removeLastOrNull() },
                     )
 
+                    SettingsDestination.HomeScreen -> HomeScreenSettingsScreen(
+                        userSettings = userSettings,
+                        onHomeViewModeChange = viewModel::updateHomeViewMode,
+                        onStickyHomeChartChange = viewModel::updateStickyHomeChart,
+                        onRecentServingsCountChange = viewModel::updateRecentServingsCount,
+                        onBack = { nestedBackStack.removeLastOrNull() },
+                    )
+
                     SettingsDestination.Appearance -> AppearanceSettingsScreen(
                         userSettings = userSettings,
                         onThemeModeChange = viewModel::updateThemeMode,
                         onExpressiveBlurChange = viewModel::updateExpressiveBlur,
-                        onHomeViewModeChange = viewModel::updateHomeViewMode,
-                        onStickyHomeChartChange = viewModel::updateStickyHomeChart,
                         onColorPaletteChange = viewModel::updateColorPalette,
                         onAppFontChange = viewModel::updateAppFont,
-                        onRecentServingsCountChange = viewModel::updateRecentServingsCount,
                         onBack = { nestedBackStack.removeLastOrNull() },
                     )
 
