@@ -1689,6 +1689,8 @@ internal fun LegalSheet(
     onComplete: () -> Unit,
 ) {
     val sheetState = rememberFullHeightSheetState()
+    val uriHandler = LocalUriHandler.current
+    val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -1697,6 +1699,7 @@ internal fun LegalSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -1758,6 +1761,10 @@ internal fun LegalSheet(
                         )
                     }
                 }
+            }
+
+            TextButton(onClick = { uriHandler.openUri(privacyPolicyUrl) }) {
+                Text(stringResource(R.string.onboarding_legal_privacy_link))
             }
 
             Button(

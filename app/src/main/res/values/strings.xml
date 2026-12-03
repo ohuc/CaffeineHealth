@@ -649,7 +649,8 @@
     <string name="onboarding_legal_title">Legal stuff</string>
     <string name="onboarding_legal_subtitle">One quick acknowledgement before you start tracking.</string>
     <string name="onboarding_medical_disclaimer_title">Medical disclaimer</string>
-    <string name="onboarding_medical_disclaimer_body">Caffeine is for general wellness tracking only. It is not medical advice, diagnosis, or treatment. If you have health concerns, take medicines that affect caffeine, or notice severe symptoms, please talk to a clinician.</string>
+    <string name="onboarding_medical_disclaimer_body">Caffeine Health is for general wellness tracking only. It is not a medical device and does not give medical advice, diagnosis or treatment. Caffeine amounts and timings are estimates: real values and how your body handles caffeine vary. If you are pregnant or breastfeeding, under 18, have a heart condition or take medicines that affect caffeine, talk to a clinician. If you have chest pain, a racing heart or a seizure after caffeine, get emergency help.</string>
+    <string name="onboarding_legal_privacy_link">Read the privacy policy</string>
     <string name="onboarding_legal_acknowledgement">I understand this app offers estimates for personal tracking only and should not replace medical guidance.</string>
     <string name="onboarding_saving_profile">Saving profile…</string>
     <string name="onboarding_lets_start_tracking">Let\'s start tracking</string>
