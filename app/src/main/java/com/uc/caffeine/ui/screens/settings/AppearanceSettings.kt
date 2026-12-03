@@ -66,15 +66,12 @@ import androidx.compose.ui.unit.dp
 import com.uc.caffeine.R
 import com.uc.caffeine.data.AppColorPalette
 import com.uc.caffeine.data.AppFont
-import androidx.compose.material.icons.rounded.FontDownload
 import com.uc.caffeine.data.HomeViewMode
 import com.uc.caffeine.data.MAX_RECENT_SERVINGS
 import com.uc.caffeine.data.ThemeMode
 import com.uc.caffeine.data.UserSettings
 import com.uc.caffeine.ui.components.ExpressiveIntSlider
 import com.uc.caffeine.ui.components.SettingsPageScaffold
-import com.uc.caffeine.ui.components.SettingsNavGroup
-import com.uc.caffeine.ui.components.SettingsNavItem
 import com.uc.caffeine.ui.components.AdaptiveConnectedButtonGroup
 import com.uc.caffeine.ui.components.rememberAppHaptics
 import com.uc.caffeine.ui.theme.CaffeineSurfaceDefaults
@@ -94,7 +91,7 @@ internal fun AppearanceSettingsScreen(
     onExpressiveBlurChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onStickyHomeChartChange: (Boolean) -> Unit = {},
-    onFontClick: () -> Unit = {},
+    onAppFontChange: (AppFont) -> Unit = {},
 ) {
     val haptics = rememberAppHaptics()
     val themeModes = listOf(
@@ -278,17 +275,11 @@ internal fun AppearanceSettingsScreen(
                 dark = isDark,
                 onSelect = onColorPaletteChange,
             )
-            // A saved Plus font is kept while locked but not applied; name what is shown.
-            val shownFont = if (appearanceLocked) AppFont.DEFAULT else userSettings.appFont
-            SettingsNavGroup(
-                listOf(
-                    SettingsNavItem(
-                        title = stringResource(R.string.appearance_font_label),
-                        summary = stringResource(shownFont.labelRes()),
-                        icon = Icons.Rounded.FontDownload,
-                        onClick = onFontClick,
-                    ),
-                ),
+            FontGallery(
+                fonts = if (appearanceLocked) listOf(AppFont.DEFAULT) else AppFont.entries,
+                // A saved Plus font is kept while locked but not applied; show what is applied.
+                selectedFont = if (appearanceLocked) AppFont.DEFAULT else userSettings.appFont,
+                onSelect = onAppFontChange,
             )
             homeContent()
             SettingsSwitchRow(
@@ -310,6 +301,13 @@ internal fun AppearanceSettingsScreen(
                     selectedPalette = userSettings.colorPalette,
                     dark = isDark,
                     onSelect = onColorPaletteChange,
+                    locked = true,
+                    onLocked = onLocked,
+                )
+                FontGallery(
+                    fonts = AppFont.entries.filter { it != AppFont.DEFAULT },
+                    selectedFont = userSettings.appFont,
+                    onSelect = onAppFontChange,
                     locked = true,
                     onLocked = onLocked,
                 )

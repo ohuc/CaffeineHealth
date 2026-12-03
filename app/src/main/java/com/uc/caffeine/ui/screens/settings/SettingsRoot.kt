@@ -50,7 +50,6 @@ private enum class SettingsDestination : NavKey {
     LookAndFeel,
     Connections,
     About,
-    Font,
     Developer,
 }
 
@@ -174,11 +173,6 @@ fun SettingsScreen(
                         onBack = { nestedBackStack.removeLastOrNull() },
                     )
 
-                    SettingsDestination.Font -> FontSettingsScreen(
-                        selectedFont = userSettings.appFont,
-                        onFontChange = viewModel::updateAppFont,
-                        onBack = { nestedBackStack.removeLastOrNull() },
-                    )
 
                     SettingsDestination.Developer -> DeveloperSettingsScreen(
                         distributionUi = viewModel.distributionServices.distributionUi,
@@ -218,7 +212,7 @@ fun SettingsScreen(
                         onHomeViewModeChange = viewModel::updateHomeViewMode,
                         onStickyHomeChartChange = viewModel::updateStickyHomeChart,
                         onColorPaletteChange = viewModel::updateColorPalette,
-                        onFontClick = { nestedBackStack.add(SettingsDestination.Font) },
+                        onAppFontChange = viewModel::updateAppFont,
                         onRecentServingsCountChange = viewModel::updateRecentServingsCount,
                         onBack = { nestedBackStack.removeLastOrNull() },
                     )
