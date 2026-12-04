@@ -128,9 +128,11 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val POINTS_PER_2_HOURS = 8
 private const val POINTS_PER_3_HOURS = 12
@@ -342,6 +344,11 @@ fun CaffeineChart(
     val dotColor = colorScheme.primary.toArgb()
     val badgeColor = colorScheme.error.toArgb()
     val badgeTextColor = colorScheme.onError.toArgb()
+    // Decode the marker photos off the main thread instead of on the first frame that draws them.
+    LaunchedEffect(shownChartData.consumptionMarkers) {
+        val names = shownChartData.consumptionMarkers.mapNotNullTo(HashSet()) { it.entries.firstOrNull()?.imageName }
+        withContext(Dispatchers.IO) { DrinkBitmapCache.preload(context.applicationContext, names) }
+    }
     val consumptionDecoration = remember(
         shownChartData.consumptionMarkers, containerColor, strokeColor, dotColor, badgeColor, badgeTextColor,
     ) {
@@ -1236,16 +1243,29 @@ private val MarkerDotRadius = 4.dp
 private val MarkerImageGap = 6.dp
 private val MarkerBadgeRadius = 7.dp
 
+/**
+ * Drink photos for the chart markers. Shared by the draw pass and an off-main-thread preload
+ * ([preload]), so a marker usually finds its bitmap decoded before it is first drawn.
+ */
 private object DrinkBitmapCache {
-    private val cache = mutableMapOf<String, Bitmap?>()
+    private val missing = Bitmap.createBitmap(1, 1, Bitmap.Config.ALPHA_8)
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
 
     fun get(context: android.content.Context, imageName: String): Bitmap? {
-        return cache.getOrPut(imageName) {
-            try {
-                context.assets.open("items/$imageName.png").use { BitmapFactory.decodeStream(it) }
-            } catch (_: Exception) { null }
-        }
+        val bitmap = cache[imageName] ?: decode(context, imageName).also { cache[imageName] = it }
+        return bitmap.takeUnless { it === missing }
     }
+
+    fun preload(context: android.content.Context, imageNames: Collection<String>) {
+        imageNames.forEach { name -> if (name.isNotBlank()) get(context, name) }
+    }
+
+    // The 320 px catalogue cut-outs are drawn in a 24 dp circle, so half resolution is still
+    // sharper than the screen and takes a quarter of the memory.
+    private fun decode(context: android.content.Context, imageName: String): Bitmap = try {
+        val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+        context.assets.open("items/$imageName.png").use { BitmapFactory.decodeStream(it, null, options) }
+    } catch (_: Exception) { null } ?: missing
 }
 
 /** The live "now" line. Reads its x at draw time so the 1-second tick only redraws. */

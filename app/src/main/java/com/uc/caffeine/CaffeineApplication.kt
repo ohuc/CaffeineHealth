@@ -21,9 +21,12 @@ class CaffeineApplication : Application() {
         super.onCreate()
         // Helper processes (e.g. Play's icon-switch restarter) only run their own component.
         if (getProcessName() != packageName) return
-        com.uc.caffeine.util.AppLocale.migrateToPlatform(this)
         distributionServices
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        // A one-time move of the Android 12 language choice into LocaleManager; it reads
+        // SharedPreferences from disk, so keep it off the launch path's main thread.
+        scope.launch { com.uc.caffeine.util.AppLocale.migrateToPlatform(this@CaffeineApplication) }
+        scope.launch {
             distributionServices.featureAccess.snapshots
                 .distinctUntilChangedBy { listOf(it.source, it.expired, it.verification) }
                 .drop(1)

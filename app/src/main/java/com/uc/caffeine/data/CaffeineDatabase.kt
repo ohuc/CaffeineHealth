@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.withTransaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.uc.caffeine.data.dao.ConsumptionLogDao
@@ -134,30 +135,34 @@ abstract class CaffeineDatabase : RoomDatabase() {
             // Try JSON first — 220 items with full data
             val jsonItems = DrinkJsonImporter.importFromAssets(context)
 
-            if (jsonItems.isNotEmpty()) {
-                for (result in jsonItems) {
-                    // Insert preset and get its auto-generated ID back
-                    val presetId = db.drinkPresetDao().insertAndGetId(result.preset).toInt()
+            // One transaction for the whole catalog: hundreds of separate commits made the first
+            // launch slow and emitted a partly filled catalog to the Add screen many times.
+            db.withTransaction {
+                if (jsonItems.isNotEmpty()) {
+                    for (result in jsonItems) {
+                        // Insert preset and get its auto-generated ID back
+                        val presetId = db.drinkPresetDao().insertAndGetId(result.preset).toInt()
 
-                    // Now insert all its units with the real drinkId
-                    val unitsWithId = result.units.map { it.copy(drinkId = presetId) }
-                    db.drinkUnitDao().insertAll(unitsWithId)
-                }
-            } else {
-                // Fallback: hardcoded minimal presets if JSON is missing
-                defaultDrinkPresets.forEach { preset ->
-                    val id = db.drinkPresetDao().insertAndGetId(preset).toInt()
-                    // Create one default unit per preset
-                    db.drinkUnitDao().insert(
-                        DrinkUnit(
-                            drinkId     = id,
-                            unitKey     = preset.defaultUnit,
-                            caffeineMg  = 80.0,
-                            milliliters = 240.0,
-                            grams       = null,
-                            isDefault   = true
+                        // Now insert all its units with the real drinkId
+                        val unitsWithId = result.units.map { it.copy(drinkId = presetId) }
+                        db.drinkUnitDao().insertAll(unitsWithId)
+                    }
+                } else {
+                    // Fallback: hardcoded minimal presets if JSON is missing
+                    defaultDrinkPresets.forEach { preset ->
+                        val id = db.drinkPresetDao().insertAndGetId(preset).toInt()
+                        // Create one default unit per preset
+                        db.drinkUnitDao().insert(
+                            DrinkUnit(
+                                drinkId     = id,
+                                unitKey     = preset.defaultUnit,
+                                caffeineMg  = 80.0,
+                                milliliters = 240.0,
+                                grams       = null,
+                                isDefault   = true
+                            )
                         )
-                    )
+                    }
                 }
             }
         }

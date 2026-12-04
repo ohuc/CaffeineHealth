@@ -73,7 +73,7 @@ class CaffeineCalculatorTest {
 
     @Test
     fun calculatePeakTime_neverLiesPastItsSearchWindow() {
-        // timeUntilPeak skips entries whose search window has closed, which is only sound if the
+        // ChartDataGenerator skips entries whose search window has closed, which is only sound if the
         // peak is always inside that window — including for a long extended release (#58).
         listOf(1, 10, 180, 480, 1440).forEach { minutes ->
             val entry = testEntry(id = minutes, startedAt = "2026-04-05T08:00:00Z", durationMinutes = minutes)

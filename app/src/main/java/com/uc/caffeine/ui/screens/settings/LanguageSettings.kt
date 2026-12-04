@@ -162,7 +162,7 @@ internal fun LanguageSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(2.dp),
             contentPadding = PaddingValues(bottom = bottomPadding + 24.dp),
         ) {
-            itemsIndexed(supportedLanguages) { index, language ->
+            itemsIndexed(supportedLanguages, key = { _, language -> language.tag }, contentType = { _, _ -> "language" }) { index, language ->
                 val isSelected = selectedTag == language.tag
                 SegmentedListItem(
                     onClick = {

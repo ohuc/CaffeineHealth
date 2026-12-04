@@ -81,16 +81,42 @@ object CaffeineWidgetUpdater {
      * No-op on earlier versions — the appwidget-provider's `previewImage` drawable is used instead.
      * Rate limited by the platform (~2 calls/hour); failures are logged but not surfaced.
      */
-    suspend fun publishWidgetPreviews(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+    suspend fun publishWidgetPreviews(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return true
         val mgr = GlanceAppWidgetManager(context)
-        runCatching { mgr.setWidgetPreviews<CaffeineNowWidgetReceiver>() }
-            .onFailure { Log.w(TAG, "setWidgetPreviews(CaffeineNow) failed", it) }
-        runCatching { mgr.setWidgetPreviews<QuickAddWidgetReceiver>() }
-            .onFailure { Log.w(TAG, "setWidgetPreviews(QuickAdd) failed", it) }
-        runCatching { mgr.setWidgetPreviews<CombinedWidgetReceiver>() }
-            .onFailure { Log.w(TAG, "setWidgetPreviews(Combined) failed", it) }
-        runCatching { mgr.setWidgetPreviews<CaffeineRingWidgetReceiver>() }
-            .onFailure { Log.w(TAG, "setWidgetPreviews(CaffeineRing) failed", it) }
+        val results = listOf(
+            runCatching { mgr.setWidgetPreviews<CaffeineNowWidgetReceiver>() }
+                .onFailure { Log.w(TAG, "setWidgetPreviews(CaffeineNow) failed", it) }
+                .getOrNull(),
+            runCatching { mgr.setWidgetPreviews<QuickAddWidgetReceiver>() }
+                .onFailure { Log.w(TAG, "setWidgetPreviews(QuickAdd) failed", it) }
+                .getOrNull(),
+            runCatching { mgr.setWidgetPreviews<CombinedWidgetReceiver>() }
+                .onFailure { Log.w(TAG, "setWidgetPreviews(Combined) failed", it) }
+                .getOrNull(),
+            runCatching { mgr.setWidgetPreviews<CaffeineRingWidgetReceiver>() }
+                .onFailure { Log.w(TAG, "setWidgetPreviews(CaffeineRing) failed", it) }
+                .getOrNull(),
+        )
+        // Rate-limited calls return a code rather than throwing.
+        return results.all { it == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS }
     }
+
+    /**
+     * [publishWidgetPreviews] once per app version and language. The previews only change with
+     * those, the platform rate-limits the call, and rendering them composes every widget, so
+     * calling it on every Activity start wasted work at launch. A failed attempt is retried on
+     * the next launch. Call off the main thread.
+     */
+    suspend fun publishWidgetPreviewsIfNeeded(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        val key = "${com.uc.caffeine.BuildConfig.VERSION_CODE}:" +
+            context.resources.configuration.locales.toLanguageTags()
+        val prefs = context.getSharedPreferences(PREVIEW_PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString(PREVIEW_KEY, null) == key) return
+        if (publishWidgetPreviews(context)) prefs.edit().putString(PREVIEW_KEY, key).apply()
+    }
+
+    private const val PREVIEW_PREFS = "widget_previews"
+    private const val PREVIEW_KEY = "published_for"
 }

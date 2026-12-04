@@ -190,15 +190,17 @@ fun HomeScreen(
     // Grab the global snackbar instance!
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val currentLevel by viewModel.currentCaffeineLevel.collectAsStateWithLifecycle()
-    val liveNowMillis by viewModel.liveCurrentTimeMillis.collectAsStateWithLifecycle()
+    // These three change every second. Keep them as State and read them only inside chartCard,
+    // so the 1-second tick recomposes the chart card rather than the whole Home screen.
+    val currentLevelState = viewModel.currentCaffeineLevel.collectAsStateWithLifecycle()
+    val liveNowMillisState = viewModel.liveCurrentTimeMillis.collectAsStateWithLifecycle()
+    val caffeineTrendState = viewModel.caffeineTrend.collectAsStateWithLifecycle()
     val bedtimeForecast by viewModel.caffeineAtBedtime.collectAsStateWithLifecycle()
     val chartData by viewModel.chartData.collectAsStateWithLifecycle()
     val isConsumptionEntriesLoading by viewModel.isConsumptionEntriesLoading.collectAsStateWithLifecycle()
     val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
     val groupedConsumptionEntries by viewModel.groupedConsumptionEntries.collectAsStateWithLifecycle()
     val showWhatsNew by viewModel.showWhatsNew.collectAsStateWithLifecycle()
-    val caffeineTrend by viewModel.caffeineTrend.collectAsStateWithLifecycle()
     val coachRecommendation by viewModel.coachRecommendation.collectAsStateWithLifecycle()
 
     var selectedEntryId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -306,8 +308,8 @@ fun HomeScreen(
                                 chartData = chartData,
                                 modelProducer = viewModel.chartModelProducer,
                                 userSettings = userSettings,
-                                liveNowMillis = liveNowMillis,
-                                currentCaffeineLevel = currentLevel,
+                                liveNowMillis = liveNowMillisState.value,
+                                currentCaffeineLevel = currentLevelState.value,
                                 predictedBedtimeCaffeineLevel = bedtimeForecast.first,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -323,9 +325,9 @@ fun HomeScreen(
                                 }
                             )
                             HomeViewMode.CIRCULAR -> CaffeineCircularView(
-                                currentMg = currentLevel,
+                                currentMg = currentLevelState.value,
                                 maxMg = userSettings.sleepThresholdMg.toDouble(),
-                                trend = caffeineTrend,
+                                trend = caffeineTrendState.value,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }

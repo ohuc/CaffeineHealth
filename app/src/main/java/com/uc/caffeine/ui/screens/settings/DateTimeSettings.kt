@@ -181,7 +181,7 @@ private fun AppDateFormatBottomSheet(
                 )
             }
 
-            itemsIndexed(dateFormats) { index, dateFormat ->
+            itemsIndexed(dateFormats, key = { _, format -> format.name }, contentType = { _, _ -> "date-format" }) { index, dateFormat ->
                 SegmentedListItem(
                     onClick = { onSelect(dateFormat) },
                     content = {
@@ -272,7 +272,7 @@ private fun TimeZoneBottomSheet(
                 )
             }
 
-            itemsIndexed(filteredTimeZoneIds) { index, timeZoneId ->
+            itemsIndexed(filteredTimeZoneIds, key = { _, id -> id }, contentType = { _, _ -> "time-zone" }) { index, timeZoneId ->
                 SegmentedListItem(
                     onClick = { onSelect(timeZoneId) },
                     content = {

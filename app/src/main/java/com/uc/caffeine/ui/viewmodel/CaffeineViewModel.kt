@@ -64,6 +64,7 @@ import com.uc.caffeine.data.OpenFoodFacts
 import com.uc.caffeine.data.ScannedProduct
 import com.uc.caffeine.data.drinkMatchKey
 import com.uc.caffeine.util.startOfDayMillis
+import com.uc.caffeine.util.foregroundTicker
 import com.uc.caffeine.widget.CaffeineWidgetUpdater
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.columnSeries
@@ -200,14 +201,14 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { settingsRepo.markWhatsNewSeen() }
     }
 
+    // Whether the app's UI is started (set from CaffeineApp). Several flows below are started
+    // eagerly, so they keep both tickers subscribed for the ViewModel's whole life; the tickers
+    // therefore pause on this instead of on subscribers, so nothing recalculates in the background.
+    private val uiStarted = MutableStateFlow(true)
+    fun setUiStarted(started: Boolean) { uiStarted.value = started }
+
     // Fast ticker — 1-second interval for the live caffeine counter.
-    // WhileSubscribed stops it when the app is backgrounded.
-    private val liveTickerFlow = flow {
-        while (true) {
-            emit(System.currentTimeMillis())
-            delay(1_000L)
-        }
-    }.stateIn(
+    private val liveTickerFlow = foregroundTicker(uiStarted, periodMillis = 1_000L).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = System.currentTimeMillis()
@@ -216,12 +217,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
 
     // Slow ticker — 60-second interval for chart data & bedtime prediction.
     // Regenerating the full 24-hour curve every second was causing massive GC churn.
-    private val chartTickerFlow = flow {
-        while (true) {
-            emit(System.currentTimeMillis())
-            delay(60_000L)
-        }
-    }.stateIn(
+    private val chartTickerFlow = foregroundTicker(uiStarted, periodMillis = 60_000L).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = System.currentTimeMillis()
@@ -243,8 +239,11 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     private val homeScreenEventsChannel = Channel<HomeScreenUiEvent>(capacity = Channel.BUFFERED)
     val homeScreenEvents: Flow<HomeScreenUiEvent> = homeScreenEventsChannel.receiveAsFlow()
 
+    // Shared so the dozen flows built on them run one Room query per change, not one each.
     private val allDrinkPresets = presetDao.getAllPresets()
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
     private val allConsumptionEntries = logDao.getAllEntries()
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     val isDrinkCatalogLoading: StateFlow<Boolean> = allDrinkPresets
         .map { false }
@@ -509,35 +508,6 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
         val wake = combineDateWithTime(nowMillis, wakeMinuteOfDay / 60, wakeMinuteOfDay % 60, settings)
         return if (wake > nowMillis) wake - MILLIS_PER_DAY else wake
     }
-
-    // Time until peak absorption - shows when caffeine is still being absorbed
-    val timeUntilPeak: StateFlow<Long?> = combine(
-        allConsumptionEntries,
-        liveTickerFlow,
-        userSettings,
-    ) { allEntries, _, settings ->
-        if (allEntries.isEmpty()) return@combine null
-        val now = System.currentTimeMillis()
-        val peakTime = allEntries
-            .asSequence()
-            // An entry's peak can't lie past its search window, so entries whose window has
-            // closed can't peak in the future â€” skip the per-minute scan for the whole history.
-            .filter { entry -> CaffeineCalculator.peakSearchEndMillis(entry) > now }
-            .map { entry ->
-                CaffeineCalculator.calculatePeakTime(
-                    entry = entry,
-                    halfLifeMinutes = settings.effectiveHalfLifeMinutes,
-                )
-            }
-            .filter { candidatePeakTime -> candidatePeakTime > now }
-            .minOrNull()
-            ?: return@combine null
-        if (peakTime > now) peakTime else null
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = null
-    )
 
     // Both levels come from the same tick: combining with currentCaffeineLevel (itself driven by
     // liveTickerFlow) would emit twice per second and could pair a level with a newer timestamp.

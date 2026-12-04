@@ -91,6 +91,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
@@ -159,8 +160,12 @@ class MainActivity : ComponentActivity() {
                 androidx.lifecycle.ViewModelProvider(this)[CaffeineViewModel::class.java].requestFeature(feature)
             }
         }
-        lifecycleScope.launch {
-            CaffeineWidgetUpdater.publishWidgetPreviews(applicationContext)
+        // Previews only change with the app, and the platform rate-limits the call, so publish
+        // them once per installed version and off the main thread (they compose every widget).
+        if (savedInstanceState == null) {
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                CaffeineWidgetUpdater.publishWidgetPreviewsIfNeeded(applicationContext)
+            }
         }
         setContent {
             CaffeineApp()
@@ -188,6 +193,11 @@ fun CaffeineApp(
     LifecycleResumeEffect(Unit) {
         viewModel.onAppOpened()
         onPauseOrDispose {}
+    }
+    // Pause the live counter and chart tickers while the app is not visible.
+    LifecycleStartEffect(viewModel) {
+        viewModel.setUiStarted(true)
+        onStopOrDispose { viewModel.setUiStarted(false) }
     }
     val hasExistingConsumptionHistory by viewModel.hasExistingConsumptionHistory.collectAsStateWithLifecycle()
     val darkTheme = when (userSettings.themeMode) {

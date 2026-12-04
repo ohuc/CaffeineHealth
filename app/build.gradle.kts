@@ -190,6 +190,13 @@ android {
         // strings) from leaking into the supported-locale list or packaged APK.
         generateLocaleConfig = true
         localeFilters += listOf("en") + nonBlankTranslatedLocales
+        // assets/items_ai is the candidate photo set under review (docs/image-replacement); the app
+        // only loads assets/items, so keep the ~31 MB review set and its metadata out of the APK.
+        // The first entries are AAPT's default ignore patterns, which setting this list replaces.
+        ignoreAssetsPatterns += listOf(
+            "!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db",
+            "!picasa.ini", "!*~", "<dir>items_ai", "items_ai_*",
+        )
     }
     dependenciesInfo {
         includeInApk = false
@@ -402,6 +409,7 @@ dependencies {
     implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     // JVM tests only: Android's org.json is a stub off-device. Never packaged.
     testImplementation("org.json:json:20240303")
     androidTestImplementation(libs.androidx.junit)
