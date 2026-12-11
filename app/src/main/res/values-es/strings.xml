@@ -438,4 +438,21 @@
     <string name="add_empty_message_filter">No hay bebidas disponibles en %1$s en este momento.</string>
     <string name="add_tea_steep_entry_name">%1$s (%2$s paso)</string>
     <string name="custom_drink_new_barcode">Nuevo código de barras %1$s. Agrega esta bebida una vez y la próxima vez la escanearás.</string>
+    <string name="add_tea_steep_summary">Al volver a infusionar las mismas hojas, se libera menos cafeína en cada ocasión. Las infusiones posteriores se calculan para un tiempo de 3 a 5 minutos.</string>
+    <string name="custom_drink_from_open_food_facts">Completado a partir de Open Food Facts. Verifica el contenido de cafeína en la etiqueta antes de guardar.</string>
+    <string name="custom_drink_from_open_food_facts_no_caffeine">Datos rellenados a partir de Open Food Facts, que no indica el contenido de cafeína de este producto. Consulta la etiqueta.</string>
+    <string name="custom_drink_not_on_open_food_facts">Open Food Facts aún no tiene este producto. Añádelo a partir de la etiqueta; la próxima vez, al escanearlo, aparecerá.</string>
+    <string name="lookup_title">Todavía no en tus bebidas</string>
+    <string name="lookup_body">¿Consultarlo en Open Food Facts? Solo se envía a través de internet el número del código de barras a esta base de datos de productos, que es gratuita y abierta.</string>
+    <string name="scanner_no_barcode_in_photo">No he podido encontrar un código de barras en esa foto. Prueba con una en la que el código de barras se vea nítido y ocupe una mayor parte de la imagen.</string>
+    <string name="scanner_permission_title">Escanea bebidas con tu cámara</string>
+    <string name="scanner_permission_body">Caffeine Health solo utiliza la cámara para leer el código de barras de una bebida mientras esta pantalla está abierta. No se registra, guarda ni envía nada a ninguna parte.</string>
+    <string name="scanner_permission_allow">Otorgar cámara</string>
+    <string name="scanner_permission_denied_title">Acceso a cámara desactivado</string>
+    <string name="scanner_permission_denied_body">Otorgar acceso a cámara en Ajustes para escanear códigos de barras, o bien escanea a partir de una foto.</string>
+    <string name="scanner_open_settings">Abrir ajustes</string>
+    <string name="scanner_no_camera_title">Ninguna cámara disponible</string>
+    <string name="scanner_no_camera_body">Aún puede escanear una barra de código de una foto.</string>
+    <string name="widget_caffeine_now_inline_label">Cafeína Ahora</string>
+    <string name="widget_quick_log_toast">¡Consumo ha sido añadido!</string>
 </resources>
