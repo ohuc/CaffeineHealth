@@ -28,7 +28,7 @@
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_caffeine_profile_title">Koffeinprofil</string>
-    <string name="settings_caffeine_profile_summary">Halbwertszeit, Schlafenszeit und sichere Grenze</string>
+    <string name="settings_caffeine_profile_summary">Halbwertszeit, Schlafenszeit, sichere Grenze und Zeit zum Austrinken</string>
     <string name="settings_appearance_title">Darstellung</string>
     <string name="settings_appearance_summary">Designmodus und dynamische Farben</string>
     <string name="settings_language_title">Sprache</string>
@@ -459,4 +459,20 @@
     <string name="settings_automation_summary">Log Getränke von Tasker, NFC Anhängsel und anderen Apps</string>
     <string name="automation_enable_description">Apps wie Tasker oder MacroDroid können Einträge hinzufügen, indem Sie eine Broadcast-Intent senden. Schalten Sie das nur an, wenn Sie sie benutzen.</string>
     <string name="automation_package_label">Paket</string>
+    <string name="widget_caffeine_ring_label">Koffeinring</string>
+    <string name="widget_caffeine_ring_description">Dein aktives Coffein im Körper, als ein Ring, der sich zu deiner Schlafgrenze auffült.</string>
+    <string name="settings_look_feel_title">Look &amp; feel</string>
+    <string name="settings_look_feel_summary">Thema, Farben, Layout der Startseite, Uhr und Datum</string>
+    <string name="settings_connections_title">Verbindungen &amp; Daten</string>
+    <string name="settings_connections_summary">Health Connect, Automationen, Export und Import</string>
+    <string name="settings_developer_title">Entwickleroptionen</string>
+    <string name="automation_setup_section">Ersteinrichtung</string>
+    <string name="automation_target_label">Ziel</string>
+    <string name="automation_target_value">Broadcastempfänger</string>
+    <string name="automation_copy_cd">Kopieren</string>
+    <string name="automation_copied">In der Zwischenablage</string>
+    <string name="automation_extras_section">Extras</string>
+    <string name="automation_extra_drink_name">Getränkename exakt wie in der App angezeigt wird, z.B. Espresso. Benötigt, wenn drink_id nicht gesetzt ist.</string>
+    <string name="automation_extra_unit">Einheit, z.B. Shot, Kanne oder Tasse (groß). Nutzt die Standardeinheit wenn nicht angegeben.</string>
+    <string name="automation_extra_quantity">Anzahl der Einheiten. Standard: 1</string>
 </resources>
