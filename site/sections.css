@@ -1,0 +1,181 @@
+/* The sections under the hero, in the manner of betteroff.studio (owner's brief, 5 December 2026):
+   the same content and layout, presented with Better Off's devices. Each section opens on an index
+   line (a hairline that draws in, its name after a dot, its number in brackets); two sections set a
+   word across the wrap in the hero's condensed face that rises and grows as it scrolls up; the
+   questions are an accordion of numbered rows; the footer is an espresso band with a drifting
+   "Download" strip, Better Off's closing word. Splits keep their two columns level: no column ends
+   far above the other. Entrances: Reveal.tsx marks what has scrolled into view (.is-in) once
+   html.rv is set; without it, or with reduced motion, everything stands still and whole.
+   Markup: page.tsx, SectionParts.tsx, HealthPlus.tsx, OpenSource.tsx. */
+
+/* ---------------------------------------------------------------- the index line */
+.sx-meta {
+  grid-column: 1 / -1; position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--s-4);
+  padding-top: 14px; margin-bottom: var(--s-7);
+  font: 500 var(--t-label)/1.3 var(--font-text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+}
+.sx-meta::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--line-strong); transform-origin: 0 50%; }
+.sx-meta__name { display: inline-flex; align-items: center; gap: 9px; }
+.sx-meta__name::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sx-meta__index { color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.grid > .sx-meta { margin-bottom: calc(var(--s-7) - var(--card-gap)); }
+@media (max-width: 639px) { .sx-meta { margin-bottom: var(--s-6); } .grid > .sx-meta { margin-bottom: calc(var(--s-6) - var(--card-gap)); } }
+
+/* ---------------------------------------------------------------- the word across the wrap */
+.sx-giant {
+  container-type: inline-size; margin: 0 0 var(--s-8); overflow: clip; padding-block: .02em 0;
+  font-family: "Archivo Display", var(--font-display); font-weight: 900; font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -.005em; line-height: .84; white-space: nowrap; color: var(--ink);
+}
+.sx-giant__in { display: block; font-size: calc(100cqi * var(--fit)); transform-origin: 0 100%; }
+.sx-giant__in > span { display: inline-block; }
+@media (max-width: 639px) { .sx-giant { margin-bottom: var(--s-6); } }
+
+/* ---------------------------------------------------------------- CALCULATOR: the two columns end level */
+@media (min-width: 1024px) {
+  #calculator > .wrap.grid { align-items: stretch; }
+  .calc-copy { display: flex; flex-direction: column; }
+  .calc-copy > .calc-rows { margin-top: auto; padding-top: var(--s-6); }
+  .calc-frame { align-self: start; }
+}
+
+/* how to use it: three numbered steps across the column, Better Off's numbered grid */
+.calc-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin: var(--s-6) 0 0; padding: 0; list-style: none; counter-reset: calc-step; }
+.calc-steps > li { counter-increment: calc-step; display: grid; align-content: start; gap: 6px; padding-top: var(--s-4); border-top: 1px solid var(--line-strong); }
+.calc-steps > li::before { content: "(" counter(calc-step, decimal-leading-zero) ")"; margin-bottom: var(--s-3); font-size: var(--t-label); color: var(--muted); font-variant-numeric: tabular-nums; }
+.calc-steps b { font-weight: 500; }
+.calc-steps span { color: var(--muted); font-size: var(--t-small); line-height: 1.45; }
+/* a narrow column (a small laptop, a phone): the steps stack, the number beside each */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .calc-steps { grid-template-columns: 1fr; gap: 0; }
+  .calc-steps > li { grid-template-columns: 3rem minmax(0, 1fr); padding-block: var(--s-3); }
+  .calc-steps > li::before { grid-row: span 2; margin: 2px 0 0; }
+  /* the calculator takes seven columns, so its drink names keep one line */
+  #calculator .calc-frame { grid-column: 6 / -1; }
+}
+@media (max-width: 639px) { .calc-steps { grid-template-columns: 1fr; gap: 0; } .calc-steps > li { grid-template-columns: 3rem minmax(0, 1fr); padding-block: var(--s-4); } .calc-steps > li::before { grid-row: span 2; margin: 2px 0 0; } }
+
+/* ---------------------------------------------------------------- TIMING: the readouts at a display size */
+.comparison-values dd { font-size: clamp(2.5rem, 4vw, 3.75rem); letter-spacing: -.04em; line-height: 1.05; }
+
+/* ---------------------------------------------------------------- FEATURES: numbered steps */
+.mo-pc__steps { counter-reset: step; }
+.mo-pc__step { counter-increment: step; }
+.mo-pc__step > h3::before { content: "(" counter(step, decimal-leading-zero) ")"; display: block; margin-bottom: 6px; font: 500 var(--t-label)/1.3 var(--font-text); letter-spacing: .02em; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- HEALTH+: Coach on the right, what it works from on the left */
+@media (min-width: 1024px) {
+  .plus-grid { row-gap: var(--s-7); }
+  .plus-grid > .plus-intro { grid-column: 1 / span 5; grid-row: 1; }
+  .plus-grid > .coach { grid-column: 7 / -1; grid-row: 1; }
+  .plus-grid > .coach-inputs { grid-column: 1 / span 5; grid-row: 2; }
+  .plus-grid > .coach-note { grid-column: 7 / -1; grid-row: 2; align-self: start; margin: 0; padding-top: 2px; }
+}
+.coach-inputs > p { margin-bottom: var(--s-4); color: var(--muted); }
+@media (min-width: 1024px) { .coach-inputs { padding-top: var(--s-5); border-top: 1px solid var(--line); } .coach-note { padding-top: var(--s-5) !important; border-top: 1px solid var(--line); } }
+
+/* Health+ features: numbered like the steps */
+.plus-features { counter-reset: feat; }
+.plus-features > li { counter-increment: feat; grid-template-columns: 3.25rem minmax(0, 1fr); }
+.plus-features > li::before { content: "(" counter(feat, decimal-leading-zero) ")"; padding-top: 2px; font-size: var(--t-label); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- QUESTIONS: an accordion of numbered rows across the wrap */
+#questions .qa { display: block; margin-top: var(--s-7); border-top: 1px solid var(--line-strong); }
+#questions .qa > .faq__row { display: block; padding: 0; border-bottom: 1px solid var(--line); }
+#questions .qa summary {
+  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 28px; align-items: center; gap: var(--s-4);
+  min-height: 72px; padding-block: var(--s-4); cursor: pointer; pointer-events: auto; list-style: none;
+}
+#questions .qa summary::-webkit-details-marker { display: none; }
+#questions .qa summary h3 { font: 500 var(--t-lead)/1.35 var(--font-text); letter-spacing: -.01em; transition: translate 260ms cubic-bezier(.22, 1, .36, 1); }
+.faq__n { font-size: var(--t-label); color: var(--muted); font-variant-numeric: tabular-nums; }
+.faq__icon { position: relative; justify-self: end; width: 18px; height: 18px; }
+.faq__icon::before, .faq__icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; margin-top: -.75px; border-radius: 1px; background: var(--ink); transition: rotate 360ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease; }
+.faq__icon::after { rotate: 90deg; }
+.faq__row[open] .faq__icon::after { rotate: 180deg; opacity: 0; }
+.faq__a { padding: 0 calc(28px + var(--s-4)) var(--s-6) calc(4.5rem + var(--s-4)); }
+.faq__a p { max-width: 62ch; color: var(--muted); }
+#questions .qa summary:focus-visible { outline: 2px solid var(--action); outline-offset: 4px; border-radius: 6px; }
+@media (hover: hover) and (pointer: fine) {
+  #questions .qa summary:hover h3 { translate: 6px 0; }
+  #questions .qa summary:hover .faq__icon::before, #questions .qa summary:hover .faq__icon::after { background: var(--accent); }
+}
+@media (max-width: 639px) {
+  #questions .qa summary { grid-template-columns: 2.75rem minmax(0, 1fr) 20px; gap: var(--s-3); min-height: 64px; }
+  #questions .qa summary h3 { font-size: var(--t-body); }
+  .faq__a { padding: 0 0 var(--s-5) calc(2.75rem + var(--s-3)); }
+}
+/* the answer opens and closes by its height where the browser can animate it */
+@supports selector(::details-content) {
+  #questions .qa { interpolate-size: allow-keywords; }
+  #questions .qa > .faq__row::details-content { block-size: 0; overflow: clip; content-visibility: hidden; transition: block-size 420ms cubic-bezier(.22, 1, .36, 1), content-visibility 420ms allow-discrete; }
+  #questions .qa > .faq__row[open]::details-content { block-size: auto; content-visibility: visible; }
+}
+
+/* ---------------------------------------------------------------- FOOTER: the espresso band and its strip */
+footer.closing.ground-inverse { --line: color-mix(in oklab, var(--ink) 14%, transparent); --line-strong: color-mix(in oklab, var(--ink) 26%, transparent); --shot-edge: rgb(245 233 221 / .14); --shot-shadow: rgb(0 0 0 / .6); background: #1b130e; color: var(--ink); }
+footer.closing > .wrap { grid-template-columns: minmax(0, 1fr); }
+.closing__cta { min-width: 0; }
+.ht-strip--close { min-width: 0; margin: auto calc(50% - 50vw) 0; --ht-size: clamp(5.5rem, 17vw, 15rem); }
+.ht-strip--close .ht-rise { padding-block: .04em 0; }
+html:root .ht-strip.ht-strip--close .ht-rise { animation: none; }
+html:root .ht-strip.ht-strip--close .ht-word { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:root .ht-strip.ht-strip--close .ht-track { animation: ht-drift var(--ht-duration) linear infinite reverse; }
+  html:root .ht-strip.ht-strip--close[data-offscreen] .ht-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { html:root .ht-strip.ht-strip--close .ht-track { animation: none; } }
+@media (max-width: 639px) { .ht-strip--close { --ht-size: clamp(4.5rem, 26vw, 7rem); } }
+
+/* ---------------------------------------------------------------- the entrances (html.rv: Reveal.tsx ran, motion welcome) */
+@media (prefers-reduced-motion: no-preference) {
+  /* the index line draws across, its words follow */
+  html.rv .sx-meta::before { transition: scale 1100ms cubic-bezier(.65, 0, .35, 1); }
+  html.rv .sx-meta > span { transition: opacity 600ms ease 250ms, translate 700ms cubic-bezier(.22, 1, .36, 1) 250ms; }
+  html.rv .sx-meta:not(.is-in)::before { scale: 0 1; }
+  html.rv .sx-meta:not(.is-in) > span { opacity: 0; translate: 0 8px; }
+
+  /* headings rise out of their own line */
+  html.rv :is(main > section:not(.hero), footer.closing) h2 { transition: clip-path 900ms cubic-bezier(.22, 1, .36, 1), translate 900ms cubic-bezier(.22, 1, .36, 1); }
+  html.rv :is(main > section:not(.hero), footer.closing) h2:not(.is-in) { clip-path: inset(0 0 100% 0); translate: 0 .5em; }
+
+  /* the word across the wrap: its letters rise one after another */
+  html.rv .sx-giant__in > span { transition: translate 1000ms cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 45ms); }
+  html.rv .sx-giant:not(.is-in) .sx-giant__in > span { translate: 0 105%; }
+
+  /* blocks lift into place */
+  html.rv :is(.calc-frame, .coach, .coach-inputs, .download-shot, .ht-strip--close) { transition: opacity 800ms ease, translate 1000ms cubic-bezier(.16, 1, .3, 1); }
+  html.rv :is(.calc-frame, .coach, .coach-inputs, .download-shot, .ht-strip--close):not(.is-in) { opacity: 0; translate: 0 48px; }
+  html.rv .coach-inputs { transition-delay: 120ms; }
+
+  /* lists come in row by row */
+  html.rv :is(.calc-steps, .calc-rows, .plus-features, .editions, .help, .stores) > li,
+  html.rv .qa > .faq__row { transition: opacity 600ms ease calc(var(--k, 0) * 70ms), translate 800ms cubic-bezier(.16, 1, .3, 1) calc(var(--k, 0) * 70ms); }
+  html.rv :is(.calc-steps, .calc-rows, .plus-features, .editions, .help, .stores):not(.is-in) > li,
+  html.rv .qa:not(.is-in) > .faq__row { opacity: 0; translate: 0 18px; }
+  :is(.calc-steps, .calc-rows, .plus-features, .editions, .help, .stores) > li:nth-child(2), .qa > .faq__row:nth-child(2) { --k: 1; }
+  :is(.calc-steps, .calc-rows, .plus-features, .editions, .help, .stores) > li:nth-child(3), .qa > .faq__row:nth-child(3) { --k: 2; }
+  :is(.calc-steps, .calc-rows, .plus-features, .editions, .help, .stores) > li:nth-child(4), .qa > .faq__row:nth-child(4) { --k: 3; }
+  :is(.calc-steps, .calc-rows, .plus-features, .editions, .help, .stores) > li:nth-child(5), .qa > .faq__row:nth-child(5) { --k: 4; }
+  .qa > .faq__row:nth-child(6) { --k: 5; }
+
+  /* the two phones: the second a beat behind the first */
+  html.rv .download-shot img { transition: translate 1200ms cubic-bezier(.16, 1, .3, 1); }
+  html.rv .download-shot img + img { transition-delay: 140ms; }
+  html.rv .download-shot:not(.is-in) img { translate: 0 22%; }
+
+  /* the timing chart plots from left to right once it is in view */
+  html.rv .comparison-chart svg { transition: clip-path 1600ms cubic-bezier(.65, 0, .35, 1) 200ms; }
+  html.rv .timing-comparison:not(.is-in) .comparison-chart svg { clip-path: inset(0 100% 0 0); }
+}
+
+/* the word across the wrap grows to full size as it scrolls up the screen (Better Off's expanding
+   type), where scroll-driven animations run */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sx-giant__in { animation: sx-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .download-shot img + img { animation: sx-lag linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes sx-grow { from { scale: .82; } }
+@keyframes sx-lag { from { transform: translateY(-36px); } to { transform: translateY(36px); } }

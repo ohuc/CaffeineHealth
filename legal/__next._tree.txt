@@ -1,0 +1,8 @@
+:HL["/CaffeineHealth/_next/static/chunks/17vcjpjyrx8ay.css","style"]
+:HL["/CaffeineHealth/_next/static/chunks/158615kyi_5mf.css","style"]
+:HC["/",""]
+:HL["/CaffeineHealth/brand/app-icon.png","image"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"legal","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(legal)","h":96,"c":"$Q2"}]]
+0:{"b":"I5yA9e4ortfDZZGb-Emu1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="33.75 32.75 50 50">
+  <style>
+    .cup { stroke: #A99C8C; }
+    .pulse { stroke: #E6C8A3; }
+    @media (prefers-color-scheme: light) {
+      .cup { stroke: #7D6E5E; }
+      .pulse { stroke: #B88A52; }
+    }
+  </style>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path class="cup" stroke-width="6.5" d="M37.5,42 L40.5,68 C41,71.5 43.5,73.5 47,73.5 L61,73.5 C64.5,73.5 67,71.5 67.5,68 L70.5,42 Z"/>
+    <path class="cup" stroke-width="6.5" d="M69.9,47.5 L72.5,47.5 C77.5,47.5 80,50.5 80,54 C80,57.5 77.5,60.5 72.5,60.5 L68.4,60.5"/>
+    <path class="pulse" stroke-width="5.5" d="M43,57 L50,57 L53,49.5 L56.3,65 L59.5,57 L65,57"/>
+  </g>
+</svg>
