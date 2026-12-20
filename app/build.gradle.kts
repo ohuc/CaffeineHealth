@@ -133,7 +133,7 @@ android {
         applicationId = "com.uc.caffeine"
         minSdk = 31
         targetSdk = 36
-        versionCode = 21
+        versionCode = 22
         versionName = "3.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -266,6 +266,11 @@ androidComponents {
             "PLUS_SALE_COUNTRIES must be \"*\" or comma-separated two-letter country codes."
         }
         requireNotNull(variant.buildConfigFields).put("PLUS_SALE_COUNTRIES", BuildConfigField("String", "\"$saleCountries\"", null))
+        // Google Drive backup is off in Play release builds: the Cloud project only has an OAuth client
+        // for the debug key, not the Play signing key, so release sign-in would fail (December 20).
+        // Debug keeps it for development. To bring it back, register an Android OAuth client for the
+        // Play signing certificate, then make this true for release in a reviewed source change.
+        requireNotNull(variant.buildConfigFields).put("CLOUD_BACKUP_ENABLED", BuildConfigField("boolean", debug.toString(), null))
         // Release activation requires a reviewed source change after owner approval and billing validation.
         listOf("PLUS_PURCHASES_ENABLED", "PLUS_POLICY_ENABLED").forEach { name ->
             val enabled = debug && providers.gradleProperty(name).getOrElse("false").toBoolean()

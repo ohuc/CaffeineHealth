@@ -88,12 +88,17 @@ internal class PlayDistributionUi(
             onRequestPlusIcon = { (store as? RevenueCatBillingRepository)?.requestIconChange(true) })
     }
 
-    /** Google Drive backup, free for every Play user (not a Plus feature). */
-    @Composable override fun CloudBackupSettings(onRestore: (String) -> Unit) =
-        com.uc.caffeine.cloud.CloudBackupSettingsSection(onRestore)
+    /**
+     * Google Drive backup, free for every Play user (not a Plus feature). Hidden, like FOSS, when the
+     * build has it switched off ([com.uc.caffeine.cloud.cloudBackupAvailable], false in release for now).
+     */
+    @Composable override fun CloudBackupSettings(onRestore: (String) -> Unit) {
+        if (com.uc.caffeine.cloud.cloudBackupAvailable) com.uc.caffeine.cloud.CloudBackupSettingsSection(onRestore)
+    }
 
-    @Composable override fun OnboardingRestore(onRestore: suspend (String) -> Boolean) =
-        com.uc.caffeine.cloud.OnboardingDriveRestore(onRestore)
+    @Composable override fun OnboardingRestore(onRestore: suspend (String) -> Boolean) {
+        if (com.uc.caffeine.cloud.cloudBackupAvailable) com.uc.caffeine.cloud.OnboardingDriveRestore(onRestore)
+    }
 
     @Composable override fun OnboardingPlusIntro(onContinue: () -> Unit, onSeePlans: () -> Unit) =
         PlusOnboardingIntro(onContinue, onSeePlans, onShown = journey::onboardingIntroShown)

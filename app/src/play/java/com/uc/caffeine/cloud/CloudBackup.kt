@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.uc.caffeine.BuildConfig
 import com.uc.caffeine.data.BackupManager
 import com.uc.caffeine.data.CaffeineDatabase
 import com.uc.caffeine.data.SettingsRepository
@@ -25,6 +26,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
+
+/**
+ * Whether this build offers Google Drive backup at all. False in Play release builds until a release
+ * OAuth client exists (see `CLOUD_BACKUP_ENABLED` in app/build.gradle.kts). When false nothing is shown,
+ * no Drive sign-in or network call runs, and a saved on/off choice is left untouched for later.
+ */
+internal val cloudBackupAvailable: Boolean get() = BuildConfig.CLOUD_BACKUP_ENABLED
 
 /** What stopped the last automatic backup, if anything. */
 internal enum class CloudBackupProblem { SIGN_IN_NEEDED, FAILED }
@@ -88,6 +96,7 @@ internal object CloudBackup {
      * a restore, when Drive already holds this data.
      */
     fun enable(context: Context, accessToken: String, uploadNow: Boolean): Job = appScope.launch {
+        if (!cloudBackupAvailable) return@launch
         val app = context.applicationContext
         val email = withContext(Dispatchers.IO) { DriveBackupClient(accessToken).accountEmail() }
         save(app) { it.copy(enabled = true, account = email ?: it.account, problem = null) }
@@ -120,6 +129,7 @@ internal object CloudBackup {
 
     /** Uploads the current data now. Returns true when the backup is in Drive. */
     suspend fun backUpNow(context: Context, accessToken: String): Boolean = mutex.withLock {
+        if (!cloudBackupAvailable) return@withLock false
         save(context) { it.copy(running = true) }
         val outcome = runCatching {
             withContext(Dispatchers.IO) {
@@ -169,6 +179,8 @@ internal object CloudBackup {
 internal class CloudBackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val context = applicationContext
+        // Unavailable builds never sign in or touch the network; the saved choice stays as it was.
+        if (!cloudBackupAvailable) return Result.success()
         if (!CloudBackup.state(context).value.enabled) return Result.success()
         return when (val auth = silentDriveToken(context)) {
             is DriveAuthOutcome.Granted ->
